@@ -1,38 +1,107 @@
-# ALMA · Duelo de Arcanos
+<p align="center">
+  <img src="docs/banner.jpg" alt="ALMA · Duelo de Arcanos" width="100%">
+</p>
 
-Protótipo v0.3 em português brasileiro. A vitrine reproduz uma escolha real da rodada 4. A partida deixa uma pessoa jogar um duelo completo contra um rival automático. O motor também simula duelos completos localmente. Este pacote não inclui servidor de partidas, fila competitiva nem duelo entre duas pessoas.
+<p align="center">
+  <em>O passado não pode ser desfeito. O presente exige uma escolha. O futuro ainda pode ser escrito.</em>
+</p>
 
-## Abrir no VS Code
+<p align="center">
+  <strong>Protótipo v0.3</strong> · jogo de cartas para duas pessoas · em português brasileiro · roda no navegador, sem dependências
+</p>
 
-1. Descompacte o ZIP e abra a pasta ALMA ou o arquivo ALMA.code-workspace.
-2. Use Node.js 20 ou superior com npm. Não há dependências para instalar.
-3. Pressione **F5** e escolha **ALMA · Abrir no navegador**. Também dá para iniciar pelo terminal da pasta. Execute `npm start` e abra [a prévia local](http://127.0.0.1:4173/). O servidor lê somente a pasta web. Encerre com Shift+F5 ou, no terminal, Ctrl+C.
-4. Rode `npm test` para as regras e `npm run verificar` para repetir a bateria de mesa, os 73.152 duelos, o livro e o relatório. As mesmas tarefas estão em Terminal → Executar Tarefa no VS Code.
+---
 
-## Jogar uma partida
+**ALMA** é um duelo de cartas construído sobre o baralho de tarô. Os 22 Arcanos Maiores são os **Regentes**, cada um com um poder permanente. Os 56 Arcanos Menores são as cartas de combate. Os dois jogadores escolhem ao mesmo tempo, em segredo, e a decisão de cada rodada é uma só: usar a carta **agora** ou deixá-la à vista do rival como **Presságio**, para resolver duas de uma vez na rodada seguinte.
 
-Na vitrine, clique em **Jogar**, ou abra [a partida](http://127.0.0.1:4173/partida.html) direto. Escolha seu Regente, o baralho e como o rival joga. Os baralhos podem ser sorteados por composição ou vir das três listas iniciais do livro. A cada rodada, selecione uma carta, escolha entre jogar agora e preparar um Presságio e trave a escolha em **Fechar jogada**. As cartas vão à mesa fechadas, viram juntas e os efeitos aparecem sobre a vida de cada lado. Clique, Enter ou Espaço pulam a animação. O trilho no rodapé mostra a rodada do duelo, onde o Eclipse começa e a fase atual. O saldo de fim de rodada dá acesso à revelação narrada e à conta completa. **Passado** guarda todas as rodadas. O rival é o agente dos testes de mesa. Ele decide antes de você, só com o que está à vista, e não aprende. Use a partida para testar a compreensão das regras e o ritmo, não o balanceamento. As cartas sem pintura aparecem com o texto da regra. O Eclipse já vem marcado, para o duelo terminar por queda e não por falta de cartas. Em **Seu baralho**, a opção **Monte comum** é uma variante experimental sem baralho fixo: os dois compram de um único monte com os 56 Menores. Ela não está no livro de regras.
+Este repositório traz o livro de regras, o motor do jogo, uma partida jogável contra um rival automático e os testes de mesa que sustentam os números.
 
-## O que experimentar
+<p align="center">
+  <img src="docs/regentes.jpg" alt="Oito dos 22 Regentes: A Temperança, O Diabo, A Torre, A Estrela, A Lua, O Sol, O Julgamento e O Mundo" width="100%">
+</p>
 
-- Na mesa, clique em uma carta de Regente ao lado da vida. O botão **Ver os 22** abre o conjunto completo. Cada um tem uma ilustração e um poder. A carta de Regente fica fora do baralho.
-- Selecione a Lâmina da Vingança. Compare jogar imediatamente e preparar. Os dois botões resolvem a mesma rodada contra o mesmo adversário. O resultado não avança para uma partida livre. As outras quatro cartas da mão abrem a descrição.
-- Clique em **Passado** e escolha um jogador para conferir os efeitos efetivos. Use **Arcanos** para pesquisar os 78 textos. Busque por **Seis de Espadas** ou por **Lâmina da Vingança** para encontrar a mesma carta. A identificação do tarô sempre acompanha o título de combate. Use o X para voltar à mesa.
-- **Arte** compara Noite estelar, Ruínas, Dourado e Após a batalha. Após a batalha é a edição principal. Os estudos anteriores permitem comparar a arte da Lâmina. **Aa** alterna os títulos. Clique na pintura para ampliar, arraste e use os botões de zoom.
-- Os 22 Regentes e os 5 Menores da cena receberam pinturas na direção Após a batalha. Há regras para os outros 51 Menores no catálogo. A arte individual deles está em aberto. O logotipo, o vale, os versos, a mão, o Presságio e os Regentes são elementos separados da mesa.
+## Jogar
 
-## Código e regras
+Você precisa de [Node.js](https://nodejs.org) 20 ou superior. Não há nada para instalar.
 
-- **web/cartas.js** concentra as regras curtas e os efeitos. IDs 0 a 55 indexam os Menores. IDs 0 a 21 indexam os Regentes em lista separada.
-- **web/motor.js** calcula jogadas legais, troca do Louco, resolução e vitória. A função resolver pressupõe escolhas normalizadas. Para validar mão e estoque, use opcoes e aplicar antes de resolver.
-- **web/duelo.js** conduz a partida contra o agente, sem tela. **web/partida.js**, partida.html e partida.css são a mesa jogável. **web/bot.js** guarda os agentes, usados também por testes/duelos.js. **web/baralhos.js** guarda as listas iniciais e as composições.
-- **web/arte.js** guarda a posição de cada pintura nas pranchas, para a vitrine e para a partida.
-- **web/app.js** controla a amostra, o catálogo e as variações visuais. As imagens completas ficam em web. As pranchas de ilustração são enquadradas por CSS. O texto permanece selecionável no catálogo.
-- **livro.js** gera ALMA-Regras-v0.3.md. Edite o gerador e o catálogo para preservar mudanças na próxima execução. ALMA-Regras-v0.2.md permanece como referência.
-- **testes/** contém casos de resultado esperado, partidas completas contra o agente, varredura por simetria, duelos e relatório. Verifique ALMA-Testes-v0.3.md antes de interpretar o balanceamento.
-- **resultados/** guarda as duas variantes, todas as partidas resumidas, o uso de cartas e uma partida detalhada por variante. As listas estão em ordem de compra. Para outra semente no Mac, rode `SEED=123 npm run verificar`. O comando sobrescreve os resultados locais. Duplique a pasta se quiser guardar uma comparação.
-- Fontes Cormorant Garamond e DM Sans incluídas com licenças em web/fonts. As referências enviadas para orientar as novas ilustrações não foram anexadas como recursos de produção.
+```bash
+git clone https://github.com/tboschese/Alma.git
+cd Alma
+npm start
+```
 
-## Próxima etapa
+Abra **http://127.0.0.1:4173/partida.html** para jogar, ou **http://127.0.0.1:4173/** para a vitrine. Encerre o servidor com Ctrl+C.
 
-Validar as regras com duas pessoas. Revisar os poderes com maior diferença de pontuação antes de fechar o baralho competitivo. A variante Eclipse permanece opcional.
+| | |
+| --- | --- |
+| <img src="docs/preparo.jpg" alt="Tela de preparo, com a escolha do Regente e do baralho"> | <img src="docs/partida.jpg" alt="Mesa da partida, com a mão, os Presságios e a escolha da rodada"> |
+| **Preparo.** Escolha seu Regente, o baralho e como o rival joga. | **Mesa.** Sua mão, os Presságios à vista e a escolha entre jogar agora e preparar. |
+| <img src="docs/revelacao.jpg" alt="Revelação, com as cartas dos dois lados viradas e os escudos de cada um"> | <img src="docs/vitrine.jpg" alt="Vitrine, com a cena da rodada 4"> |
+| **Revelação.** As cartas viram juntas e os efeitos aparecem sobre a vida de cada lado. | **Vitrine.** Uma cena fixa da rodada 4, com o catálogo dos 78 arcanos. |
+
+## Como se joga
+
+Os dois começam com **20 de vida**, um Regente e um baralho de 16 cartas diferentes. Cada um compra quatro cartas e mais uma no início de cada rodada.
+
+1. **Escolha uma carta da mão.** O rival escolhe ao mesmo tempo, em segredo.
+2. **Decida o momento.** *Jogar agora* usa o efeito nesta rodada. *Preparar Presságio* não faz nada agora: a carta fica à vista do rival e resolve na rodada seguinte, junto da carta que você jogar.
+3. **Revelação.** As escolhas aparecem juntas e os dois lados são calculados ao mesmo tempo. Ninguém age primeiro.
+
+Dano tira vida do Regente rival. Escudo bloqueia dano só naquela rodada. Cura recupera vida até o limite de 20. Quem chegar a zero perde. Se os dois caírem juntos, vence quem ficou com mais vida, e a queda igual leva a uma rodada extra.
+
+As regras completas, com os 78 textos e a ordem de cálculo, estão no [livro de regras](ALMA-Regras-v0.3.md).
+
+## O que há no protótipo
+
+- **Partida contra o rival automático.** Um duelo completo, com animação de cada rodada, trilho de fases, ajuda *Como jogar* e uma revelação que explica em frases por que a vida mudou. O rival decide antes de você, só com o que está à vista.
+- **Os 22 Regentes ilustrados**, cada um com seu poder.
+- **Vitrine.** A escolha da rodada 4 entre usar a Lâmina da Vingança agora ou como Presságio, o catálogo pesquisável dos 78 arcanos e os estudos de direção de arte.
+- **Variante Eclipse.** A partir da rodada 9 os dois perdem vida a cada rodada, e o duelo termina por queda em vez de acabar por falta de cartas. Vem ligada na partida.
+- **Monte comum.** Variante experimental sem baralho fixo: os dois compram de um único monte com os 56 Menores. Ainda não faz parte do livro de regras.
+
+## Estado do projeto
+
+ALMA é um protótipo em teste, e não um jogo pronto.
+
+- **Ainda não há duelo entre duas pessoas.** Não existe servidor de partidas nem fila. Hoje se joga contra o agente dos testes de mesa, que é limitado e não aprende.
+- **51 dos 56 Menores ainda não têm pintura própria.** Eles usam a pintura do naipe.
+- **O balanceamento está em aberto.** Nas simulações, os Regentes vão de 41,5% a 64,7% dos pontos, quando o esperado seria perto de 50%. Os números estão no [relatório de testes](ALMA-Testes-v0.3.md) e ainda pedem partidas entre pessoas.
+- **Construtor de baralhos e tutorial** fazem parte do plano e ainda não foram feitos.
+
+## Regras, testes e direção de arte
+
+| Documento | O que traz |
+| --- | --- |
+| [ALMA-Regras-v0.3.md](ALMA-Regras-v0.3.md) | Livro de regras: sequência da rodada, cálculo dos efeitos, os 56 Menores, os 22 Regentes, vitória e empate. |
+| [ALMA-Testes-v0.3.md](ALMA-Testes-v0.3.md) | Relatório dos testes de mesa: 73.152 duelos simulados e 17.888.640 configurações de resolução verificadas. |
+| [DIRECAO-DE-ARTE.md](DIRECAO-DE-ARTE.md) | A direção *Após a batalha*: pintura, leitura na mesa e como acrescentar uma carta. |
+
+```bash
+npm test            # regras e partidas completas contra o agente
+npm run verificar   # repete a bateria de mesa, os duelos, o livro e o relatório
+```
+
+`npm run verificar` sobrescreve a pasta `resultados/`. Para outra semente, use `SEED=123 npm run verificar`.
+
+## Por dentro do código
+
+Tudo é HTML, CSS e JavaScript puro, em módulos ES, na pasta `web/`.
+
+| Arquivo | Papel |
+| --- | --- |
+| `web/cartas.js` | Os 78 arcanos, com o texto impresso e o efeito de cada carta lado a lado. |
+| `web/motor.js` | Jogadas legais, resolução simultânea da rodada, vitória e empate. |
+| `web/duelo.js` | Uma partida completa contra o agente, sem tela. Serve à mesa e aos testes. |
+| `web/bot.js` | Os quatro agentes dos testes de mesa, usados também como rival. |
+| `web/baralhos.js` | Baralhos iniciais do livro e composições sorteadas. |
+| `web/partida.html`, `.css`, `.js` | A mesa jogável. |
+| `web/index.html`, `app.js`, `style.css` | A vitrine e o catálogo. |
+| `web/arte.js` | Posição de cada pintura nas pranchas de ilustração. |
+| `livro.js` | Gera o livro de regras a partir do catálogo. Edite o gerador, e não o arquivo gerado. |
+| `testes/` | Casos de resultado esperado, partidas completas, varredura por simetria, duelos e relatório. |
+| `resultados/` | Planilhas e resumos da última bateria de testes. |
+| `servidor.js` | Servidor local, que entrega só a pasta `web/`. |
+
+## Créditos
+
+As fontes Cormorant Garamond e DM Sans acompanham o projeto com as respectivas licenças em `web/fonts`.
