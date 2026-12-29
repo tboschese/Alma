@@ -1,0 +1,147 @@
+/* Oráculo. As cores, as fontes e a moldura das cartas repetem as da partida (partida.css). */
+@font-face{font-family:DM;src:url(fonts/DMSans_400Regular.woff)}
+@font-face{font-family:DM;src:url(fonts/DMSans_700Bold.woff);font-weight:700}
+@font-face{font-family:CG;src:url(fonts/CormorantGaramond_400Regular.woff)}
+@font-face{font-family:CG;src:url(fonts/CormorantGaramond_400Regular_Italic.woff);font-style:italic}
+:root{
+ color-scheme:dark;
+ --marfim:#fff2d9;
+ --ouro:#edc487;
+ --linha:#dcb47465;
+ --bruma:#cbc7c1;
+ --serif:CG,Georgia,serif;
+ --margem:clamp(22px,4vw,90px);
+ --alto:clamp(76px,10svh,108px);
+ --fio:linear-gradient(90deg,transparent,var(--linha) 22%,var(--linha) 78%,transparent);
+ --carta:min(200px,25svh);
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--marfim);background:#080b15;font:16px/1.5 DM,Arial,sans-serif;isolation:isolate}
+body:before,body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1}
+body:before{background:url(vale.png) center/cover no-repeat}
+body:after{background:linear-gradient(#080911c9,#080913a6 34%,#060811f2 92%)}
+h1,h2,h3,p{margin:0}
+h1,h3{font:400 1em/1.04 var(--serif);text-wrap:balance;letter-spacing:-.02em}
+p{text-wrap:pretty}
+button,input{font:inherit;color:inherit}
+button{padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #ffdb92;outline-offset:4px}
+.rot{font:700 12px/1.3 DM,Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--ouro)}
+
+/* Cabeçalho */
+.topo{height:var(--alto);padding:0 var(--margem);display:flex;align-items:center;justify-content:space-between;background:var(--fio) center bottom/100% 1px no-repeat}
+.marca{display:flex;align-items:center;gap:20px;text-decoration:none;color:#f9dfb1;mix-blend-mode:screen}
+.marca img{display:block;height:46px}
+.marca span{border-left:1px solid var(--linha);padding:5px 0 5px 20px;text-transform:uppercase;font:14px var(--serif);letter-spacing:.18em}
+nav a{display:flex;align-items:center;min-height:44px;font-size:15px;color:#efe3ce;text-decoration:none}
+nav a:hover{color:var(--ouro)}
+
+/* Página */
+main{max-width:1080px;margin:auto;padding:clamp(18px,4svh,44px) var(--margem) 56px;display:grid;justify-items:center;text-align:center}
+h1{font-size:clamp(40px,5vw,64px)}
+.guia{margin-top:10px;color:var(--bruma);font:italic 19px/1.35 var(--serif)}
+.opcoes{margin-top:clamp(16px,3svh,28px);display:flex;flex-wrap:wrap;justify-content:center;gap:12px 28px}
+fieldset{margin:0;padding:0;border:0;display:flex}
+legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+fieldset label{cursor:pointer}
+fieldset input{position:absolute;opacity:0;pointer-events:none}
+fieldset span{display:block;padding:9px 16px;font-size:14px;color:#d8cebf;border:1px solid var(--linha);margin-left:-1px;transition:color .2s,background .2s}
+fieldset label:first-of-type span{border-radius:3px 0 0 3px;margin-left:0}
+fieldset label:last-of-type span{border-radius:0 3px 3px 0}
+fieldset span:hover{color:var(--marfim)}
+fieldset input:checked+span{color:#ffe9c4;background:#edc4871f;border-color:#edc487b0;position:relative}
+fieldset input:focus-visible+span{outline:3px solid #ffdb92;outline-offset:3px}
+
+/* Tiragem */
+#mesa{width:100%;margin-top:clamp(22px,4svh,40px);display:grid;justify-content:center;gap:clamp(18px,3vw,44px);grid-template-columns:repeat(3,minmax(0,300px))}
+#mesa[data-n="1"]{grid-template-columns:minmax(0,420px)}
+.posicao{display:grid;justify-items:center;align-content:start;animation:chegar .6s calc(var(--i)*.14s) both}
+@keyframes chegar{from{opacity:0;transform:translateY(22px)}}
+.posicao>.rot{margin-bottom:14px}
+.arcano{display:block;width:var(--carta);perspective:1100px;transition:transform .25s}
+.posicao:not(.aberta) .arcano:hover{transform:translateY(-6px)}
+.posicao.aberta .arcano{cursor:default}
+.giro{display:block;position:relative;aspect-ratio:9/16;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,.7,.2,1)}
+.aberta .giro{transform:rotateY(180deg)}
+.verso,.frente{position:absolute;inset:0;backface-visibility:hidden;border-radius:4px}
+.frente{transform:rotateY(180deg)}
+.verso{
+ background:url(verso.svg) center/100% 100%,linear-gradient(#10142691,#1b111beb),url(vale.png) center/cover;
+ box-shadow:0 0 0 1px #b08c61,0 2px 3px #0008,0 12px 25px #03040bbd
+}
+.posicao:not(.aberta) .arcano:hover .verso{box-shadow:0 0 0 1px #edc487,0 0 26px #edc48740,0 12px 25px #03040bbd}
+
+/* Moldura das pinturas e faces por naipe, como na partida */
+.painting,.face{
+ display:block;position:relative;width:100%;aspect-ratio:9/16;overflow:hidden;isolation:isolate;text-align:center;
+ border-radius:4px;background:#0a0e18;container-type:inline-size;
+ box-shadow:0 0 0 1px #b08c61,0 2px 3px #0008,0 12px 25px #03040bbd
+}
+.painting>img{position:absolute;display:block;max-width:none}
+.painting:after,.face:after{
+ content:"";position:absolute;inset:3%;border:1px solid #e9c38369;pointer-events:none;
+ background:linear-gradient(var(--ouro),var(--ouro)) top left/12% 1px no-repeat,
+  linear-gradient(var(--ouro),var(--ouro)) bottom right/12% 1px no-repeat
+}
+.roman,.quiet{position:absolute;left:0;right:0;text-shadow:0 1px 4px #000;text-align:center}
+.roman{top:0;padding:7% 4% 18%;background:linear-gradient(#050810fc,#050810a8 48%,transparent);font:16cqw/1 var(--serif);color:#fff2d3}
+.quiet{bottom:0;padding:19% 5% 10%;font:12cqw/1.02 var(--serif);text-wrap:balance;background:linear-gradient(transparent,#070912eb 47%,#070913)}
+.face{background:linear-gradient(165deg,#2b2630,#0f1322 85%)}
+.reliquia{
+ position:absolute;inset:16% 0 auto;aspect-ratio:1;
+ background:url(naipes.png) 0 0/200% 200%;filter:saturate(.8);
+ mask-image:linear-gradient(transparent,#000 14%,#000 81%,transparent)
+}
+[data-naipe="1"] .reliquia{background-position:100% 0}
+[data-naipe="2"] .reliquia{background-position:0 100%}
+[data-naipe="3"] .reliquia{background-position:100% 100%}
+.face .quiet{padding-top:10%;min-height:30%;display:grid;place-items:center}
+
+/* Texto de cada carta */
+.leitura{margin-top:18px;max-width:34ch;min-height:1px}
+.leitura>*{animation:surgir .7s .45s both}
+@keyframes surgir{from{opacity:0;transform:translateY(8px)}}
+.nota{color:var(--bruma);font:italic 17px/1.3 var(--serif)}
+.leitura h3{margin-top:12px;font-size:30px}
+.chaves{margin-top:6px;color:var(--ouro);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.chaves+p{margin-top:10px;color:#efe6d6}
+
+/* Leitura conjunta com IA */
+[hidden]{display:none!important}
+#conjunta{width:100%;max-width:640px;margin-top:clamp(26px,4svh,44px);padding-top:26px;background:var(--fio) top/100% 1px no-repeat;animation:surgir .7s .5s both}
+#pedir{display:flex;gap:10px}
+#pedir label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#pergunta{flex:1;min-width:0;height:46px;padding:0 14px;background:#0a0e18c7;border:1px solid var(--linha);border-radius:3px}
+#pergunta::placeholder{color:#a9a39a}
+#ia{height:46px;padding:0 18px;font-size:15px;color:#ffe9c4;border:1px solid #edc487b0;border-radius:3px;background:#edc4871f;white-space:nowrap;transition:background .2s}
+#ia:hover{background:#edc48733}
+#textoIA{text-align:left}
+#textoIA p{margin-top:14px;font:20px/1.45 var(--serif);color:#f3ead9}
+#textoIA .espera{text-align:center;font-style:italic;color:var(--bruma);animation:pulsar 1.6s infinite alternate}
+@keyframes pulsar{to{opacity:.45}}
+#textoIA .erro{text-align:center;font:15px/1.5 DM,Arial,sans-serif;color:#ffb39c}
+#textoIA .autoria{text-align:center;font:13px/1.5 DM,Arial,sans-serif;color:#a9a39a}
+
+#acao{
+ margin-top:clamp(24px,4svh,40px);min-height:54px;padding:0 34px;font-size:17px;font-weight:700;color:#fff0d6;
+ border:1px solid #e0a274;border-radius:3px;background:linear-gradient(#8f4226,#6b2a1b);
+ box-shadow:inset 0 0 18px #e4753533,0 0 24px #d26c2926;transition:filter .2s
+}
+#acao:hover{filter:brightness(1.15)}
+.aviso{margin-top:22px;max-width:52ch;color:#a9a39a;font-size:13px}
+
+@media(max-width:760px){
+ .marca span{display:none}
+ #mesa,#mesa[data-n="1"]{grid-template-columns:minmax(0,520px);gap:26px}
+ .posicao{grid-template-columns:min(34vw,150px) 1fr;column-gap:18px;justify-items:start;align-items:start;text-align:left}
+ .posicao>.rot{grid-column:1/-1;margin-bottom:10px}
+ .arcano{width:100%}
+ .leitura{margin-top:0;max-width:none}
+ .leitura h3{font-size:26px;margin-top:8px}
+ .posicao:not(.aberta) .leitura:before{content:"Toque na carta para virar.";color:#a9a39a;font-size:14px}
+ #pedir{flex-direction:column}
+}
+@media(prefers-reduced-motion:reduce){
+ .giro,.arcano{transition:none}
+ .posicao,.leitura>*,#conjunta,#textoIA .espera{animation:none}
+}

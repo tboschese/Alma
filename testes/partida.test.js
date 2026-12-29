@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {novoDuelo,jogadas,jogar,previsao} from '../web/duelo.js'
-import {composicoes,iniciais,sortear} from '../web/baralhos.js'
+import {composicoes,iniciais,sortear,valido} from '../web/baralhos.js'
 import {acao} from '../web/motor.js'
 let seed=20261229
 const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
@@ -10,11 +10,11 @@ const inteiro=(f,x)=>{
  const list=f.stock.concat(f.hand,f.past,x.omen<0?[]:[x.omen])
  assert.equal(list.length,16);assert.equal(new Set(list).size,16)
 }
-test('baralhos iniciais e composições geram 16 cartas distintas',()=>{
- for(const [, ,ids] of iniciais)assert.equal(new Set(ids).size,16)
- for(const tipo of Object.keys(composicoes)){
+test('baralhos iniciais e composições geram 16 cartas distintas, com três ou mais de cada naipe',()=>{
+ for(const [, ,ids] of iniciais){assert.equal(new Set(ids).size,16);assert.ok(valido(ids))}
+ for(const tipo of Object.keys(composicoes))for(let k=0;k<40;k++){
   const ids=sortear(tipo,rand),v=composicoes[tipo]
-  assert.equal(new Set(ids).size,16)
+  assert.equal(new Set(ids).size,16);assert.ok(valido(ids))
   if(v)assert.deepEqual([0,1,2,3].map(n=>ids.filter(i=>Math.floor(i/14)===n).length),v)
  }
 })

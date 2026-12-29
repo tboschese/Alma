@@ -11,11 +11,11 @@ assert(games.every((r,i)=>r.slice(0,7).join()===other[i].slice(0,7).join()))
 const fmt=n=>n.toLocaleString('pt-BR'),pct=(n,d)=>fmt(+(100*n/d).toFixed(2))+'%',end=(k,n)=>fmt(n)+' ('+pct(n,k.duelos)+')'
 const all=m.reduce((x,r)=>x+Number(r[1]),0)
 function ranking(key){
- return '| Grupo | Participações por variante | Pontos na base | Pontos com Eclipse | Preparo na base |\n|---|---:|---:|---:|---:|\n'+a[key].map(([name,n,s,t,p],i)=>[name,n,s,b[key][i][2],p]).sort((a,b)=>b[2]-a[2]).map(([name,n,s,t,p])=>'| '+name+' | '+fmt(n)+' | '+fmt(s)+'% | '+fmt(t)+'% | '+fmt(p)+'% |').join('\n')
+ return '| Grupo | Participações por variante | Pontos na base | Pontos com Eclipse | Preparo na base |\n|---|---:|---:|---:|---:|\n'+a[key].map(([name,n,s,t,p],i)=>[name,n,s,b[key][i][2],p]).sort((a,b)=>b[3]-a[3]).map(([name,n,s,t,p])=>'| '+name+' | '+fmt(n)+' | '+fmt(s)+'% | '+fmt(t)+'% | '+fmt(p)+'% |').join('\n')
 }
 const duplas=games.filter(g=>g[0]==='planos'&&Math.max(+g[3],+g[4])===1)
 const pontos=duplas.reduce((v,r)=>v+(1+(r[3]==='1'?1:-1)*Number(r[8]))/2,0)
-const top=a.regentes.toSorted((x,y)=>y[2]-x[2])
+const top=b.regentes.toSorted((x,y)=>y[2]-x[2])
 const ends=(k,label)=>'| '+label+' | '+end(a,a.fim[k])+' | '+end(b,b.fim[k])+' |'
 const report=`# ALMA · Relatório de testes de mesa v0.3
 
@@ -23,9 +23,11 @@ const report=`# ALMA · Relatório de testes de mesa v0.3
 
 ## Decisão de design
 
-Preserve o Presságio e mantenha o Eclipse em teste. No confronto direto de ${fmt(duplas.length)} partidas da versão base, o agente que decide quando preparar conseguiu ${pct(pontos,duplas.length)} dos pontos contra o que sempre joga imediatamente. Isso justifica testar a decisão com pessoas. Um agente limitado pode deixar de ver um contra-ataque que um jogador encontraria.
+Mantenha o Presságio cumprido, o Eclipse fixo e o baralho com três cartas de cada naipe. Nas tabelas, **Base** é o jogo sem o Eclipse. No confronto direto de ${fmt(duplas.length)} partidas da versão base, o agente que decide quando preparar conseguiu ${pct(pontos,duplas.length)} dos pontos contra o que sempre joga imediatamente. Isso justifica testar a decisão com pessoas. Um agente limitado pode deixar de ver um contra-ataque que um jogador encontraria.
 
-O principal risco da versão base é chegar ao fim do baralho com os dois vivos. O Eclipse diminui os empates, mas aumenta as quedas simultâneas. Nesse caso, parte das vitórias depende de comparar a vida negativa, algo que precisa ser compreensível na tela. As linhas abaixo separam as quedas duplas resolvidas sem rodada extra das que levam à rodada extra.
+**Por que o Presságio cumprido.** A primeira revisão foi medida com um agente que preparava demais. Com um agente mais atento, que pesa várias respostas do rival, o Presságio caiu para 18% das jogadas e decidir quando preparar rendia só 56,6% dos pontos contra jogar sempre agora. A decisão central do jogo quase não importava. Com 1 de ataque e 1 de escudo na rodada em que o Presságio resolve, ele voltou a um terço das jogadas. Na mesma medição à parte, as trocas de liderança por duelo foram de 2,7 para 4,3 e as vitórias de quem esteve 5 ou mais de vida atrás, de 26% para 44%. Essas duas medidas agora fazem parte desta bateria, na tabela abaixo.
+
+O principal risco da versão base é chegar ao fim do baralho com os dois vivos, o que acontece em ${pct(a.fim.estoque,a.duelos)} dos duelos sem o Eclipse. O Eclipse tira 3 de vida de cada um por rodada a partir da 9 e leva quase todo duelo a terminar por queda. Na revisão anterior, 17,1% dos duelos com Eclipse ainda chegavam ao fim das cartas, quase todos entre baralhos só de cura e escudo. A exigência de três cartas de cada naipe tirou esses baralhos do jogo. O custo do Eclipse é a queda dupla: os dois caem na mesma rodada em cerca de três de cada dez duelos, e o vencedor sai da comparação da vida negativa ou da rodada extra, algo que precisa ser compreensível na tela. As linhas abaixo separam as quedas duplas resolvidas sem rodada extra das que levam à rodada extra.
 
 | Medida | Base | Eclipse |
 |---|---:|---:|
@@ -39,8 +41,11 @@ ${ends('queda','Uma queda')}
 ${ends('dupla','Queda dupla sem rodada extra')}
 ${ends('extra','Encerramento na rodada extra')}
 | Empates em qualquer tipo de fim | ${end(a,a.empates)} | ${end(b,b.empates)} |
+| Trocas de liderança por duelo | ${fmt(a.ritmo.viradas)} | ${fmt(b.ritmo.viradas)} |
+| Vitória de quem esteve 5 ou mais de vida atrás | ${end(a,a.ritmo.reviravoltas)} | ${end(b,b.ritmo.reviravoltas)} |
+| Última rodada começou com até 3 de vida de diferença | ${end(a,a.ritmo.apertados)} | ${end(b,b.ritmo.apertados)} |
 
-A linha de empates se sobrepõe às quatro categorias de fim. Uma escolha simultânea de 20 segundos em cada uma de 17 rodadas ocuparia 5 min 40 s. Esse cálculo exclui apresentação, conexão, acessibilidade e animações. A meta de dez minutos precisa de medição humana.
+A linha de empates se sobrepõe às quatro categorias de fim. As três últimas linhas medem o ritmo: uma troca de liderança é contada quando, ao fim de uma rodada, quem tem mais vida deixa de ser o mesmo. Uma escolha simultânea de 20 segundos em cada uma de 17 rodadas ocuparia 5 min 40 s. Esse cálculo exclui apresentação, conexão, acessibilidade e animações. A meta de dez minutos precisa de medição humana.
 
 ## Cobertura de resolução
 
@@ -57,7 +62,7 @@ ${m.map(([label,n,f,x,y])=>'| '+label+' | '+fmt(+n)+' | '+f+' | '+x+' | '+y+' |'
 
 ## Regentes
 
-${top[0][0]} obteve ${fmt(top[0][2])}% dos pontos e ${top.at(-1)[0]} obteve ${fmt(top.at(-1)[2])}% na base. A primeira revisão deve comparar o Mago atual com uma versão que conceda apenas 1 de ataque ao combinar naipes diferentes. Avalie também o Hierofante, a Lua e a utilidade de salvar exatamente zero de vida. Nenhuma dessas mudanças entrou na base.
+Com o Eclipse, ${top[0][0]} obteve ${fmt(top[0][2])}% dos pontos e ${top.at(-1)[0]} obteve ${fmt(top.at(-1)[2])}%. Estes números já incluem as duas revisões de equilíbrio. No primeiro relatório, a faixa com o Eclipse ia de 38,52% (O Sol) a 64,66% (O Mago). O agente de agora é mais atento que o daquele relatório, então os números não se comparam ponto a ponto. A coluna da base serve só de referência, porque o Eclipse faz parte da regra. A tabela está ordenada pelos pontos com o Eclipse.
 
 ${ranking('regentes')}
 
@@ -65,13 +70,13 @@ ${ranking('regentes')}
 
 ${ranking('planos')}
 
-**Imediato** escolhe o Presente. **Sempre preparar** escolhe o Presságio quando legal. **Leitura** compara os dois momentos. Os três pontuam a mão contra ataques de referência e uma hipótese periódica de escudo. Na avaliação de preparar, supõem que sofrerão dano e estimam a próxima rodada com um ataque de referência. Essa aproximação pode favorecer a Lâmina e ignora certas combinações. **Sorteio** escolhe uniformemente entre ações legais, incluindo trocas do Louco. Os agentes sabem qual Presságio foi anunciado, não consultam a mão rival e não aprendem com as partidas. Preparo é a fração de ações de mão usadas para preparar.
+**Imediato** escolhe o Presente. **Sempre preparar** escolhe o Presságio quando legal. **Leitura** compara os dois momentos. Os três pontuam cada jogada contra quatro respostas possíveis do rival, com pesos fixos: um ataque simples, um ataque que ignora escudo, um escudo e uma cura. Se o rival não tem Presságio em resolução, consideram também que ele pode preparar um. Para avaliar a preparação, somam a rodada atual com a seguinte, em que o Presságio resolve ao lado da melhor parceira da mão, e descontam um custo fixo de espera. Essa aproximação não blefa e subestima cartas que ignoram escudo quando preparadas. **Sorteio** escolhe uniformemente entre ações legais, incluindo trocas do Louco. Os agentes sabem qual Presságio foi anunciado, não consultam a mão rival e não aprendem com as partidas. Preparo é a fração de ações de mão usadas para preparar.
 
 ## Composição de baralhos
 
 ${ranking('baralhos')}
 
-Cada número representa a quantidade de Espadas, Copas, Ouros e Paus, nessa ordem. Misto usa 4/4/4/4, Pressão usa 8/1/1/6 e Sustento usa 1/7/7/1. Livre sorteia 16 cartas distintas sem restringir naipes.
+Cada número representa a quantidade de Espadas, Copas, Ouros e Paus, nessa ordem. Misto usa 4/4/4/4, Pressão usa 5/3/3/5 e Sustento usa 3/5/5/3. Livre sorteia 16 cartas distintas com pelo menos três de cada naipe, como a regra de montagem pede.
 
 ## Como repetir e interpretar
 
@@ -79,10 +84,10 @@ Cada variante reúne três experiências. No teste de Regentes, 231 pares distin
 
 Cada vitória vale 1, empate 0,5 e derrota 0. Os percentuais são pontos sobre os pontos possíveis. Os conjuntos são pareados, têm baralhos aleatórios e compartilham um motor. Não representam probabilidades de vitória de jogadores humanos.
 
-No VS Code, execute a tarefa **ALMA · Rodar todos os testes** ou use **npm run verificar**. A pasta resultados guarda as planilhas CSV, o resumo JSON e um duelo detalhado por variante. A coluna resultado vale 1 para vitória de A, −1 para B e 0 para empate. Os índices começam em zero e seguem a ordem do catálogo, dos planos e dos baralhos em duelos.js. O registro identifica as partidas pela ordem gerada com a semente indicada. As recomendações editoriais refletem a rodada inicial de testes.
+No VS Code, execute a tarefa **ALMA · Rodar todos os testes** ou use **npm run verificar**. A pasta resultados guarda as planilhas CSV, o resumo JSON e um duelo detalhado por variante. A coluna resultado vale 1 para vitória de A, −1 para B e 0 para empate. Os índices começam em zero e seguem a ordem do catálogo, dos planos e dos baralhos em duelos.js. O registro identifica as partidas pela ordem gerada com a semente indicada. As recomendações editoriais refletem a segunda revisão de equilíbrio.
 
 ## Próximo teste com pessoas
 
-Faça uma série curta alternando a versão base e o Eclipse. Troque de lado a cada partida. Registre os segundos reais até o fim, a rodada da primeira preparação, a quantidade de vezes que o jogador abriu o Passado e se soube explicar o dano final. Observe se ele consegue antecipar a Vigília e se entende por que ganhou ou perdeu quando os dois caem juntos.
+Faça uma série curta com o Eclipse e inclua uma partida sem ele para comparar. Troque de lado a cada partida. Registre os segundos reais até o fim, a rodada da primeira preparação, a quantidade de vezes que o jogador abriu o Passado e se soube explicar o dano final. Observe se ele consegue antecipar a Vigília e se entende por que ganhou ou perdeu quando os dois caem juntos. Pergunte se percebeu o Presságio cumprido sem ajuda e se isso mudou a vontade de preparar.
 `
 writeFileSync('ALMA-Testes-v0.3.md',report)

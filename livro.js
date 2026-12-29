@@ -13,13 +13,17 @@ const book=`# ALMA · Duelo de Arcanos
 
 ## 1. Uma partida em um minuto de leitura
 
-Você e seu rival começam com **20 de vida**. Cada um escolhe um Regente e 16 cartas diferentes. Embaralhem e comprem quatro. No início de cada rodada, comprem mais uma se houver. Na primeira escolha, cada jogador tem cinco cartas na mão.
+Você e seu rival começam com **20 de vida**. Cada um escolhe um Regente e 16 cartas diferentes, com pelo menos três de cada naipe. Embaralhem e comprem quatro. No início de cada rodada, comprem mais uma se houver. Na primeira escolha, cada jogador tem cinco cartas na mão.
 
-Escolha **uma** carta em segredo. **Jogar agora** usa o efeito nesta rodada. **Preparar Presságio** abre mão do efeito agora e mostra a carta ao rival quando ambos revelarem as escolhas. Na próxima rodada o Presságio entra junto com a carta que você jogar. Nessa rodada você só pode jogar no Presente.
+Escolha **uma** carta em segredo. **Jogar agora** usa o efeito nesta rodada. **Preparar Presságio** abre mão do efeito agora e mostra a carta ao rival quando ambos revelarem as escolhas. Na próxima rodada o Presságio entra junto com a carta que você jogar. Nessa rodada você só pode jogar no Presente. A espera é recompensada: na rodada em que o seu Presságio resolve, você ganha 1 de ataque e 1 de escudo. É o **Presságio cumprido**.
 
-O jogo revela as decisões ao mesmo tempo e calcula os dois lados juntos. Se apenas um Regente chegar a zero ou menos, o outro vence. Você pode reler o **Passado** a qualquer momento. A partida tem como meta durar até dez minutos.
+O jogo revela as decisões ao mesmo tempo e calcula os dois lados juntos. Se apenas um Regente chegar a zero ou menos, o outro vence. A partir da rodada 9 chega o **Eclipse**: os dois perdem 3 de vida por rodada, e o duelo se decide. Você pode reler o **Passado** a qualquer momento. A partida tem como meta durar até dez minutos.
 
 **O que mudou nesta edição.** A v0.2 já fixava os 20 pontos, o Presságio público, quatro conceitos de cartas e os poderes do Louco, do Imperador e do Sol. Esta versão propõe os efeitos restantes, a associação entre nomes e valores do tarô, a fórmula do Cálice e decisões de resolução para testes. Os números ainda podem mudar. A ordem usada aqui põe A Força em VIII e A Justiça em XI.
+
+**Revisão de equilíbrio.** Os poderes dos Regentes e parte das cartas foram reescritos para caber em uma frase com uma única condição. As condições de vida usam um só limite, 10 de vida ou menos. Textos que dependiam de escudo guardado, e por isso só funcionavam com O Imperador, ganharam condições que valem para todos. O Eclipse virou regra e ficou fixo em 3 de vida por rodada. O Cálice do Destino passou a roubar vida. O Louco, O Sol, O Diabo e O Julgamento mudaram de poder ou perderam restrições.
+
+**Segunda revisão.** Contra um rival de teste mais atento, preparar um Presságio quase nunca compensava. Entrou o **Presságio cumprido**, a única regra nova: 1 de ataque e 1 de escudo na rodada em que o Presságio resolve. O baralho passou a pedir três cartas de cada naipe, porque dois baralhos só de cura e escudo arrastavam o duelo até o fim das cartas. Quatro condições que eram verdadeiras quase sempre viraram escolhas: Festa das Lanternas, Colheita, Memória das Águas e Rei do Estuário agora dependem da carta que as acompanha ou dos quatro naipes no Passado. Cinco cartas fracas ganharam 1 ponto: Fogo Profano, Fio Duplo, Guarda da Alvorada, Água Parada e Cavaleiro da Rosa. Nove Regentes tiveram o poder ajustado: O Louco, O Hierofante, O Carro, A Força, O Eremita, O Diabo, A Torre, A Lua e O Mundo.
 
 ## 2. O que fica à vista
 
@@ -32,39 +36,39 @@ O jogo revela as decisões ao mesmo tempo e calcula os dois lados juntos. Se ape
 | Presente | A escolha só é pública a partir da revelação. |
 | Presságio | Uma carta visível por jogador. Permanece protegida até a resolução. |
 
-Uma ilustração pode mostrar uma criatura ou uma pessoa. A carta gera um efeito e sai da mesa. O custo de preparar é esperar e revelar sua intenção. Não há mana, vida de criatura nem ataque persistente. Qualquer combinação de 16 Arcanos Menores distintos é válida. Os 78 arcanos competitivos ficam disponíveis gratuitamente. Itens pagos só podem alterar a aparência.
+Uma ilustração pode mostrar uma criatura ou uma pessoa. A carta gera um efeito e sai da mesa. O custo de preparar é esperar e revelar sua intenção. Não há mana, vida de criatura nem ataque persistente. Um baralho tem 16 Arcanos Menores distintos, com pelo menos três de cada naipe. Os 78 arcanos competitivos ficam disponíveis gratuitamente. Itens pagos só podem alterar a aparência.
 
 ## 3. Sequência da rodada
 
 1. Compre uma carta, se houver. Registre a vida, o escudo guardado, os naipes no Passado e quem recebeu dano na rodada anterior.
-2. O Louco pode trocar seu próprio Presságio antes de escolher o Presente. A carta que saiu do Presságio volta à mão e já pode ser escolhida. A substituição usa o poder mesmo se a partida terminar nessa rodada.
+2. O Louco pode trocar seu próprio Presságio antes de escolher o Presente. A carta que saiu do Presságio volta à mão e já pode ser escolhida.
 3. Escolha uma carta e o momento. Um Presságio pendente obriga a escolher o Presente. Se a mão estiver vazia, passe e resolva o Presságio pendente sozinho.
-4. Revelem juntos. Um Presságio anunciado agora fica à vista e ainda não produz seu efeito. O poder de um Regente pode reagir ao anúncio. Uma carta preparada na rodada passada resolve agora. Nenhuma carta deste conjunto cancela a preparação rival.
+4. Revelem juntos. Um Presságio anunciado agora fica à vista e ainda não produz seu efeito. O poder de um Regente pode reagir ao anúncio. Uma carta preparada na rodada passada resolve agora e vale o Presságio cumprido. Nenhuma carta deste conjunto cancela a preparação rival.
 5. Resolva os efeitos conforme a seção 4. Aplique a vida dos dois lados simultaneamente.
 6. Coloque no Passado de cada jogador primeiro o Presságio resolvido, depois o Presente. Essa ordem serve apenas ao histórico e ao Hierofante. Uma preparação nova permanece fora do Passado.
 7. Confira a vitória. Em caso de continuidade, descarte o escudo temporário e retenha apenas o que o Imperador permitir.
 
 ## 4. Como calcular os efeitos
 
-**Linguagem das cartas.** Ataques sempre miram o Regente rival. Valores de escudo e cura valem para você, salvo indicação contrária. “Causa 6” substitui o ataque anterior. “Também” acrescenta outro efeito. “Se vier com” considera só sua outra carta em resolução. “Como Presságio” vale exclusivamente para a carta que esperou. “Contra um Presságio em resolução” considera a preparação anterior do rival. “Se preparar agora” observa a escolha revelada nesta rodada.
+**Linguagem das cartas.** Ataques sempre miram o Regente rival. Valores de escudo e cura valem para você, salvo indicação contrária. “Causa 5” substitui o ataque anterior. “Se vier com” considera só sua outra carta em resolução. “Se vier com outra carta” pede duas cartas suas em resolução, de qualquer naipe. “Como Presságio” vale exclusivamente para a carta que esperou. “Contra um Presságio em resolução” considera a preparação anterior do rival. “Se preparar agora” observa a escolha revelada nesta rodada. “Começou atrás” e “começou à frente” comparam a vida dos dois no início da rodada. “Com 10 de vida ou menos” olha a sua vida no início da rodada. “Ao atacar” vale em toda rodada em que o seu ataque for maior que zero, contando o do Presságio cumprido.
 
 **Ordem de cálculo**
 
-1. Use a situação inicial para todas as condições de vida, escudo prévio, dano anterior e Passado. Contabilize no máximo quatro naipes distintos por jogador. Avalie as duas cartas do mesmo lado de forma independente.
-2. Some ataque, escudo, cura, penetração e perda de vida. Aplique o poder do Regente uma vez na rodada. Os poderes do Imperador, do Louco e do Julgamento usam as janelas específicas indicadas neste livro. A Temperança só conta a cura das próprias cartas, inclusive cura que exceder o limite.
-3. Acrescente a cura recebida de Banquete. A cura útil é limitada ao que falta para 20 no início da rodada. O Sol converte o excesso em ataque comum antes do dano. Os demais perdem o excesso. Quem começa com 19, cura 4 e recebe 3 de dano acaba com 17. Com O Sol também terá gerado 3 de ataque.
-4. **Cálice do Destino** transfere do mais forte ao mais fraco o menor valor entre 4 e metade da diferença inicial, arredondada para baixo. Duas cópias simultâneas fazem uma única transferência. Com 18 e 9, ficam 14 e 13 antes dos demais efeitos. Com 10 e 9, nada muda. É transferência direta, sem escudo, cura excedente ou gatilho de dano.
+1. Use a situação inicial para todas as condições de vida, dano anterior e Passado. Contabilize no máximo quatro naipes distintos por jogador. Avalie as duas cartas do mesmo lado de forma independente.
+2. Some ataque, escudo, cura, penetração e perda de vida. Se o seu Presságio resolveu nesta rodada, some o **Presságio cumprido**: 1 de ataque e 1 de escudo, mesmo que ele tenha resolvido sozinho. Depois aplique o poder do Regente uma vez na rodada. Os poderes do Imperador, do Louco e do Julgamento usam as janelas específicas indicadas neste livro. A Temperança e O Sol olham só a cura das próprias cartas, mesmo que ela exceda o limite.
+3. Acrescente a cura recebida de Banquete. A cura útil é limitada ao que falta para 20 no início da rodada. O excesso se perde. Quem começa com 19, cura 4 e recebe 3 de dano acaba com 17.
+4. **Cálice do Destino** rouba vida: o rival perde e você ganha o mesmo valor. Se os dois jogarem o Cálice, os roubos se compensam. Com 9 contra 18, quem está com 9 rouba 2 e o outro rouba 1, e ficam 10 e 17 antes dos demais efeitos. É transferência direta: não passa por escudo, não conta como dano nem como cura.
 5. Some o escudo guardado. Subtraia a penetração do rival do escudo total até o mínimo de zero. A penetração gasta o escudo comum antes do refletor. O ataque restante encontra primeiro o escudo refletor. Cada ponto bloqueado por esse escudo volta uma vez ao atacante. O retorno atravessa escudo e encerra a cadeia. Penetração e escudo excedentes expiram, exceto o escudo que O Imperador guardar como proteção comum.
-6. Some cura útil e transferência líquida à vida inicial. Subtraia ataque que passou, reflexão recebida e custos de vida. A vida final pode ser negativa e tem teto 20. Ataque que passou e reflexão contam como dano mesmo se a cura o compensar. Transferência, custos de vida e desgaste opcional ficam fora dessa memória. Uma rodada sem dano desliga a condição de vingança.
-7. O Julgamento pode salvar seu Regente exatamente em zero uma vez. Depois verifique o resultado. Não há vantagem para quem clicou primeiro.
+6. Some cura útil e transferência líquida à vida inicial. Subtraia ataque que passou, reflexão recebida e custos de vida. A vida final pode ser negativa e tem teto 20. Ataque que passou e reflexão contam como dano mesmo se a cura o compensar. Transferência, custos de vida e Eclipse ficam fora dessa memória. Uma rodada sem dano desliga a condição de vingança.
+7. O Julgamento salva seu Regente uma vez por duelo: se a vida cair a zero ou menos, ele volta com 1. Depois verifique o resultado. Não há vantagem para quem clicou primeiro.
 
-**Exemplo de combate.** Você sofreu dano e agora resolve a Lâmina da Vingança junto com Fogo Profano. São 6 + 2 de ataque e 2 de penetração. Contra Muralha de Marfim, sobram 3 de escudo e passam 5. Contra Armadura de Espinhos sozinha, sobra 1 de escudo, passam 7 e você sofre 1 refletido.
+**Exemplo de combate.** Você sofreu dano e agora resolve a Lâmina da Vingança, que estava preparada, junto com Fogo Profano. São 5 + 3 de ataque, mais 1 do Presságio cumprido, e 2 de escudo ignorados. Contra Muralha de Marfim, sobram 3 de escudo e passam 6. Contra Armadura de Espinhos sozinha, sobra 1 de escudo, passam 8 e você sofre 1 refletido. Nos dois casos você ainda conta com 1 de escudo do Presságio cumprido.
 
 ## 5. Os 56 Arcanos Menores
 
 **O Seis de Espadas e a Lâmina da Vingança são a mesma carta.** Na mão, leia o nome do tarô no alto e o nome de combate no rodapé. O catálogo encontra a carta pelos dois nomes. Cada um dos 56 Arcanos Menores ocupa uma única posição, identificada por valor e naipe. O nome de combate e o efeito são criações de ALMA.
 
-O valor do tarô identifica a carta. O texto define o dano. Por exemplo, a Lâmina causa 3 de dano e passa a causar 6 se você sofreu dano na rodada anterior. Prepará-la como Presságio adia a verificação dessa condição para a próxima rodada.
+O valor do tarô identifica a carta. O texto define o dano. Por exemplo, a Lâmina causa 3 de dano e passa a causar 5 se você sofreu dano na rodada anterior. Prepará-la como Presságio adia a verificação dessa condição para a próxima rodada.
 
 ${naipes.map((n,i)=>'### '+n+'\n\n'+['Ataque, pressão e resposta a ferimentos.','Cura, troca de vida e recuperação.','Defesa, conservação e reflexão.','Amplificação, ruptura e combinações de naipes.'][i]+'\n\n'+table(['Arcano Menor', 'Nome de combate','Efeito'],menores.filter(k=>k.naipe===n).map(ficha))).join('\n\n')}
 
@@ -74,13 +78,14 @@ Cada jogador escolhe uma **carta de Regente ilustrada** entre os 22 Arcanos Maio
 
 ${table(['Arcano','Regente','Poder','Regra'],regentes.map(k=>[k.valor,k.nome,k.poder,k.texto]))}
 
-**Limites.** O Louco só pode trocar com a própria mão quando o Presságio estiver prestes a resolver. A troca é revelada com as escolhas. Na estreia do Hierofante não há última carta para comparar. Um Presságio sem carta do Presente conta como uma carta em resolução. O Enforcado e a Sacerdotisa podem ativar na preparação, sem que o Presságio recém-anunciado produza seu próprio efeito.
+**Limites.** O Louco só pode trocar com a própria mão quando o Presságio estiver prestes a resolver. A troca é revelada com as escolhas e pode se repetir em toda rodada em que houver um Presságio em resolução. O Diabo começa com 17 de vida e pode se curar até 20. Na estreia do Hierofante não há última carta para comparar. Um Presságio sem carta do Presente conta como uma única carta em resolução e também vale o Presságio cumprido. O Eremita só ganha o escudo quando resolve uma carta sozinha na mesma rodada em que o rival resolve um Presságio. O Enforcado e a Sacerdotisa podem ativar na preparação, sem que o Presságio recém-anunciado produza seu próprio efeito.
 
 ## 7. Vitória, empate e fim do baralho
 
 - Se apenas um Regente mantiver vida positiva, ele vence. Se ambos caírem, compare os valores finais com sinal. Quem acabou em −1 vence quem acabou em −3.
 - Se ambos caírem com a mesma vida e ambos puderem jogar uma carta da mão ou comprar, restaure ambos a 1 e dispute **uma** rodada extra. Preserve escudo guardado, memória de dano, Passado, poderes já gastos e Presságios pendentes. Só se joga no Presente. Compare a vida ao final, mesmo se ambos sobreviverem. Igualdade é empate.
 - Sem carta disponível para a rodada extra em qualquer dos lados, a queda igual dá empate. Um Presságio pendente não conta como carta de mão.
+- **Eclipse.** A partir da rodada 9, os dois perdem 3 de vida ao fim de cada rodada. Aplique junto dos custos de vida, antes do Julgamento. Não conta como dano, não ativa a Lâmina e não passa por escudo.
 - Com a pilha de compra vazia, continue jogando da mão. Se ambas as mãos e pilhas estiverem vazias e os dois sobreviverem, resolva antes qualquer Presságio remanescente. Depois vence a maior vida. Igualdade é empate. Assim, a 16ª escolha pode deixar um último Presságio para a rodada 17.
 - A prévia não usa cronômetro. A meta experimental é 20 segundos por escolha simultânea. Tempo de leitura, animações, acessibilidade e reconexão precisam de teste com pessoas antes de fixar penalidades.
 
@@ -93,8 +98,8 @@ O Imperador e a Sacerdotisa começam com 20. A tabela segue a mesa da demonstra�
 | 1 | Golpe Real | Flecha Noturna | 16 e 16 |
 | 2 | Véu de Ouro | Três Flechas | 16 e 16. Dos 4 de escudo, 1 foi ignorado e 3 bloquearam o ataque. |
 | 3 | Brasa Viva | Prepara Fogo Profano | 16 e 14 |
-| 4, caminho A | Lâmina agora | Véu de Ouro e Fogo Profano | 14 e 14. O Véu bloqueou os 3 da Lâmina. |
-| 4, caminho B | Prepara a Lâmina | Véu de Ouro e Fogo Profano | 12 e 14. A Vigília somou 2 ao Fogo. A Lâmina valerá 6 na rodada 5. |
+| 4, caminho A | Lâmina agora | Véu de Ouro e Fogo Profano | 12 e 14. O Véu bloqueou os 3 da Lâmina. O Fogo causou 3, mais 1 do Presságio cumprido. |
+| 4, caminho B | Prepara a Lâmina | Véu de Ouro e Fogo Profano | 10 e 14. A Vigília somou 2 aos 4 do Fogo. Na rodada 5 a Lâmina valerá 5, mais 1 do Presságio cumprido. |
 
 A informação pública na escolha da rodada 4 é o Fogo Profano e o poder da Sacerdotisa. O Véu ainda está escondido. Os dois caminhos permitem comparar o resultado depois da revelação. Preparar expõe a Lâmina ao rival e abre a chance de combiná-la com outra carta.
 
@@ -104,7 +109,11 @@ ${baralhos.map(([reg,idea,arr])=>'**'+reg+'** · '+idea+'\n\n'+naipes.map((n,i)=
 
 ## 10. Laboratório e escopo digital
 
-**Variante opcional · Eclipse.** A partir da rodada 9, ambos perdem vida igual ao número da rodada menos 8. A perda passa de 1 para 2, depois 3 e assim por diante. Aplique junto dos custos de vida, antes do Julgamento. Não ativa a Lâmina nem passa por escudo. A regra base continua sem desgaste. Consulte o relatório de testes antes de considerar sua adoção.
+**Sem Eclipse.** Para uma partida longa, joguem sem o Eclipse. Nas simulações, quase metade dos duelos sem ele chegou ao fim do baralho com os dois Regentes vivos, por isso ele entrou na regra.
+
+**Dois modos em teste.** No **Baralho montado**, cada jogador escolhe 16 cartas diferentes antes do duelo, como na regra base. No **Monte comum**, ninguém monta baralho. Embaralhem os 56 Menores em uma única pilha. Cada um compra quatro e, no início de cada rodada, os dois compram uma carta dessa mesma pilha. A ordem da compra não importa, porque a pilha está embaralhada. Cada carta aparece uma única vez no duelo: o que já está no Passado ou à vista como Presságio não volta para ninguém. O Monte comum usa sempre o Eclipse, para o duelo terminar por queda. O restante da rodada não muda.
+
+Nas simulações com baralhos sorteados, os dois modos têm o mesmo ritmo, com 11 rodadas em média, e quase nenhum duelo chega ao fim das cartas. As três cartas de cada naipe existem por isso: sem esse mínimo, dois baralhos só de cura e escudo chegavam ao fim das cartas em três de cada quatro duelos. Uma terceira ideia, escolher a cada rodada qualquer uma das 56 cartas, foi simulada e descartada: dez cartas concentraram 52% das jogadas e os empates passaram de 3% para 11%. Nenhum dos modos foi jogado por pessoas ainda.
 
 A interface deve preservar a pintura original ampliável, o título na mão e os efeitos ao selecionar. O Passado mostra o efeito efetivo por rodada. A leitura final do duelo poderá destacar três eventos reais, sem alterar o vencedor. O catálogo, o construtor de baralhos, o tutorial e o modo independente de leitura tradicional de tarô são partes do plano de produto. A leitura independente não usa vitória, derrota ou efeitos de combate.
 

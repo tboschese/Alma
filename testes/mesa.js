@@ -4,7 +4,7 @@ const ids=Array.from({length:56},(_,i)=>i), each=ids.map(k=>acao(k))
 const pairs=ids.flatMap(a=>ids.filter(b=>a!==b).map(b=>acao(a,b)))
 const csv=['grupo;estados;falhas;maiorAtaque;maiorDanoRecebido']
 function check(a,b){
- return a.hp===b.hp&&a.guard===b.guard&&a.hurt===b.hurt&&a.mask===b.mask&&a.spent===b.spent&&a.omen===b.omen&&a.last===b.last&&a.attack===b.attack&&a.damage===b.damage&&a.reflected===b.reflected&&a.heal===b.heal&&a.block===b.block&&a.transfer===b.transfer&&a.loss===b.loss&&a.hp<=20&&Number.isInteger(a.hp)&&a.damage>=0&&a.guard>=0&&a.guard<=1&&a.reflected<=a.block&&a.hurt===(a.damage>0)
+ return a.hp===b.hp&&a.guard===b.guard&&a.hurt===b.hurt&&a.mask===b.mask&&a.spent===b.spent&&a.omen===b.omen&&a.last===b.last&&a.attack===b.attack&&a.damage===b.damage&&a.reflected===b.reflected&&a.heal===b.heal&&a.block===b.block&&a.transfer===b.transfer&&a.loss===b.loss&&a.hp<=20&&Number.isInteger(a.hp)&&a.damage>=0&&a.guard>=0&&a.guard<=2&&a.reflected<=a.block&&a.hurt===(a.damage>0)
 }
 function grupo(name,f){
  let count=0,max=0,damage=0

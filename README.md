@@ -30,7 +30,7 @@ cd Alma
 npm start
 ```
 
-Abra **http://127.0.0.1:4173/partida.html** para jogar, ou **http://127.0.0.1:4173/** para a vitrine. Encerre o servidor com Ctrl+C.
+Abra **http://127.0.0.1:4173/partida.html** para jogar, **http://127.0.0.1:4173/oraculo.html** para uma leitura de tarô, ou **http://127.0.0.1:4173/** para a vitrine. Encerre o servidor com Ctrl+C.
 
 | | |
 | --- | --- |
@@ -41,10 +41,10 @@ Abra **http://127.0.0.1:4173/partida.html** para jogar, ou **http://127.0.0.1:41
 
 ## Como se joga
 
-Os dois começam com **20 de vida**, um Regente e um baralho de 16 cartas diferentes. Cada um compra quatro cartas e mais uma no início de cada rodada.
+Os dois começam com **20 de vida**, um Regente e um baralho de 16 cartas diferentes, com pelo menos três de cada naipe. Cada um compra quatro cartas e mais uma no início de cada rodada.
 
 1. **Escolha uma carta da mão.** O rival escolhe ao mesmo tempo, em segredo.
-2. **Decida o momento.** *Jogar agora* usa o efeito nesta rodada. *Preparar Presságio* não faz nada agora: a carta fica à vista do rival e resolve na rodada seguinte, junto da carta que você jogar.
+2. **Decida o momento.** *Jogar agora* usa o efeito nesta rodada. *Preparar Presságio* não faz nada agora: a carta fica à vista do rival e resolve na rodada seguinte, junto da carta que você jogar. Quem espera ganha 1 de ataque e 1 de escudo nessa rodada: é o **Presságio cumprido**.
 3. **Revelação.** As escolhas aparecem juntas e os dois lados são calculados ao mesmo tempo. Ninguém age primeiro.
 
 Dano tira vida do Regente rival. Escudo bloqueia dano só naquela rodada. Cura recupera vida até o limite de 20. Quem chegar a zero perde. Se os dois caírem juntos, vence quem ficou com mais vida, e a queda igual leva a uma rodada extra.
@@ -56,8 +56,9 @@ As regras completas, com os 78 textos e a ordem de cálculo, estão no [livro de
 - **Partida contra o rival automático.** Um duelo completo, com animação de cada rodada, trilho de fases, ajuda *Como jogar* e uma revelação que explica em frases por que a vida mudou. O rival decide antes de você, só com o que está à vista.
 - **Os 22 Regentes ilustrados**, cada um com seu poder.
 - **Vitrine.** A escolha da rodada 4 entre usar a Lâmina da Vingança agora ou como Presságio, o catálogo pesquisável dos 78 arcanos e os estudos de direção de arte.
-- **Variante Eclipse.** A partir da rodada 9 os dois perdem vida a cada rodada, e o duelo termina por queda em vez de acabar por falta de cartas. Vem ligada na partida.
-- **Monte comum.** Variante experimental sem baralho fixo: os dois compram de um único monte com os 56 Menores. Ainda não faz parte do livro de regras.
+- **Oráculo.** Uma leitura tradicional de tarô, à parte do duelo e sem vencedor. Tire uma carta ou três (Passado, Presente e Futuro), só com os 22 Maiores ou com os 78 arcanos. Cada carta traz palavras-chave e um texto curto. Com as três cartas abertas, uma IA pode escrever a leitura das três juntas, à luz da sua pergunta. Nada é guardado.
+- **Eclipse.** A partir da rodada 9 os dois perdem 3 de vida por rodada, e o duelo termina por queda em vez de acabar por falta de cartas. Faz parte da regra e vem ligado na partida.
+- **Monte comum.** Modo em teste sem baralho montado: os dois compram de um único monte com os 56 Menores, e cada carta aparece uma vez no duelo. A regra está na seção 10 do livro.
 
 ## Estado do projeto
 
@@ -65,7 +66,9 @@ ALMA é um protótipo em teste, e não um jogo pronto.
 
 - **Ainda não há duelo entre duas pessoas.** Não existe servidor de partidas nem fila. Hoje se joga contra o agente dos testes de mesa, que é limitado e não aprende.
 - **51 dos 56 Menores ainda não têm pintura própria.** Eles usam a pintura do naipe.
-- **O balanceamento está em aberto.** Nas simulações, os Regentes vão de 41,5% a 64,7% dos pontos, quando o esperado seria perto de 50%. Os números estão no [relatório de testes](ALMA-Testes-v0.3.md) e ainda pedem partidas entre pessoas.
+- **O balanceamento passou por duas revisões, só em simulação.** Os poderes dos Regentes foram reescritos para caber em uma frase, e a faixa de pontos entre eles, com o Eclipse, caiu de 38,5%–64,7% para 45,5%–57,7%. A segunda revisão trouxe o Presságio cumprido, porque preparar quase nunca compensava contra um rival mais atento. Os números estão no [relatório de testes](ALMA-Testes-v0.3.md), vêm de um agente limitado e ainda pedem partidas entre pessoas.
+- **O Oráculo é simples.** Não há cartas invertidas nem tiragens maiores.
+- **A leitura com IA depende do seu computador.** Ela não usa chave de API: o servidor local chama o [Claude Code](https://claude.com/claude-code) instalado e logado na sua máquina, e gasta o uso dessa conta. As três cartas e a pergunta são enviadas ao Claude. Sem o Claude Code, o resto do Oráculo funciona igual.
 - **Construtor de baralhos e tutorial** fazem parte do plano e ainda não foram feitos.
 
 ## Regras, testes e direção de arte
@@ -77,7 +80,7 @@ ALMA é um protótipo em teste, e não um jogo pronto.
 | [DIRECAO-DE-ARTE.md](DIRECAO-DE-ARTE.md) | A direção *Após a batalha*: pintura, leitura na mesa e como acrescentar uma carta. |
 
 ```bash
-npm test            # regras e partidas completas contra o agente
+npm test            # regras, partidas completas contra o agente e Oráculo
 npm run verificar   # repete a bateria de mesa, os duelos, o livro e o relatório
 ```
 
@@ -95,12 +98,15 @@ Tudo é HTML, CSS e JavaScript puro, em módulos ES, na pasta `web/`.
 | `web/bot.js` | Os quatro agentes dos testes de mesa, usados também como rival. |
 | `web/baralhos.js` | Baralhos iniciais do livro e composições sorteadas. |
 | `web/partida.html`, `.css`, `.js` | A mesa jogável. |
+| `web/leituras.js` | Os 78 significados de leitura e as tiragens do Oráculo. |
+| `web/oraculo.html`, `.css`, `.js` | A tela do Oráculo. |
 | `web/index.html`, `app.js`, `style.css` | A vitrine e o catálogo. |
 | `web/arte.js` | Posição de cada pintura nas pranchas de ilustração. |
 | `livro.js` | Gera o livro de regras a partir do catálogo. Edite o gerador, e não o arquivo gerado. |
 | `testes/` | Casos de resultado esperado, partidas completas, varredura por simetria, duelos e relatório. |
 | `resultados/` | Planilhas e resumos da última bateria de testes. |
-| `servidor.js` | Servidor local, que entrega só a pasta `web/`. |
+| `oraculo-ia.js` | Monta o pedido da leitura com IA e chama o Claude Code local, sem ferramentas. |
+| `servidor.js` | Servidor local. Entrega só a pasta `web/` e repassa a leitura com IA. |
 
 ## Créditos
 

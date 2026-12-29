@@ -12,6 +12,7 @@ function show(name){
 show('pick')
 $('leave').onclick=()=>show('board')
 $('play').onclick=()=>{location.href='partida.html'}
+$('oracle').onclick=()=>{location.href='oraculo.html'}
 const flash=t=>{$('tip').textContent=t;$('tip').className='show';clearTimeout(flash.timeout);flash.timeout=setTimeout(()=>$('tip').className='',1900)}
 $('type').onclick=()=>{
  const clean=document.body.classList.toggle('plain')
@@ -89,7 +90,7 @@ function round(future){
  const x=Object.assign(jogador(4,16),{mask:13,last:8})
  const y=Object.assign(jogador(2,14),{mask:1,last:1,hurt:true,omen:43})
  const [a,b]=resolver(x,y,future?acao(-1,-1,5):acao(5),acao(28,43),4)
- const sentence=future?'Você sofreu '+a.damage+' de dano. Fogo Profano causou 2 e a Vigília da Sacerdotisa acrescentou 2 porque você preparou um Presságio. A Lâmina terá 6 de ataque na próxima rodada.':'O Véu de Ouro bloqueou os 3 de dano da Lâmina. O Fogo Profano causou 2 de dano em você.'
+ const sentence=future?'Você sofreu '+a.damage+' de dano. Fogo Profano causou 3, o Presságio cumprido somou 1 e a Vigília da Sacerdotisa acrescentou 2 porque você preparou um Presságio. Na próxima rodada a Lâmina terá 5 de ataque, mais 1 do seu Presságio cumprido.':'O Véu de Ouro bloqueou os 3 de dano da Lâmina. Você sofreu '+a.damage+' de dano: 3 do Fogo Profano e 1 do Presságio cumprido.'
  popup('Rodada 4','<small>Simulação · '+words[+future]+'</small><p>A Sacerdotisa revelou Véu de Ouro junto de Fogo Profano.</p><p>'+sentence+'</p><div class="life"><span>Você · '+a.hp+'/20</span><span>Rival · '+b.hp+'/20</span></div><button class="action" id="repeat">Rever a escolha</button><button class="action" id="compare">Comparar com '+words[+!future]+'</button>')
  $('repeat').onclick=()=>panel.close();$('compare').onclick=()=>round(!future)
 }

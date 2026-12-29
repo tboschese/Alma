@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a101b"><title>ALMA · Oráculo</title>
+<link rel="icon" type="image/svg+xml" href="verso.svg"><link rel="preload" href="vale.png" as="image"><link rel="stylesheet" href="oraculo.css"></head>
+<body>
+<header class="topo">
+  <a class="marca" href="index.html" title="Voltar à vitrine"><img src="marca.png" alt="ALMA"><span>Duelo de Arcanos</span></a>
+  <nav aria-label="Outros modos"><a href="partida.html">Jogar um duelo</a></nav>
+</header>
+<main>
+  <h1>Oráculo</h1>
+  <p class="guia">Pense em uma pergunta. Depois vire as cartas, uma de cada vez.</p>
+  <div class="opcoes">
+    <fieldset><legend>Tiragem</legend>
+      <label><input type="radio" name="tipo" value="uma"><span>Uma carta</span></label>
+      <label><input type="radio" name="tipo" value="tres" checked><span>Três cartas</span></label>
+    </fieldset>
+    <fieldset><legend>Baralho</legend>
+      <label><input type="radio" name="baralho" value="22" checked><span>22 Maiores</span></label>
+      <label><input type="radio" name="baralho" value="78"><span>78 arcanos</span></label>
+    </fieldset>
+  </div>
+  <section id="mesa" aria-label="Cartas da tiragem"></section>
+  <section id="conjunta" aria-label="Leitura das três cartas juntas" hidden>
+    <form id="pedir">
+      <label for="pergunta">Sua pergunta</label>
+      <input id="pergunta" maxlength="300" autocomplete="off" placeholder="Sua pergunta, se quiser">
+      <button id="ia">Ler as três juntas com IA</button>
+    </form>
+    <div id="textoIA" aria-live="polite"></div>
+  </section>
+  <button id="acao" type="button">Virar todas</button>
+  <p class="aviso">A leitura é um convite à reflexão. Nada é guardado. A leitura com IA envia as três cartas e a sua pergunta ao Claude, pela conta do Claude Code deste computador.</p>
+</main>
+<script type="module" src="oraculo.js"></script>
+</body></html>

@@ -235,11 +235,12 @@ nav button,.close,.vtools button{background:#10101ac2;border:1px solid #ceb68a61
  [data-screen=board] #library svg{font-size:14px}
 }
 /* Entrada para a partida jogável em partida.html. */
-#play{padding:0 14px;color:#ffe2b2;border-color:#ceb68a}
-[data-screen=board] #play{padding:0 .9vw}
-@media(max-aspect-ratio:5/4){[data-screen=board] #play{padding:0 11px}}
-@media(min-aspect-ratio:5/4){#round{right:29%}}
-@media(min-aspect-ratio:5/4) and (max-width:1000px){#round{right:32%}}
+#play,#oracle{padding:0 14px}
+#play{color:#ffe2b2;border-color:#ceb68a}
+[data-screen=board] #play,[data-screen=board] #oracle{padding:0 .9vw}
+@media(max-aspect-ratio:5/4){[data-screen=board] #play,[data-screen=board] #oracle{padding:0 11px}}
+@media(min-aspect-ratio:5/4){#round{right:35%}}
+@media(min-aspect-ratio:5/4) and (max-width:1000px){#round{right:40%}}
 /* Em retrato estreito, a marca fica entre a rodada e o Passado. */
 @media(max-aspect-ratio:5/4) and (max-width:410px){
  .word{left:35%;width:26%;top:9%}
