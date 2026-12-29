@@ -1,0 +1,19 @@
+{
+  "name": "alma-duelo-de-arcanos",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node servidor.js",
+    "test": "node --test testes/regras.test.js testes/partida.test.js",
+    "mesa": "node testes/mesa.js",
+    "duelos": "node testes/duelos.js",
+    "livro": "node livro.js",
+    "verificar": "npm test && npm run mesa && npm run duelos && npm run eclipse && npm run livro && npm run relatorio",
+    "eclipse": "node testes/duelos.js --eclipse",
+    "relatorio": "node testes/relatorio.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

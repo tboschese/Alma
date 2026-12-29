@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a101b"><title>ALMA · Partida</title>
+<link rel="icon" type="image/svg+xml" href="verso.svg"><link rel="preload" href="vale.png" as="image"><link rel="stylesheet" href="partida.css"></head>
+<body class="partida">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="moon" viewBox="0 0 48 48"><path d="M30 5A19.5 19.5 0 1 0 43 31 17.8 17.8 0 0 1 30 5Z"/><path d="M34 11l1.8 7L41 20l-5.2 1.6L34 29l-1.8-7.4L27 20l5.2-2Z" fill="currentColor" stroke="none"/><path d="M21 10q-17 14-1 30" opacity=".5"/></symbol>
+<symbol id="sun" viewBox="0 0 48 48"><circle cx="24" cy="24" r="11"/><circle cx="24" cy="24" r="8.5" stroke-width=".7"/><path d="M24 1V10M24 38V47M1 24H10M38 24H47M8 8l6 6m20 20 6 6M8 40l6-6M34 14l6-6M7 17l4 2m26 10 4 2M17 7l2 4m10 26 2 4M7 31l4-2m26-10 4-2M17 41l2-4m10-26 2-4"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M1 12Q12-1 23 12Q12 25 1 12Z"/><circle cx="12" cy="12" r="3.6"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
+<symbol id="cards" viewBox="0 0 24 24"><path d="m5 18-3-13 10-2 1 3M10 7l11 2-2 13-11-2z"/><path d="m15 11 1.5 3-2.5 2.5-1.5-3z"/></symbol>
+<symbol id="history" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 7M2 5v6h6m4-4v6l4 2"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M8 3l9 9-9 9"/></symbol>
+<symbol id="heart" viewBox="0 0 24 24"><path fill="currentColor" d="M12 21 3 12C-2 5 7 0 12 7 17 0 26 5 21 12Z"/></symbol>
+<symbol id="duel" viewBox="0 0 32 32"><path d="m5 3 4 1 15 17-2 2L6 7zm14 22 7-7m-3 4 6 6m-2 0 2-2M19 10l6-6 4-1-1 4-7 7M13 17l-6 6 2 2 6-6m-3 8-8-8m4 4-6 6"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><path d="M2 3h5v17H2zm8 0h5v17h-5zm8 0h5v17h-5z"/></symbol>
+<symbol id="star" viewBox="0 0 32 32"><path fill="currentColor" stroke="none" d="M16 0l2.5 12L26 6l-6 8 12 2-12 2.5 6 8-7.5-6L16 32l-2.5-11.5L6 26l6-7.5L0 16l12-2-6-8 7.5 6z"/></symbol>
+</defs></svg>
+<header class="topo">
+  <a class="marca" href="index.html" title="Voltar à vitrine"><img src="marca.png" alt="ALMA"><span>Duelo de Arcanos</span></a>
+  <nav aria-label="Partida">
+    <button id="bAjuda"><svg><use href="#book"/></svg>Como jogar</button>
+    <div id="ferramentas" hidden>
+      <button id="bPassado"><svg><use href="#history"/></svg>Passado</button>
+      <button id="bBaralho"><svg><use href="#cards"/></svg><span>Seu baralho</span></button>
+      <button id="bNova"><svg><use href="#duel"/></svg>Nova partida</button>
+    </div>
+  </nav>
+</header>
+
+<main id="preparo">
+  <section class="galeria" aria-labelledby="selecao">
+    <h1 id="selecao">Escolha seu Regente</h1>
+    <div class="carrossel" role="group" aria-label="Escolha entre 22 Regentes">
+      <button id="anterior" class="seta" aria-label="Regente anterior"><svg><use href="#arrow"/></svg></button>
+      <div id="regentes"></div>
+      <button id="proximo" class="seta" aria-label="Próximo Regente"><svg><use href="#arrow"/></svg></button>
+    </div>
+    <div id="poder" aria-live="polite"></div>
+    <button id="todos"><svg><use href="#grid"/></svg>Ver os 22 Regentes</button>
+  </section>
+  <section class="ficha" aria-labelledby="preparar">
+    <div class="rot ornamento"><svg><use href="#duel"/></svg>Rival automático</div>
+    <h2 id="preparar">Preparar duelo</h2>
+    <label>Seu baralho<select id="meuBaralho" aria-describedby="notaBaralho"></select></label>
+    <p id="notaBaralho" class="nota"></p>
+    <div class="dupla">
+      <label>Regente rival<select id="regRival"></select></label>
+      <label>Baralho rival<select id="baralhoRival"></select></label>
+    </div>
+    <label>Como o rival joga<select id="plano"></select></label>
+    <label class="caixa"><input type="checkbox" id="eclipse"><span>Variante Eclipse<small>Os dois perdem vida a partir da rodada 9.</small></span><svg><use href="#moon"/></svg></label>
+    <button class="action" id="comecar">Começar duelo<svg><use href="#arrow"/></svg></button>
+  </section>
+</main>
+
+<main id="jogo" hidden>
+  <section id="mesa" aria-label="Mesa de duelo">
+    <div class="centro">
+      <div class="versos" aria-hidden="true"></div>
+      <div id="contagem"></div>
+      <div id="pronto"><span class="back"></span><strong>Rival pronto</strong></div>
+      <h1 id="rodada" tabindex="-1"></h1>
+      <div id="aviso" role="status"></div>
+      <button id="rever"><svg><use href="#history"/></svg>Rever rodada anterior</button>
+    </div>
+    <section class="lado" id="ladoRival" aria-label="Rival"></section>
+    <section class="lado" id="ladoVoce" aria-label="Você"></section>
+  </section>
+  <section id="saldo" aria-live="polite" hidden></section>
+  <section id="turno" aria-label="Sua jogada">
+    <div class="banca">
+      <div id="mao" role="group" aria-label="Sua mão"></div>
+      <div class="rodape">
+        <button id="voltarMao" aria-label="Ver cartas anteriores"><svg><use href="#arrow"/></svg></button>
+        <span id="quantidade"></span><span id="estoque"></span>
+        <button id="avancarMao" aria-label="Ver próximas cartas"><svg><use href="#arrow"/></svg></button>
+      </div>
+    </div>
+    <aside id="escolha" aria-live="polite"></aside>
+  </section>
+  <div id="cena" aria-hidden="true" hidden></div>
+  <footer id="controle">
+    <div class="trilhos">
+      <div id="calendario">
+        <strong id="atual"></strong>
+        <ol id="rodadas" aria-label="Rodadas do duelo"></ol>
+        <span id="limiar"></span>
+      </div>
+      <ol id="fases" aria-label="Fases da rodada">
+        <li>Compra</li><li>Escolha</li><li>Revelação</li><li>Efeitos</li><li>Fim da rodada</li>
+      </ol>
+    </div>
+    <button id="fechar" class="action" aria-live="polite" disabled>Escolha uma carta</button>
+  </footer>
+</main>
+<dialog id="panel" aria-labelledby="titulo">
+  <header><h2 id="titulo"></h2><button class="close" aria-label="Fechar"><svg><use href="#cross"/></svg></button></header>
+  <div id="inside"></div>
+</dialog>
+<script type="module" src="partida.js"></script>
+</body></html>

@@ -1,0 +1,48 @@
+import {jogador,acao,baralho,opcoes,aplicar,resolver,desfecho,efeito} from './motor.js'
+import {escolher} from './bot.js'
+// Uma partida de uma pessoa (lado a) contra o agente (lado b). Sem DOM: serve à tela e aos testes.
+// ids e jds já chegam embaralhados, na ordem de compra.
+// Variante experimental sem baralho fixo: monte traz os 56 Menores embaralhados. Cada lado
+// compra quatro e os dois seguem comprando da mesma pilha, então cada carta aparece uma vez no duelo.
+export function novoDuelo({reg,rival,ids,jds,monte=null,plano=1,eclipse=false,sorteio}){
+ if(monte&&(monte.length!==56||new Set(monte).size!==56||!monte.every(k=>Number.isInteger(k)&&k>=0&&k<56)))throw Error('O monte comum usa os 56 arcanos menores.')
+ const pilha=monte&&monte.slice(8)
+ const d=monte?{hand:monte.slice(0,4),stock:pilha,past:[]}:baralho(ids)
+ const e=monte?{hand:monte.slice(4,8),stock:pilha,past:[]}:baralho(jds)
+ const s={a:jogador(reg),b:jogador(rival),d,e,comum:!!monte,r:0,extra:false,plano,eclipse,sorteio,log:[],fim:null,rival:null,compra:[-1,-1]}
+ abrirRodada(s)
+ return s
+}
+function abrirRodada(s){
+ if(s.r>=(s.comum?40:17))throw Error('Duelo não encerrou')
+ s.r++
+ s.compra=[s.d,s.e].map(f=>{if(!f.stock.length)return -1;const id=f.stock.shift();f.hand.push(id);return id})
+ // O agente decide antes de você, só com o que é público.
+ s.rival=escolher(s.b,s.a,s.e.hand,s.plano,s.r,s.extra,s.eclipse,s.sorteio)
+}
+export const jogadas=s=>opcoes(s.a,s.d.hand,s.extra)
+// Soma das suas cartas e do seu Regente supondo que o rival só resolva o Presságio à vista.
+export const previsao=(s,m)=>efeito(s.a,s.b,m,acao(-1,s.b.omen),s.r)
+function lado(me,foe,m,n,res,antes,round){
+ const real=efeito(me,foe,m,n,round),base=efeito({...me,reg:4},foe,m,n,round)
+ return {reg:me.reg,jogada:m,pressagioAntes:antes.omen,hp0:antes.hp,hp1:res.hp,res,ef:real,
+  bonus:{a:res.attack-base.a,b:real.b-base.b,h:real.h-base.h,p:real.p-base.p,r:real.r-base.r},
+  despertar:me.reg===20&&res.spent&&!antes.spent}
+}
+export function jogar(s,m){
+ if(s.fim)throw Error('O duelo já terminou')
+ const n=s.rival,a0={...s.a},b0={...s.b}
+ aplicar(s.a,s.d,m,s.extra);aplicar(s.b,s.e,n,s.extra)
+ const [x,y]=resolver(s.a,s.b,m,n,s.r,s.eclipse)
+ const entrada={r:s.r,extra:s.extra,lados:[lado(s.a,s.b,m,n,x,a0,s.r),lado(s.b,s.a,n,m,y,b0,s.r)],fim:null,novaExtra:false}
+ const temA=!!(s.d.stock.length+s.d.hand.length),temB=!!(s.e.stock.length+s.e.hand.length)
+ const res=desfecho(x,y,s.extra,temA,temB)
+ if(res==='extra'){s.extra=true;x.hp=y.hp=1;entrada.novaExtra=true}
+ else if(res!==null){
+  const tipo=s.extra?'extra':x.hp>0&&y.hp>0?'estoque':x.hp<=0&&y.hp<=0?'dupla':'queda'
+  s.fim=entrada.fim={res,tipo,hp:[x.hp,y.hp],rodadas:s.r}
+ }
+ s.a=x;s.b=y;s.log.push(entrada)
+ if(!s.fim)abrirRodada(s)
+ return entrada
+}
