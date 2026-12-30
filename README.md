@@ -17,7 +17,13 @@
 Este repositório traz o livro de regras, o motor do jogo, uma partida jogável contra um rival automático e os testes de mesa que sustentam os números.
 
 <p align="center">
-  <img src="docs/regentes.jpg" alt="Oito dos 22 Regentes: A Temperança, O Diabo, A Torre, A Estrela, A Lua, O Sol, O Julgamento e O Mundo" width="100%">
+  <img src="docs/regentes.jpg" alt="Os oito Regentes que já têm a pintura nova: O Louco, O Mago, A Sacerdotisa, A Imperatriz, O Imperador, O Hierofante, Os Enamorados e O Carro" width="100%">
+</p>
+<p align="center">
+  <img src="docs/menores.jpg" alt="Dez Arcanos Menores com a pintura nova: Flecha Noturna, Lâmina da Vingança, Juramento de Sangue, Fonte Serena, Cálice do Destino, Muralha de Marfim, Armadura de Espinhos, Rei de Pedra, Brasa Viva e Festa das Lanternas" width="100%">
+</p>
+<p align="center">
+  <sub>As dezoito pinturas novas, uma por carta: oito Regentes e dez Arcanos Menores.</sub>
 </p>
 
 ## Jogar
@@ -43,6 +49,13 @@ Abra **http://127.0.0.1:4173/** para chegar ao título. Escolha **Jogar** para o
 | <img src="docs/oraculo.jpg" alt="Oráculo, com uma tiragem de três cartas: A Sacerdotisa, A Estrela e O Hierofante"> | <img src="docs/vitrine.jpg" alt="Vitrine, com a cena da rodada 4"> |
 | **Oráculo.** Uma tiragem de três cartas, Passado, Presente e Futuro, com o texto de cada uma. | **Vitrine.** Uma cena fixa da rodada 4, com o catálogo dos 78 arcanos. |
 
+<p align="center">
+  <img src="docs/cenarios.jpg" alt="Os quatro cenários, pintados pela mesma mão: O Vale, com a bandeira rasgada e o castelo em ruínas; O Estuário, com a lua sobre a maré baixa e um barco encalhado; A Colina das Lanternas, com a árvore seca, as pedras e as lanternas acesas; e O Passo, com a torre e os picos nevados" width="100%">
+</p>
+<p align="center">
+  <sub><strong>Cenários.</strong> O Vale, O Estuário, A Colina das Lanternas e O Passo. A tela de título e cada duelo sorteiam um.</sub>
+</p>
+
 ## Como se joga
 
 Os dois começam com **20 de vida**, um Regente e um baralho de 16 cartas diferentes, com pelo menos três de cada naipe. Cada um compra quatro cartas e mais uma no início de cada rodada.
@@ -59,6 +72,7 @@ As regras completas, com os 78 textos e a ordem de cálculo, estão no [livro de
 
 - **Partida contra o rival automático.** Um duelo completo, com trilho de fases e ajuda *Como jogar*. A mesa cabe inteira na tela, sem rolagem, do celular ao monitor: você de um lado, o rival do outro, o Presente dos dois no centro e, nas pontas, a pilha do Passado, que abre para rever as cartas jogadas, e o lugar onde o Presságio espera. Um toque abre a carta: a pintura grande, o efeito, uma frase dela e os dois momentos da jogada, cada um com a previsão do que soma. A carta escolhida sai da mão e vai para a mesa, e um toque nela deixa mudar de ideia até a jogada ser fechada. Por fora das cartas, selos mostram o ataque, o escudo, a cura e o custo daquela rodada. Ao fechar a jogada, a rodada é encenada passo a passo: as cartas viram, somam ataque, escudo e cura, golpeiam, e a vida de cada Regente muda à vista, com uma frase dizendo o que aconteceu. Depois o saldo da rodada fica na mesa, com os ataques, o que foi bloqueado e a vida antes e depois, e o duelo termina numa tela de vitória, derrota ou empate, com a revanche a um toque. Dá para pular a encenação com um clique e para deixar as animações rápidas no Menu. Efeitos sonoros de carta, lâmina e metal acompanham cada passo, e o Menu desliga o som. O rival tem três níveis, Aprendiz, Adepto e Mestre: decide só com o que está à vista, imagina o que você pode ter na mão e leva um instante para pensar. O botão **Aceitar destino** entrega o duelo a qualquer momento.
 - **Os 22 Regentes ilustrados**, cada um com seu poder.
+- **Quatro cenários.** A tela de título e cada duelo sorteiam a pintura do fundo: O Vale, O Estuário, A Colina das Lanternas ou O Passo. Nas Opções do duelo dá para fixar um.
 - **Vitrine.** A escolha da rodada 4 entre usar a Lâmina da Vingança agora ou como Presságio, o catálogo pesquisável dos 78 arcanos e os estudos de direção de arte.
 - **Oráculo.** Uma leitura tradicional de tarô, à parte do duelo e sem vencedor. Tire uma carta ou três (Passado, Presente e Futuro), só com os 22 Maiores ou com os 78 arcanos. Cada carta traz palavras-chave e um texto curto. Com as três cartas abertas, uma IA pode escrever a leitura das três juntas, à luz da sua pergunta. Nada é guardado.
 - **Eclipse.** A partir da rodada 9, se os dois chegarem de pé ao fim da rodada, cada um perde 3 de vida, e o duelo termina por queda em vez de acabar por falta de cartas. Se as cartas já derrubaram alguém, o Eclipse não cai e vence quem derrubou o rival primeiro. A mesa avisa quantas rodadas faltam, escurece quando ele chega e mostra a cobrança. Faz parte da regra e vem ligado na partida.
@@ -74,7 +88,7 @@ ALMA é um protótipo em teste, e não um jogo pronto.
 - **Ainda não há música.** A partida tem efeitos sonoros, mas não tem trilha nem toques próprios de cura, vitória e derrota.
 - **O Oráculo é simples.** Não há cartas invertidas nem tiragens maiores.
 - **A leitura com IA depende do seu computador.** Ela não usa chave de API: o servidor local chama o [Claude Code](https://claude.com/claude-code) instalado e logado na sua máquina, e gasta o uso dessa conta. As três cartas e a pergunta são enviadas ao Claude. Sem o Claude Code, o resto do Oráculo funciona igual.
-- **Construtor de baralhos e um Como jogar interativo** fazem parte do plano e ainda não foram feitos. Hoje o Como jogar é uma ficha de texto.
+- **Construtor de baralhos, um Como jogar interativo e mais cenários** fazem parte do plano e ainda não foram feitos. Hoje o Como jogar é uma ficha de texto, e os cenários novos vêm depois das pinturas das cartas.
 
 ## Regras, testes e direção de arte
 
@@ -85,11 +99,22 @@ ALMA é um protótipo em teste, e não um jogo pronto.
 | [DIRECAO-DE-ARTE.md](DIRECAO-DE-ARTE.md) | A direção *Após a batalha*: pintura, leitura na mesa e como acrescentar uma carta. |
 
 ```bash
-npm test            # regras, partidas completas contra o agente, frases das cartas e Oráculo
+npm test            # regras, partidas completas contra o agente, frases das cartas, Oráculo e diário
 npm run verificar   # repete a bateria de mesa, os duelos, o livro e o relatório
 ```
 
 `npm run verificar` sobrescreve a pasta `resultados/`. Para outra semente, use `SEED=123 npm run verificar`.
+
+## Diário de partidas
+
+Cada duelo jogado com `npm start` fica registrado nesta máquina, em `dados/partidas.jsonl`: o modo, os Regentes, as cartas de cada rodada, o que você escolheu, quanto tempo levou para decidir e como o duelo terminou. Serve para estudar o jogo com partidas de verdade, e não só com simulações. Nada sai do computador, e a pasta `dados/` não vai para o Git.
+
+```bash
+npm run partidas             # resultados, decisões, golpes, cartas e evolução por versão das regras
+npm run partidas -- --lista  # um duelo por linha
+```
+
+Para jogar sem registrar, abra `partida.html?diario=nao` ou suba o servidor com `ALMA_DIARIO=nao npm start`. Para apagar o histórico, apague a pasta `dados/`.
 
 ## Por dentro do código
 
@@ -108,6 +133,7 @@ Tudo é HTML, CSS e JavaScript puro, em módulos ES, na pasta `web/`.
 | `web/mesa.css` | A mesa, a mão, o rodapé de fases e o saldo da rodada, em medidas que acompanham o tamanho da tela. |
 | `web/eclipse.js`, `eclipse.css`, `eclipse.webp` | O Eclipse na mesa: o aviso das rodadas que faltam, a abertura na rodada 9 e a cobrança. |
 | `web/cenarios.js` | Os cenários da mesa e o sorteio de um por duelo. |
+| `web/diario.js` | O diário de partidas do lado da página: o que cada duelo registra e o envio ao servidor local. |
 | `web/citacoes.js` | Uma frase para cada um dos 78 arcanos, mostrada na carta aberta. |
 | `web/som.js`, `web/sons/` | Os efeitos sonoros da partida e o momento em que cada um toca. |
 | `web/moldura.css` | A face das cartas com a moldura, igual na partida, no Oráculo e na vitrine. |
@@ -122,7 +148,8 @@ Tudo é HTML, CSS e JavaScript puro, em módulos ES, na pasta `web/`.
 | `testes/` | Casos de resultado esperado, partidas completas, varredura por simetria, duelos e relatório. |
 | `resultados/` | Planilhas e resumos da última bateria de testes. |
 | `oraculo-ia.js` | Monta o pedido da leitura com IA e chama o Claude Code local, sem ferramentas. |
-| `servidor.js` | Servidor local. Entrega só a pasta `web/` e repassa a leitura com IA. |
+| `diario-partidas.js`, `partidas.js` | Guardam e leem o diário em `dados/` e montam o relatório de `npm run partidas`. |
+| `servidor.js` | Servidor local. Entrega só a pasta `web/`, repassa a leitura com IA e guarda o diário de partidas. |
 
 ## Créditos
 
