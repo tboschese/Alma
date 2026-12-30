@@ -1,0 +1,335 @@
+/* Mesa frente a frente. Você fica de um lado e o rival do outro, com o Presente dos dois no centro.
+   O Passado e o Presságio recuam para as pontas e a mão fica embaixo, acima do rodapé.
+   A mesa inteira é medida numa unidade só, --u, tirada do tamanho da janela: tudo cresce e encolhe
+   junto e nada rola. O desenho de referência tem 1700 por 930 em paisagem e 390 por 844 em retrato.
+   Cada peça diz a distância do centro (--dist), a altura (--y) e de que lado está (--s). */
+:root{--base:84px}
+body:has(#jogo:not([hidden])){
+ --alto:clamp(44px,9svh,84px);
+ --base:calc(clamp(58px,9.9svh,92px) + env(safe-area-inset-bottom));
+ --dica:max(calc(31*var(--v)),18px);
+ --u:min(calc(100vw / 1700),calc((100svh - var(--alto) - var(--base)) / 754),calc((100svh - var(--alto) - var(--base) - 18px) / 723));
+ --h:var(--u);--v:var(--u);
+ --osso:#f4e5cc;--cinza:#cfc4b3;--brasa:#ffc5a1;--trama:#deccb456;--coracao:#e38770;
+ height:100svh;overflow:hidden
+}
+body:has(#jogo:not([hidden])):after{
+ background:radial-gradient(ellipse at 50% 44%,transparent 30%,#080c1890 98%),linear-gradient(#060a1459,#070b1633 54%,#0407139e 88%)
+}
+body:has(#jogo:not([hidden])) .topo{height:var(--alto);min-height:0;padding:0 calc(68*var(--h));flex-wrap:nowrap;background:none}
+body:has(#jogo:not([hidden])) .marca span{display:none}
+body:has(#jogo:not([hidden])) .marca img{height:clamp(24px,calc(44*var(--u)),46px)}
+#jogo{
+ position:relative;display:flex;flex-direction:column;height:calc(100svh - var(--alto) - var(--base));
+ text-align:center;text-shadow:0 2px 4px #050810,0 0 15px #060b15
+}
+#mesa{position:relative;flex:none;height:calc(442*var(--v));margin-block:auto}
+#turno{position:relative;flex:none;height:calc(281*var(--v) + var(--dica))}
+#saldo{position:relative;flex:none;height:calc(754*var(--v));margin-block:auto}
+.lado>*,.versos,#aviso,#saldo>h2,#saldo>p,.balanco>*,.fiel,.consultas,.sentenca,.finalista{
+ position:absolute;left:calc(50% + var(--s,0)*var(--dist,0)*var(--h));top:calc(var(--y)*var(--v));translate:-50% -50%
+}
+#ladoVoce,.balanco.voce,.finalista.voce{--s:-1}
+#ladoRival,.balanco.rival,.finalista.rival,.versos{--s:1}
+
+/* Verso das cartas e lugar vazio */
+.back,.livre{display:block;position:relative;width:100%;aspect-ratio:9/16;border-radius:3px}
+.back{background:#0d1220 url(cartas/verso.webp) center/cover;box-shadow:0 3px 8px #01030caa,0 0 0 1px #978677}
+.livre{
+ display:grid;place-items:center;color:#ecddc5c7;background:#0a122068;
+ box-shadow:inset 0 0 28px #080e1a7d,0 0 0 1px #d0c4ac75;outline:1px solid #ead6b823;outline-offset:calc(-6*var(--u))
+}
+.livre svg{width:48%;height:auto;aspect-ratio:1;stroke-width:1.2;color:inherit}
+
+/* Vida e Regente de cada lado */
+.identidade{--dist:125;--y:53;white-space:nowrap}
+.identidade .rot,.lugar>.rot,#estoque .rot,.titular .rot{font:650 max(11px,calc(18*var(--u)))/1.15 var(--serif);letter-spacing:.095em;color:var(--osso)}
+.identidade strong,.titular strong{
+ display:flex;align-items:center;justify-content:center;gap:calc(12*var(--u));
+ font:600 max(22px,calc(54*var(--u)))/1.15 var(--texto)
+}
+.identidade svg,.titular svg,.mudanca svg{width:.6em;height:.6em;color:var(--coracao)}
+.identidade span{font:400 .48em var(--texto);color:var(--cinza);margin:.5em 0 0 -.12em}
+.regente,.arcano{display:block;border-radius:3px}
+.regente{--dist:391;--y:229;width:calc(192*var(--u))}
+.regente .painting,.arcano .painting{box-shadow:0 calc(8*var(--u)) calc(26*var(--u)) #02040bd9}
+.nomeRegente{--dist:391;--y:425;font:600 max(13px,calc(25*var(--u)))/1.25 var(--serif);letter-spacing:.01em;white-space:nowrap}
+.versos{--dist:460;--y:-22;display:flex;justify-content:center;pointer-events:none}
+.versos .back{width:calc(50*var(--u));flex:none;margin:0 calc(-10*var(--u));transform-origin:center 105%;transform:rotate(calc(var(--i)*10deg))}
+#aviso{--y:116;white-space:nowrap;font:500 max(13px,calc(19*var(--u)))/1.2 var(--texto);color:var(--brasa)}
+#aviso:empty{display:none}
+
+/* Os três tempos de cada lado: Passado, Presente e Presságio */
+.lugar{width:calc(var(--larg)*var(--u))}
+.presente{--dist:110;--y:255;--larg:130}
+.passado{--dist:715;--y:96;--larg:82}
+.pressagio{--dist:715;--y:327;--larg:82}
+.lugar>.rot,#estoque .rot{position:absolute;left:50%;top:calc(100% + 14*var(--u));translate:-50% 0;white-space:nowrap}
+.presente>.rot{color:var(--brasa)}
+.posta,.espera,.pilha{display:block;position:relative;width:100%;border-radius:3px}
+/* A carta que está na jogada ainda pode mudar: o fio em volta avisa. */
+.posta>:first-child{outline:2px solid #e5aa85;outline-offset:2px}
+.pilha,#estoque .monte{isolation:isolate}
+.pilha:before,.pilha:after,#estoque .monte:before,#estoque .monte:after{
+ content:"";position:absolute;inset:0;z-index:-1;display:none;border-radius:3px;
+ background:#0d1220 url(cartas/verso.webp) center/cover;box-shadow:0 3px 8px #01030caa,0 0 0 1px #978677
+}
+.varias:before,.muitas:before{display:block;transform:translate(7%,-3%) rotate(6deg)}
+.muitas:after{display:block;transform:translate(-5%,-2%) rotate(-5deg)}
+.pilha>b,#estoque b{
+ display:grid;place-items:center;position:absolute;z-index:1;bottom:calc(-6*var(--u));right:calc(-12*var(--u));
+ min-width:max(22px,calc(38*var(--u)));height:max(20px,calc(34*var(--u)));padding:0 .2em;border-radius:999px;
+ background:#101522;border:1px solid #c3b6a0;font:600 max(13px,calc(24*var(--u)))/1 var(--texto);color:var(--osso);text-shadow:none
+}
+.pilha>:first-child,#estoque .back{transition:transform .2s}
+@media(hover:hover){
+ .pilha:hover>:first-child,#estoque:hover .back{transform:translateY(-5%) rotate(-3deg)}
+ .pilha:hover>b,#estoque:hover b{background:#773727}
+}
+
+/* Selos por fora das cartas, na mesa e na mão */
+#jogo .valores{gap:calc(6*var(--u))}
+#jogo .valores i{
+ justify-content:center;gap:2px;height:max(20px,calc(36*var(--u)));min-width:max(30px,calc(54*var(--u)));padding:0 .36em 1px .24em;
+ font-size:max(13px,calc(25*var(--u)));line-height:1;box-shadow:0 3px 7px #0007
+}
+#jogo .valores svg{width:.94em;height:.94em}
+.lugar .valores{position:absolute;top:50%;translate:0 -50%;flex-direction:column}
+#ladoVoce .presente .valores{right:calc(100% + 10*var(--u))}
+#ladoVoce .pressagio .valores{left:calc(100% + 9*var(--u))}
+#ladoRival .pressagio .valores{right:calc(100% + 9*var(--u))}
+
+/* Mão */
+#mao{
+ position:absolute;left:50%;bottom:var(--dica);translate:-50% 0;
+ display:flex;align-items:flex-end;justify-content:center;gap:calc(40*var(--u))
+}
+.carta{
+ --leque:translateY(calc(var(--i)*var(--i)*2px)) rotate(calc(var(--i)*1.7deg));
+ position:relative;flex:none;width:calc(134*var(--u));border-radius:3px;transform:var(--leque)
+}
+.carta:focus-visible{transform:translateY(calc(-12*var(--u)));z-index:1}
+@media(hover:hover){.carta:enabled:hover{transform:translateY(calc(-12*var(--u)));z-index:1}}
+.carta>.valores{position:absolute;left:50%;bottom:calc(100% + 7*var(--u));translate:-50% 0}
+.nova{
+ position:absolute;top:11%;right:calc(-7*var(--u));z-index:1;padding:2px 7px;background:#7d3424;border:1px solid #e5aa85;color:#fff1d8;
+ font:700 max(10px,calc(13*var(--u)))/1.2 var(--serif);letter-spacing:.1em;text-transform:uppercase;text-shadow:none;box-shadow:0 2px 4px #0006
+}
+.vazio{font:400 var(--corpo)/1.4 var(--texto);color:#e4ded3;padding-bottom:calc(70*var(--v));max-width:30em}
+#dica{
+ position:absolute;inset:auto 0 0;height:var(--dica);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+ font:400 clamp(13px,calc(17*var(--u)),17px) var(--texto);line-height:var(--dica);color:var(--cinza);text-shadow:0 1px 3px #000
+}
+#dica:empty{display:none}
+#dica b{color:var(--brasa);font-weight:600}
+#dica button{color:var(--brasa);text-decoration:underline;text-underline-offset:3px;padding:0 4px;font:inherit;font-weight:600}
+/* O seu baralho, na mesma coluna do Passado e do Presságio. */
+#estoque{position:absolute;left:calc(50% - 715*var(--h));top:calc(162*var(--v));translate:-50% -50%;width:calc(82*var(--u));border-radius:3px}
+#estoque .monte{display:block;position:relative}
+
+/* Nas cartas estreitas o nome do tarô não se lê, e o nome de combate passa para Alegreya, que cabe. */
+@container (max-width:99px){#jogo .rank{display:none}}
+@container (max-width:85px){#jogo .quiet{font:700 max(11px,15.5cqw)/1.04 var(--texto);padding-bottom:7%}}
+@container (max-width:59px){#jogo .quiet{display:none}}
+
+/* Rodapé: a rodada, o trilho das fases e a ação */
+#controle{
+ position:fixed;inset:auto 0 0;z-index:10;height:var(--base);padding:0 calc(70*var(--h)) env(safe-area-inset-bottom);
+ display:grid;grid-template-columns:auto minmax(0,calc(1000*var(--u))) max(calc(364*var(--u)),196px);justify-content:space-between;align-items:center;
+ gap:calc(40*var(--u));background:linear-gradient(#0c1120ed,#080d18fa),url(vale.png) bottom/cover;border-top:1px solid #dbb59873
+}
+#calendario{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:44px;text-align:left;color:var(--osso);border-radius:2px}
+#rodada{display:flex;align-items:baseline;gap:calc(12*var(--u));font:600 max(13px,calc(22*var(--u)))/1 var(--serif);letter-spacing:.06em;white-space:nowrap}
+#rodada b{font:600 max(20px,calc(37*var(--u)))/1 var(--texto)}
+#limiar{font:500 max(11px,calc(15*var(--u)))/1.2 var(--texto);color:var(--brasa);white-space:nowrap}
+#limiar:empty{display:none}
+#fases{position:relative;display:flex;justify-content:space-between;margin:0;padding:0;list-style:none}
+#fases:before{content:"";position:absolute;top:calc(11*var(--u));left:4%;right:7%;height:1px;background:var(--trama)}
+#fases li{
+ position:relative;display:flex;justify-content:center;padding-top:max(15px,calc(30*var(--u)));white-space:nowrap;
+ color:#bdb9b4;font:500 max(11px,calc(18*var(--u)))/1.2 var(--serif)
+}
+#fases li:before{
+ content:"";position:absolute;left:50%;top:calc(11*var(--u));translate:-50% -50%;width:max(5px,calc(8*var(--u)));aspect-ratio:1;
+ border-radius:50%;background:#141a28;box-shadow:0 0 0 1px #a6a193
+}
+#fases .feita:before{background:#c09278}
+#fases [aria-current]{color:#ffbe97;font-weight:750}
+#fases [aria-current]:before{display:none}
+#fases svg{
+ display:none;position:absolute;left:50%;top:calc(11*var(--u));translate:-50% -50%;width:max(16px,calc(28*var(--u)));height:auto;aspect-ratio:1;
+ border-radius:50%;background:#101522;stroke-width:2;color:#ffbe97
+}
+#fases [aria-current] svg{display:block}
+#fechar{
+ width:100%;height:max(40px,calc(64*var(--u)));min-height:0;gap:calc(18*var(--u));padding:0 10px;
+ font-size:max(14px,calc(22*var(--u)));white-space:nowrap
+}
+#fechar:hover{transform:none}
+#fechar svg{width:max(13px,calc(20*var(--u)));color:inherit}
+
+/* Fim da rodada. Os Regentes vão para as pontas, as cartas de cada um ficam ao lado
+   e os dois ataques se cruzam no centro. Embaixo, a conta da vida de cada lado. */
+#saldo>h2{--y:-22;font:500 max(22px,calc(50*var(--u)))/1.2 var(--serif);letter-spacing:.035em;white-space:nowrap}
+#saldo>p{--y:28;white-space:nowrap;font:500 max(13px,calc(21*var(--u)))/1.2 var(--texto);color:var(--brasa)}
+.balanco .arcano{--dist:708;--y:271;width:calc(239*var(--u))}
+.mudanca{--dist:708;--y:562;white-space:nowrap}
+.mudanca .rot{font:600 max(14px,calc(28*var(--u)))/1.25 var(--serif);letter-spacing:.01em;text-transform:none;color:var(--osso)}
+.mudanca strong{display:flex;align-items:center;justify-content:center;gap:calc(14*var(--u));font:600 max(20px,calc(46*var(--u)))/1.2 var(--texto)}
+.mudanca span{font-size:.8em;color:var(--cinza)}
+.mudanca b{font-size:1.35em}
+.mudanca b.dano{color:#ffa88c}
+.resolvidas{--dist:350;--y:288;display:flex;align-items:center;justify-content:center;gap:calc(26*var(--u))}
+.resolvida{position:relative;flex:none;width:calc(161*var(--u));border-radius:3px}
+.resolvida .rot{
+ position:absolute;left:50%;bottom:calc(100% + 12*var(--u));translate:-50% 0;display:flex;align-items:center;gap:calc(6*var(--u));white-space:nowrap;
+ font:650 max(11px,calc(17*var(--u)))/1.15 var(--serif);letter-spacing:.095em;color:#e7d4b7
+}
+.resolvida .rot svg{width:1.18em;height:1.18em;color:#bbcbe1}
+.resolvidas .passou{font-size:max(14px,calc(22*var(--u)));white-space:nowrap}
+.ofensiva{--s:0;display:flex;align-items:center;gap:calc(5*var(--u))}
+.balanco.voce .ofensiva{--y:183}
+.balanco.rival .ofensiva{--y:382;flex-direction:row-reverse}
+.balanco.rival .seta{rotate:180deg}
+.fiel{--y:286;width:calc(240*var(--u));height:1px;background:linear-gradient(90deg,transparent,var(--trama) 15% 85%,transparent)}
+.razao{--dist:350;--y:558;display:flex;flex-wrap:wrap;justify-content:center;gap:calc(8*var(--u)) calc(26*var(--u));width:max-content;max-width:calc(450*var(--u))}
+.medida{min-width:calc(120*var(--u))}
+.medida b{display:flex;align-items:center;justify-content:center;gap:calc(6*var(--u));font:650 max(20px,calc(48*var(--u)))/1.24 var(--texto)}
+.medida svg{width:.73em;height:.73em;color:inherit}
+.medida small{display:block;font:600 max(10px,calc(17*var(--u)))/1.3 var(--serif);white-space:nowrap;color:var(--osso)}
+.medida small i{display:block;font:500 1em/1.2 var(--texto);font-style:normal}
+.medida.nulo b{color:var(--cinza)}
+/* Com a conta cheia, as parcelas encolhem para continuar em duas linhas. */
+.razao:has(.medida:nth-child(7)){gap:calc(6*var(--u)) calc(14*var(--u))}
+.razao:has(.medida:nth-child(7)) .medida{min-width:calc(100*var(--u))}
+.razao:has(.medida:nth-child(7)) .medida b{font-size:max(18px,calc(38*var(--u)))}
+.ofensiva .medida{min-width:calc(125*var(--u))}
+.ofensiva .medida b{font-size:max(26px,calc(63*var(--u)))}
+.ofensiva .medida small{font-size:max(10px,calc(16*var(--u)))}
+.seta{display:flex;align-items:center;width:calc(94*var(--u));color:#e8c0a4}
+.seta:before{content:"";flex:1;height:2px;background:currentColor}
+.seta svg{margin-left:calc(-18*var(--u));width:calc(32*var(--u));height:calc(32*var(--u));color:inherit}
+.consultas{--y:701;display:flex;justify-content:center;gap:calc(48*var(--u));white-space:nowrap}
+.consultas button{
+ display:flex;align-items:center;gap:calc(12*var(--u));min-height:36px;padding:calc(10*var(--u)) 2px;border-bottom:1px solid #e1ceb982;
+ font:600 max(13px,calc(19*var(--u)))/1.2 var(--serif);color:#ebdbc3
+}
+.consultas svg{width:1.18em;height:1.18em;color:inherit}
+.consultas button:hover{color:#fff;border-color:#fff}
+
+/* Fim do duelo. O veredito em cima e os dois Regentes lado a lado, com quem caiu apagado. */
+.sentenca{--y:89;white-space:nowrap}
+.sentenca .rot{font:650 max(12px,calc(22*var(--u)))/1.15 var(--serif);letter-spacing:.21em;color:#e9b596}
+.sentenca h2{font:500 max(44px,calc(120*var(--u)))/1.05 var(--serif);letter-spacing:.045em;margin:calc(14*var(--u)) 0}
+.sentenca p{font:italic 400 max(15px,calc(31*var(--u)))/1.3 var(--texto)}
+.finalista{--dist:270;--y:459;display:flex;align-items:center;gap:calc(46*var(--u))}
+.finalista.voce{flex-direction:row-reverse}
+.finalista .arcano{flex:none;width:calc(201*var(--u))}
+.caido .arcano{filter:saturate(.45) brightness(.74)}
+.titular{width:calc(238*var(--u))}
+.titular .rot{color:#e9b596}
+.titular b{display:block;margin-block:calc(7*var(--u));font:600 max(14px,calc(28*var(--u)))/1.2 var(--serif);text-wrap:balance}
+.caido .titular svg{color:#a89a92}
+#saldo.final .consultas{--y:708}
+
+/* Em retrato, os Regentes ficam nas pontas de cima, o Presente no meio, e o Passado e o Presságio descem
+   para uma segunda fileira. As alturas seguem a janela (--v) e as distâncias, a largura (--h). */
+@media(max-aspect-ratio:1/1){
+ body:has(#jogo:not([hidden])){
+  --alto:clamp(44px,6.4svh,60px);
+  --base:calc(clamp(96px,13.4svh,116px) + env(safe-area-inset-bottom));
+  --v:calc((100svh - var(--alto) - var(--base)) / 677);
+  --u:min(calc(100vw / 390),var(--v));
+  --h:min(calc(100vw / 390),calc(1.3*var(--u)));
+  --mao:min(calc((100vw - 44px) / 5),calc(88*var(--v)),112px);
+  --dica:calc(41*var(--v))
+ }
+ body:has(#jogo:not([hidden])) .topo{padding:0 calc(15*var(--h))}
+ body:has(#jogo:not([hidden])) .marca img{height:clamp(22px,calc(25*var(--u)),34px)}
+ #mesa{height:calc(456*var(--v))}
+ #mesa:after{
+  content:"";position:absolute;left:50%;top:calc(30*var(--v));width:1px;height:calc(420*var(--v));
+  background:linear-gradient(transparent,var(--trama) 27% 90%,transparent)
+ }
+ #turno{height:calc(221*var(--v))}
+ #saldo{height:calc(677*var(--v))}
+ .versos{--s:0;--y:-21}
+ .versos .back{width:calc(28*var(--u));margin:0 calc(-6*var(--u))}
+ .identidade{--dist:51;--y:53}
+ .identidade .rot,.lugar>.rot,.titular .rot{font-size:max(10px,calc(11*var(--u)));letter-spacing:.035em}
+ .identidade strong,.titular strong{font-size:max(19px,calc(26*var(--u)));line-height:1;gap:calc(4*var(--u))}
+ .identidade span{font-size:.54em;margin:.42em 0 0}
+ .regente{--dist:141;--y:151;width:calc(88*var(--u))}
+ .nomeRegente{--dist:141;--y:53;width:calc(100*var(--h));font-size:max(10px,calc(11*var(--u)));line-height:1.15;letter-spacing:-.02em;white-space:normal;text-wrap:balance}
+ /* O aviso da rodada cabe na faixa livre entre a mão do rival e as vidas. */
+ #aviso{--y:18;font-size:12px}
+ .presente{--dist:45;--y:184;--larg:72}
+ .passado{--dist:145;--y:368;--larg:57}
+ .pressagio{--dist:54;--y:368;--larg:57}
+ .lugar>.rot{top:calc(100% + 9*var(--u))}
+ .pilha>b{bottom:calc(-3*var(--u));right:calc(-7*var(--u));min-width:max(20px,calc(25*var(--u)));height:max(19px,calc(24*var(--u)));font-size:max(12px,calc(17*var(--u)))}
+ #jogo .valores{gap:calc(3*var(--u))}
+ #jogo .valores i{gap:0;height:max(20px,calc(25*var(--u)));min-width:max(28px,calc(32*var(--u)));padding:0 4px 0 2px;font-size:max(13px,calc(17*var(--u)))}
+ #jogo .lugar .valores{top:auto;right:auto;bottom:calc(100% + 4*var(--u));left:50%;translate:-50% 0;flex-direction:row}
+ #mao{gap:6px}
+ .carta{--leque:translateY(calc(var(--i)*var(--i)*1.8px)) rotate(calc(var(--i)*1.15deg));width:var(--mao)}
+ .carta>.valores{bottom:calc(100% + 4px)}
+ .nova{right:-3px;padding:1px 4px}
+ #dica{font-size:13px}
+ /* O baralho não cabe ao lado da mão: fica no Menu. */
+ #estoque{display:none}
+ #controle{grid-template-columns:minmax(0,1fr) calc(202*var(--h));grid-template-rows:1fr 1fr;gap:0 12px;padding:0 13px calc(8px + env(safe-area-inset-bottom))}
+ #fases{grid-area:1/1/2/-1}
+ #fases:before,#fases li:before,#fases svg{top:7px}
+ #fases li{padding-top:17px;font:600 clamp(9.5px,2.75vw,13px)/1.2 var(--serif)}
+ #rodada{font-size:14px;gap:7px}
+ #rodada b{font-size:23px}
+ #limiar{font-size:11px}
+ #fechar{height:clamp(42px,6svh,50px);font-size:15px;gap:6px}
+ #fechar svg{width:14px}
+
+ #saldo>h2{--y:26;font-size:max(20px,calc(27*var(--u)))}
+ #saldo>p{--y:54;font-size:13px}
+ .balanco .arcano{--dist:141;--y:148;width:calc(88*var(--u))}
+ .mudanca{--dist:141;--y:262}
+ .mudanca .rot{font-size:max(11px,calc(13*var(--u)));letter-spacing:.05em;text-transform:uppercase}
+ .mudanca strong{font-size:max(17px,calc(22*var(--u)));gap:calc(5*var(--u))}
+ .balanco.voce .ofensiva{--y:116}
+ .balanco.rival .ofensiva{--y:182}
+ .fiel{--y:149;width:calc(100*var(--u))}
+ .ofensiva{gap:2px}
+ .ofensiva .medida{min-width:0}
+ .ofensiva .medida b{font-size:max(22px,calc(31*var(--u)));line-height:1.1}
+ .ofensiva .medida small{font-size:max(9.5px,calc(10.5*var(--u)));letter-spacing:.02em}
+ .seta{width:calc(26*var(--u))}
+ .seta svg{width:calc(15*var(--u));height:calc(15*var(--u));margin-left:calc(-9*var(--u))}
+ .resolvidas{--dist:97;--y:402;gap:calc(6*var(--u))}
+ /* Em celular baixo a carta segue a largura da tela, para o nome continuar cabendo. */
+ .resolvida{width:calc(72*var(--h))}
+ .resolvida .rot{bottom:calc(100% + 6*var(--u));font-size:max(9.5px,calc(10.5*var(--u)));letter-spacing:.03em;gap:2px}
+ .resolvidas .passou{font-size:14px}
+ .razao{--dist:97;--y:532;max-width:calc(184*var(--h));gap:calc(5*var(--u)) calc(12*var(--u))}
+ .medida{min-width:calc(60*var(--u))}
+ .medida b{font-size:max(18px,calc(24*var(--u)));gap:3px}
+ .medida small{font-size:max(9.5px,calc(10.5*var(--u)));letter-spacing:.02em}
+ .razao:has(.medida:nth-child(7)){gap:calc(4*var(--u)) calc(8*var(--u))}
+ .razao:has(.medida:nth-child(7)) .medida{min-width:calc(54*var(--u))}
+ .razao:has(.medida:nth-child(7)) .medida b{font-size:max(16px,calc(20*var(--u)))}
+ .consultas{--y:640;gap:calc(22*var(--u))}
+ .consultas button{font-size:max(12px,calc(13*var(--u)));gap:6px;min-height:34px;padding-block:4px}
+
+ .sentenca{--y:104;width:calc(356*var(--h));white-space:normal}
+ .sentenca .rot{font-size:max(10px,calc(12*var(--u)));letter-spacing:.16em}
+ .sentenca h2{font-size:max(40px,calc(62*var(--u)));margin:calc(8*var(--u)) 0}
+ .sentenca p{font-size:max(15px,calc(18*var(--u)));text-wrap:balance}
+ .finalista,.finalista.voce{--dist:68;--y:396;flex-direction:column;gap:calc(14*var(--u))}
+ .finalista .arcano{width:calc(112*var(--u))}
+ .titular{width:calc(128*var(--h))}
+ .titular b{font-size:max(12px,calc(15*var(--u)));margin-block:3px}
+ #saldo.final .consultas{--y:620;flex-wrap:wrap;gap:0 calc(18*var(--u));width:100%;padding:0 18px;box-sizing:border-box}
+}
+@media(prefers-reduced-motion:reduce){
+ .carta:enabled:hover,.carta:focus-visible{transform:var(--leque)}
+ .pilha>:first-child,#estoque .back{transition:none}
+ .pilha:hover>:first-child,#estoque:hover .back{transform:none}
+}

@@ -34,11 +34,13 @@ Abra **http://127.0.0.1:4173/** para chegar ao título. Escolha **Jogar** para o
 
 | | |
 | --- | --- |
-| <img src="docs/preparo.jpg" alt="Tela de preparo, com a escolha do Regente e do baralho"> | <img src="docs/partida.jpg" alt="Mesa da partida, com a mão e os selos de cada carta, as pilhas do Passado e os lugares dos Presságios"> |
-| **Preparo.** Escolha seu Regente, o baralho e como o rival joga. | **Mesa.** Sua mão com os selos de cada carta, a pilha do Passado de cada lado e o lugar onde o Presságio espera. |
-| <img src="docs/carta.jpg" alt="Carta aberta, com a pintura grande, os selos, o efeito, uma frase da carta e os dois momentos da jogada"> | <img src="docs/revelacao.jpg" alt="Revelação, com as cartas dos dois lados viradas e os selos de ataque, escudo e cura de cada um"> |
+| <img src="docs/preparo.jpg" alt="Tela de preparo, com a lista dos Regentes, O Imperador escolhido e o botão Começar duelo"> | <img src="docs/partida.jpg" alt="Mesa na rodada 4: O Imperador de um lado, A Sacerdotisa do outro, a carta Brasa Viva posta no Presente, o Presságio do rival à espera e quatro cartas na mão"> |
+| **Preparo.** Escolha seu Regente, o baralho e como o rival joga. | **Mesa.** Você de um lado, o rival do outro. No centro, o Presente dos dois. Nas pontas, o Passado e o Presságio de cada um. A carta escolhida vai para a mesa, e um toque nela deixa mudar de ideia. |
+| <img src="docs/carta.jpg" alt="Carta aberta: Brasa Viva, com a pintura grande, o selo de ataque, o efeito, uma frase da carta e os dois momentos da jogada"> | <img src="docs/revelacao.jpg" alt="Revelação da rodada 4: Brasa Viva de um lado, Círculo de Cinzas e Investida do outro, com os selos de ataque e escudo de cada lado"> |
 | **Carta aberta.** Um toque mostra a pintura, o efeito, uma frase da carta e os dois momentos, cada um com a previsão do que soma. | **Revelação.** As cartas viram juntas e cada lado soma ataque, escudo e cura à vista. |
-| <img src="docs/oraculo.jpg" alt="Oráculo, com uma tiragem de três cartas: O Sol, A Torre e A Lua"> | <img src="docs/vitrine.jpg" alt="Vitrine, com a cena da rodada 4"> |
+| <img src="docs/rodada.jpg" alt="Fim da rodada 4: os dois ataques se cruzam entre os Regentes, com o que foi bloqueado, o dano sofrido e a vida de cada um antes e depois"> | <img src="docs/fim.jpg" alt="Fim do duelo na rodada 12: a palavra Vitória, os dois Regentes e a vida final de cada um"> |
+| **Fim da rodada.** O saldo fica na mesa: quem atacou com quanto, o que foi bloqueado e como a vida de cada Regente mudou. | **Fim do duelo.** O resultado, a vida final dos dois Regentes e a revanche a um toque. |
+| <img src="docs/oraculo.jpg" alt="Oráculo, com uma tiragem de três cartas: A Sacerdotisa, A Estrela e O Hierofante"> | <img src="docs/vitrine.jpg" alt="Vitrine, com a cena da rodada 4"> |
 | **Oráculo.** Uma tiragem de três cartas, Passado, Presente e Futuro, com o texto de cada uma. | **Vitrine.** Uma cena fixa da rodada 4, com o catálogo dos 78 arcanos. |
 
 ## Como se joga
@@ -55,7 +57,7 @@ As regras completas, com os 78 textos e a ordem de cálculo, estão no [livro de
 
 ## O que há no protótipo
 
-- **Partida contra o rival automático.** Um duelo completo, com trilho de fases e ajuda *Como jogar*. Um toque abre a carta: a pintura grande, o efeito, uma frase dela e os dois momentos da jogada, cada um com a previsão do que soma. Por fora das cartas, selos mostram o ataque, o escudo, a cura e o custo daquela rodada. Cada lado da mesa tem a pilha do Passado, que abre para rever as cartas jogadas, e o lugar onde o Presságio espera. Ao fechar a jogada, a rodada é encenada passo a passo: as cartas vão à mesa, somam ataque, escudo e cura, golpeiam, e a vida de cada Regente muda à vista, com uma frase dizendo o que aconteceu. Dá para pular com um clique e para deixar as animações rápidas no Menu. Efeitos sonoros de carta, lâmina e metal acompanham cada passo, e o Menu desliga o som. O rival decide antes de você, só com o que está à vista.
+- **Partida contra o rival automático.** Um duelo completo, com trilho de fases e ajuda *Como jogar*. A mesa cabe inteira na tela, sem rolagem, do celular ao monitor: você de um lado, o rival do outro, o Presente dos dois no centro e, nas pontas, a pilha do Passado, que abre para rever as cartas jogadas, e o lugar onde o Presságio espera. Um toque abre a carta: a pintura grande, o efeito, uma frase dela e os dois momentos da jogada, cada um com a previsão do que soma. A carta escolhida sai da mão e vai para a mesa, e um toque nela deixa mudar de ideia até a jogada ser fechada. Por fora das cartas, selos mostram o ataque, o escudo, a cura e o custo daquela rodada. Ao fechar a jogada, a rodada é encenada passo a passo: as cartas viram, somam ataque, escudo e cura, golpeiam, e a vida de cada Regente muda à vista, com uma frase dizendo o que aconteceu. Depois o saldo da rodada fica na mesa, com os ataques, o que foi bloqueado e a vida antes e depois, e o duelo termina numa tela de vitória, derrota ou empate, com a revanche a um toque. Dá para pular a encenação com um clique e para deixar as animações rápidas no Menu. Efeitos sonoros de carta, lâmina e metal acompanham cada passo, e o Menu desliga o som. O rival decide antes de você, só com o que está à vista.
 - **Os 22 Regentes ilustrados**, cada um com seu poder.
 - **Vitrine.** A escolha da rodada 4 entre usar a Lâmina da Vingança agora ou como Presságio, o catálogo pesquisável dos 78 arcanos e os estudos de direção de arte.
 - **Oráculo.** Uma leitura tradicional de tarô, à parte do duelo e sem vencedor. Tire uma carta ou três (Passado, Presente e Futuro), só com os 22 Maiores ou com os 78 arcanos. Cada carta traz palavras-chave e um texto curto. Com as três cartas abertas, uma IA pode escrever a leitura das três juntas, à luz da sua pergunta. Nada é guardado.
@@ -102,7 +104,8 @@ Tudo é HTML, CSS e JavaScript puro, em módulos ES, na pasta `web/`.
 | `web/coreografia.js` | Encena esses atos na mesa: cartas, selos de ataque e escudo, golpes e barras de vida. |
 | `web/bot.js` | Os quatro agentes dos testes de mesa, usados também como rival. |
 | `web/baralhos.js` | Baralhos iniciais do livro e composições sorteadas. |
-| `web/partida.html`, `.css`, `.js` | A mesa jogável. |
+| `web/partida.html`, `.css`, `.js` | A partida jogável: preparo, carta aberta, palco da rodada e janelas. |
+| `web/mesa.css` | A mesa, a mão, o rodapé de fases e o saldo da rodada, em medidas que acompanham o tamanho da tela. |
 | `web/citacoes.js` | Uma frase para cada um dos 78 arcanos, mostrada na carta aberta. |
 | `web/som.js`, `web/sons/` | Os efeitos sonoros da partida e o momento em que cada um toca. |
 | `web/moldura.css` | A face das cartas com a moldura, igual na partida, no Oráculo e na vitrine. |

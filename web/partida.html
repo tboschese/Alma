@@ -3,7 +3,7 @@
 <link rel="icon" type="image/svg+xml" href="verso.svg"><link rel="preload" href="vale.png" as="image">
 <link rel="preload" href="fonts/Cinzel_Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Alegreya_Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="identidade.css"><link rel="stylesheet" href="moldura.css"><link rel="stylesheet" href="partida.css"></head>
+<link rel="stylesheet" href="identidade.css"><link rel="stylesheet" href="moldura.css"><link rel="stylesheet" href="partida.css"><link rel="stylesheet" href="mesa.css"></head>
 <body class="partida">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="moon" viewBox="0 0 48 48"><path d="M30 5A19.5 19.5 0 1 0 43 31 17.8 17.8 0 0 1 30 5Z"/><path d="M34 11l1.8 7L41 20l-5.2 1.6L34 29l-1.8-7.4L27 20l5.2-2Z" fill="currentColor" stroke="none"/><path d="M21 10q-17 14-1 30" opacity=".5"/></symbol>
@@ -29,7 +29,6 @@
   <nav aria-label="Partida">
     <button id="bAjuda"><svg><use href="#book"/></svg>Como jogar</button>
     <div id="ferramentas" hidden>
-      <button id="bPassado"><svg><use href="#history"/></svg>Passado</button>
       <button id="bMenu" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>Menu</button>
     </div>
   </nav>
@@ -64,34 +63,25 @@
 
 <main id="jogo" hidden>
   <section id="mesa" aria-label="Mesa de duelo">
-    <div class="centro">
-      <div class="versos" aria-hidden="true"></div>
-      <div id="pronto"><span class="back"></span><strong>Rival pronto</strong></div>
-      <div id="aviso"></div>
-    </div>
-    <section class="lado" id="ladoRival" aria-label="Rival"></section>
+    <div class="versos" role="img"></div>
     <section class="lado" id="ladoVoce" aria-label="Você"></section>
+    <section class="lado" id="ladoRival" aria-label="Rival"></section>
+    <p id="aviso"></p>
   </section>
   <section id="saldo" aria-label="Resultado da rodada" hidden></section>
   <section id="turno" aria-label="Sua jogada">
-    <div class="banca">
-      <div id="mao" role="group" aria-label="Sua mão"></div>
-      <div class="rodape">
-        <button id="voltarMao" aria-label="Ver cartas anteriores"><svg><use href="#arrow"/></svg></button>
-        <button id="estoque" aria-haspopup="dialog"></button>
-        <button id="avancarMao" aria-label="Ver próximas cartas"><svg><use href="#arrow"/></svg></button>
-        <p id="dica"></p>
-      </div>
-    </div>
+    <div id="mao" role="group" aria-label="Sua mão"></div>
+    <button id="estoque" aria-haspopup="dialog"></button>
+    <p id="dica"></p>
   </section>
   <div id="cena" aria-hidden="true" hidden></div>
   <footer id="controle" aria-label="Andamento do duelo">
     <button id="calendario" aria-haspopup="dialog">
-      <strong id="rodada"></strong><span id="limiar"></span>
+      <span id="rodada"></span><span id="limiar"></span>
     </button>
-      <ol id="fases" aria-label="Fases da rodada">
-        <li>Compra</li><li>Escolha</li><li>Revelação</li><li>Efeitos</li><li>Fim da rodada</li>
-      </ol>
+    <ol id="fases" aria-label="Fases da rodada">
+      <li><svg aria-hidden="true"><use href="#sun"/></svg>Compra</li><li><svg aria-hidden="true"><use href="#sun"/></svg>Escolha</li><li><svg aria-hidden="true"><use href="#sun"/></svg>Revelação</li><li><svg aria-hidden="true"><use href="#sun"/></svg>Efeitos</li><li><svg aria-hidden="true"><use href="#sun"/></svg>Fim da rodada</li>
+    </ol>
     <button id="fechar" class="action" disabled>Escolha uma carta</button>
   </footer>
   <div class="sr" role="status" id="leitor" aria-atomic="true"></div>

@@ -34,7 +34,7 @@ const duracao={
 }
 
 // k traz o que a tela da partida empresta: cena, el, icone, vida, carta, depois, animar, fase,
-// fonte(i,'mao'|'zona'|'regente'), zona(i), pintar(), veredito(f), fimTexto(f) e, se houver, som(evento).
+// fonte(i,'mao'|'zona'|'regente'), destino(i,papel), pintar(), veredito(f), fimTexto(f) e, se houver, som(evento).
 // Devolve a duração total, na medida de depois().
 export function encenar(e,k){
  const {cena,el,icone,vida,carta,depois,animar}=k
@@ -422,27 +422,25 @@ export function encenar(e,k){
    if(pecas.some(mapa=>[...mapa.values()].some(p=>p.papel!=='set')))som('passado')
    L.forEach((l,i)=>{
     for(const p of pecas[i].values()){
-     if(p.papel!=='set'){
-      // As cartas resolvidas vão para o Passado.
-      p.no.lastChild.textContent='Passado'
-      const atraso=p.papel==='now'?80:0
+     const atraso=p.papel==='now'?80:0
+     // Cada carta pousa no lugar dela no saldo da rodada, que já está desenhado por baixo do palco.
+     const alvo=k.destino?.(i,p.papel),zr=alvo&&ret(alvo)
+     if(!zr||!zr.width||zr.bottom<0||zr.top>cena.clientHeight){
+      // Sem esse lugar, como no fim do duelo, as cartas resolvidas saem para o Passado.
+      if(p.papel!=='set')p.no.lastChild.textContent='Passado'
       animar(p.corpo,[{translate:'0 0',scale:1},{translate:'0 14px',scale:.9}],420,atraso,'ease-in','forwards')
       animar(p.no,[{opacity:1},{opacity:0}],420,atraso,'ease-in','forwards')
       continue
      }
-     // O Presságio preparado pousa na mesa, onde fica à vista até a próxima rodada.
-     const zona=k.zona(i),zr=zona&&ret(zona)
-     if(!zr||!zr.width||zr.bottom<0||zr.top>cena.clientHeight){
-      animar(p.no,[{opacity:1},{opacity:0}],300,0,'ease-in','forwards')
-      continue
-     }
      const copia=el('div','voo')
      Object.assign(copia.style,{left:zr.left+'px',top:zr.top+'px',width:zr.width+'px'})
-     copia.append(carta(p.id,true))
+     copia.append(carta(p.id))
      cena.append(copia)
-     animar(copia,[{transform:deslocamento(ret(p.corpo),zr)},{transform:'none'}],560,120,'cubic-bezier(.3,0,.2,1)','both')
-     depois(640,()=>som('armar'))
-     animar(p.no,[{opacity:1},{opacity:0}],120,100,'linear','forwards')
+     // O lugar fica vazio até a carta chegar.
+     animar(alvo,[{opacity:0},{opacity:0,offset:.94},{opacity:1}],760+atraso,0,'linear','backwards')
+     animar(copia,[{transform:deslocamento(ret(p.corpo),zr)},{transform:'none'}],560,120+atraso,'cubic-bezier(.3,0,.2,1)','both')
+     animar(p.no,[{opacity:1},{opacity:0}],120,100+atraso,'linear','forwards')
+     if(p.papel==='set')depois(640,()=>som('armar'))
     }
    })
    const espera=e.fim?1650:430

@@ -299,12 +299,59 @@ function preparo(){
  $('regentes').children[pre.reg].focus()
 }
 
-// Mesa
-function desenharLado(node,p,rival,fechado=false){
- const quando=fechado?"Resolve na próxima rodada":"Resolve nesta rodada"
- const g=regentes[p.reg]
- const rb=el('button','regente')
- rb.setAttribute('aria-haspopup','dialog')
+// Mesa. Você fica de um lado e o rival do outro, com o Presente dos dois no centro.
+// Onde uma carta da sua mão está agora: na mão ou, se já estiver na jogada, na mesa.
+const lugarDe=id=>document.querySelector('#mao [data-id="'+id+'"],#ladoVoce [data-id="'+id+'"]')
+// Cada lugar tem o tamanho de uma carta e o nome dele embaixo.
+function lugar(tipo,rotulo,conteudo){
+ const l=el('div','lugar '+tipo)
+ l.append(conteudo,el('small','rot',rotulo))
+ return l
+}
+function livre(simbolo,rotulo){
+ const v=el('span','livre',icone(simbolo))
+ v.setAttribute('role','img')
+ v.setAttribute('aria-label',rotulo)
+ return v
+}
+// A carta que está na jogada fica na mesa, no lugar do momento escolhido. Tocar nela abre a carta de novo.
+function posta(id,momento){
+ const k=menores[id],b=el('button','posta')
+ b.dataset.id=id
+ b.append(carta(id))
+ if(momento==='agora')b.append(valores(id,parcela(S,lance(id),id)))
+ b.setAttribute('aria-haspopup','dialog')
+ b.setAttribute('aria-label',k.nome+', '+tarot(k)+'. Na jogada, '+(momento==='agora'?'no Presente':'como Presságio')+'. Abrir a carta para mudar.')
+ b.onclick=()=>abrirMao(id)
+ return b
+}
+// O Presente: a sua carta, quando escolhida para agora, e a do rival, fechada até a revelação.
+function presente(rival){
+ if(!rival)return lugar('presente','Presente',ui.sel!=null&&ui.momento==='agora'?posta(ui.sel,'agora'):livre('sun','Seu Presente, vazio'))
+ if(!S.e.hand.length)return lugar('presente','Presente',livre('sun','Presente do rival, vazio'))
+ const verso=el('span','back')
+ verso.setAttribute('role','img')
+ verso.setAttribute('aria-label','Jogada do rival, fechada até a revelação')
+ return lugar('presente','Presente',verso)
+}
+// O lugar do Presságio fica sempre à vista: é ali que a carta preparada espera a vez.
+function pressagio(p,rival){
+ const titulo=rival?'Presságio rival':'Seu Presságio'
+ const omen=!rival&&ui.troca!=null?ui.troca:p.omen
+ if(omen<0)return lugar('pressagio','Presságio',!rival&&ui.sel!=null&&ui.momento==='depois'?posta(ui.sel,'depois'):livre('moon',titulo+', vazio'))
+ // O que o Presságio soma sozinho quando resolver, sem contar a carta que vier com ele.
+ const v=rival?parcelaRival(S):parcela(S,acao(-1,omen),omen)
+ const quando='Resolve nesta rodada'
+ const b=el('button','espera')
+ b.dataset.id=omen
+ b.append(carta(omen),valores(omen,v))
+ b.setAttribute('aria-haspopup','dialog')
+ b.setAttribute('aria-label',titulo+' · '+nome(omen)+'. '+menores[omen].texto+' '+quando+'. Mais 1 de ataque e 1 de escudo. Abrir a carta.')
+ b.onclick=()=>verCarta(omen,titulo,icone('moon')+quando+' · '+seloBonus,b,v)
+ return lugar('pressagio','Presságio',b)
+}
+function desenharLado(node,p,rival){
+ const g=regentes[p.reg],dono=rival?'Rival':'Você'
  const marcas=[]
  if(p.hurt)marcas.push('<span class="dano">Sofreu dano na última rodada</span>')
  if(p.guard)marcas.push('<span class="escudo">Escudo guardado '+p.guard+'</span>')
@@ -312,34 +359,13 @@ function desenharLado(node,p,rival,fechado=false){
  const vistos=naipes.filter((_,i)=>p.mask>>i&1)
  if(vistos.length)marcas.push('Passado · '+vistos.join(', '))
  if(p.reg===5&&p.last)marcas.push('Último naipe · '+naipes[Math.log2(p.last)])
- const info=el('div','quem',
-  '<div class="identidade"><small class="rot">'+(rival?'Rival':'Você')+'</small>'+
-  '<strong>'+icone('heart')+vida(p.hp)+'<span> / 20</span></strong></div>'+
-  '<div class="barra" style="--hp:'+Math.max(0,Math.min(20,p.hp))*5+'%"></div>'+
-  '<h2>'+g.nome+'</h2><span class="poderCurto">'+g.poder+icone('arrow')+'</span>')
- rb.append(quadro(p.reg,{alto:g.valor}),info)
- rb.setAttribute('aria-label',(rival?'Rival':'Você')+', '+g.nome+', '+vida(p.hp)+' de 20 de vida. '+g.poder+'. Ver poder e estado.')
+ const identidade=el('div','identidade','<small class="rot">'+dono+'</small><strong>'+icone('heart')+vida(p.hp)+'<span> / 20</span></strong>')
+ const rb=el('button','regente')
+ rb.append(quadro(p.reg,{alto:g.valor}))
+ rb.setAttribute('aria-haspopup','dialog')
+ rb.setAttribute('aria-label',dono+', '+g.nome+', '+vida(p.hp)+' de 20 de vida. '+g.poder+'. Ver poder e estado.')
  rb.onclick=()=>verRegente(p.reg,marcas,rival?'Regente rival':'Seu Regente',rb.firstChild)
- const omen=!rival&&ui.troca!=null?ui.troca:p.omen
- const zona=el(omen>=0?'button':'div','zona')
- const titulo=rival?'Presságio rival':'Seu Presságio'
- if(omen>=0){
-  // O que o Presságio soma sozinho quando resolver, sem contar a carta que vier com ele.
-  const v=S.fim?null:rival?parcelaRival(S):parcela(S,acao(-1,omen),omen)
-  const info=el('div',null,'<small class="rot">'+titulo+'</small><h3>'+nome(omen)+'</h3>'+(!S.fim?'<div class="espera"><strong>'+icone('moon')+quando+'</strong></div>'+seloBonus:''))
-  const selos=v&&valores(omen,v)
-  if(selos?.childElementCount)info.querySelector('.espera').prepend(selos)
-  zona.append(carta(omen,true),info)
-  zona.setAttribute('aria-haspopup','dialog')
-  zona.setAttribute('aria-label',titulo+' · '+nome(omen)+'. '+menores[omen].texto+(S.fim?'':' '+quando+'. Mais 1 de ataque e 1 de escudo.')+' Abrir a carta.')
-  zona.onclick=()=>verCarta(omen,titulo,S.fim?'':icone('moon')+quando+' · '+seloBonus,zona.firstChild,v)
- }else{
-  // O lugar do Presságio fica sempre à vista: é ali que a carta preparada espera a vez.
-  zona.classList.add('livre')
-  zona.append(el('span','espaco',icone('moon')),el('div',null,'<small class="rot">'+titulo+'</small><p>Nenhuma carta à espera.</p>'))
-  zona.setAttribute('aria-label',titulo+' vazio')
- }
- node.replaceChildren(rb,pilha(+rival,vistos),zona)
+ node.replaceChildren(identidade,rb,el('h2','nomeRegente',g.nome),presente(rival),pilha(+rival,vistos),pressagio(p,rival))
 }
 // O Passado de um lado, da carta mais recente à mais antiga, com a rodada e o que cada uma somou.
 function passado(i){
@@ -352,82 +378,55 @@ function passado(i){
  }
  return lista.reverse()
 }
-// A pilha do Passado, com a última carta por cima. Abre as cartas uma a uma.
+// A pilha do Passado, com a última carta por cima e a contagem no canto. Abre as cartas uma a uma.
 function pilha(i,vistos){
  const lista=passado(i),n=lista.length,titulo=i?'Passado rival':'Seu Passado'
- const b=el(n?'button':'div','pilha')
- const monte=el('span','monte'+(n>2?' muitas':n>1?' varias':''))
- monte.append(n?carta(lista[0].id,true):el('span','espaco',icone('history')))
- b.append(monte,el('div',null,'<small class="rot">Passado</small><b>'+(n?n+(n>1?' cartas':' carta'):'Vazio')+'</b>'+(vistos.length?'<span>'+vistos.join(' · ')+'</span>':'')))
- if(n){
-  b.dataset.n=n
-  b.setAttribute('aria-haspopup','dialog')
-  b.setAttribute('aria-label',titulo+', '+n+(n>1?' cartas':' carta')+(vistos.length?'. Naipes: '+vistos.join(', '):'')+'. Abrir as cartas.')
-  b.onclick=()=>abrir(lista,0,c=>fichaMenor(c.id,titulo,c.v),
-   (l,c)=>l.append(el('p','estado',icone('history')+c.papel+' na rodada '+c.r+(c.extra?' extra':'')+' · '+(lista.indexOf(c)+1)+' de '+n)),
-   c=>c===lista[0]&&monte.isConnected?monte.firstChild:null)
- }
- return b
+ if(!n)return lugar('passado','Passado',livre('history',titulo+', vazio'))
+ const b=el('button','pilha'+(n>2?' muitas':n>1?' varias':''))
+ b.append(carta(lista[0].id,true),el('b',null,n))
+ b.setAttribute('aria-haspopup','dialog')
+ b.setAttribute('aria-label',titulo+', '+n+(n>1?' cartas':' carta')+(vistos.length?'. Naipes: '+vistos.join(', '):'')+'. Abrir as cartas.')
+ b.onclick=()=>abrir(lista,0,c=>fichaMenor(c.id,titulo,c.v),
+  (l,c)=>l.append(el('p','estado',icone('history')+c.papel+' na rodada '+c.r+(c.extra?' extra':'')+' · '+(lista.indexOf(c)+1)+' de '+n)),
+  c=>c===lista[0]&&b.isConnected?b.firstChild:null)
+ return lugar('passado','Passado',b)
 }
+// A mão fechada do rival, sem a carta que ele já pôs no Presente, e o seu baralho.
 function desenharEstoques(){
- const v=document.querySelector('.versos')
+ const v=document.querySelector('.versos'),n=Math.max(0,S.e.hand.length-1)
  v.replaceChildren()
- for(let i=0;i<S.e.hand.length;i++){
+ v.setAttribute('aria-label','Mão do rival, '+n+(n===1?' carta fechada':' cartas fechadas'))
+ for(let i=0;i<n;i++){
   const verso=el('span','back')
-  verso.style.setProperty('--i',i-(S.e.hand.length-1)/2)
+  verso.style.setProperty('--i',i-(n-1)/2)
   v.append(verso)
  }
- $('estoque').textContent=(S.comum?'Monte comum':'Baralho')+' · '+S.d.stock.length
- $('estoque').setAttribute('aria-label',(S.comum?'Suas cartas. Monte comum':'Seu baralho')+', '+S.d.stock.length+' para comprar. Ver cartas e contagens.')
+ const resto=S.d.stock.length,monte=S.comum?'Monte comum':'Baralho'
+ $('estoque').innerHTML='<span class="monte'+(resto>2?' muitas':resto>1?' varias':'')+'">'+(resto?'<span class="back"></span>':'<span class="livre"></span>')+
+  '<b>'+resto+'</b></span><small class="rot">'+monte+'</small>'
+ $('estoque').setAttribute('aria-label',(S.comum?'Suas cartas. Monte comum':'Seu baralho')+', '+resto+' para comprar. Ver cartas e contagens.')
 }
 const maoVisivel=()=>ui.troca==null?S.d.hand:S.d.hand.filter(i=>i!==ui.troca).concat(S.a.omen)
-// Em telas estreitas, também é possível percorrer a mão sem arrastar.
-function navegacaoMao(){
- const mao=$('mao'),fim=mao.scrollWidth-mao.clientWidth
- $('voltarMao').hidden=$('avancarMao').hidden=fim<2
- $('voltarMao').disabled=mao.scrollLeft<1
- $('avancarMao').disabled=mao.scrollLeft>=fim-1
-}
-function percorrerMao(sentido){
- const mao=$('mao')
- mao.scrollBy({left:sentido*mao.clientWidth*.78,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
-}
-$('voltarMao').onclick=()=>percorrerMao(-1)
-$('avancarMao').onclick=()=>percorrerMao(1)
-$('mao').onscroll=navegacaoMao
-new ResizeObserver(navegacaoMao).observe($('mao'))
+// A mão mostra as cartas que ainda não estão na jogada.
 function desenharMao(){
- const box=$('mao');box.replaceChildren()
- for(const id of maoVisivel()){
-  const b=el('button','carta')
+ const box=$('mao'),ids=maoVisivel().filter(id=>id!==ui.sel)
+ box.replaceChildren()
+ ids.forEach((id,n)=>{
+  const k=menores[id],b=el('button','carta'),nova=id===S.compra[0]
   b.dataset.id=id
-  b.append(carta(id));b.style.setProperty('--i',box.childElementCount-(S.d.hand.length-1)/2)
+  b.style.setProperty('--i',n-(ids.length-1)/2)
+  b.append(carta(id),valores(id,parcela(S,lance(id),id)))
+  if(nova)b.append(el('span','nova','Nova'))
   b.setAttribute('aria-haspopup','dialog')
-  if(!S.fim)b.append(valores(id,parcela(S,lance(id),id)))
-  if(id===S.compra[0]&&!S.fim)b.append(el('span','nova','Nova'))
-  b.disabled=!!S.fim
+  b.setAttribute('aria-label',(nova?'Nova, ':'')+k.nome+', '+tarot(k)+'. '+k.texto+' Abrir a carta.')
   b.onclick=()=>abrirMao(id)
   box.append(b)
- }
- if(!box.children.length)box.append(el('p','vazio','Sem cartas na mão. '+(S.a.omen>=0?'Seu Presságio, '+nome(S.a.omen)+', resolve sozinho.':'Você passa esta rodada.')))
- marcarMao()
- box.scrollLeft=0
- navegacaoMao()
-}
-// A carta que está na jogada fica erguida, com a etiqueta do momento escolhido.
-function marcarMao(){
- for(const b of $('mao').querySelectorAll('.carta')){
-  const id=+b.dataset.id,k=menores[id],sel=id===ui.sel,nova=!!b.querySelector('.nova')
-  b.classList.toggle('sel',sel)
-  b.setAttribute('aria-pressed',sel)
-  b.querySelector('.jogada')?.remove()
-  if(sel)b.append(el('span','jogada '+ui.momento,icone(ui.momento==='agora'?'sun':'moon')+(ui.momento==='agora'?'Presente':'Presságio')))
-  b.setAttribute('aria-label',(nova?'Nova, ':'')+k.nome+', '+tarot(k)+'. '+k.texto+(sel?(ui.momento==='agora'?' Na jogada, no Presente.':' Na jogada, como Presságio.'):'')+' Abrir a carta.')
- }
+ })
+ if(!maoVisivel().length)box.append(el('p','vazio','Sem cartas na mão. '+(S.a.omen>=0?'Seu Presságio, '+nome(S.a.omen)+', resolve sozinho.':'Você passa esta rodada.')))
 }
 function abrirMao(id){
  const itens=maoVisivel()
- abrir(itens,itens.indexOf(id),i=>fichaMenor(i,null,parcela(S,lance(i),i)),momentos,i=>$('mao').querySelector('[data-id="'+i+'"]'))
+ abrir(itens,itens.indexOf(id),i=>fichaMenor(i,null,parcela(S,lance(i),i)),momentos,lugarDe)
  lente.mao=true
  desenharEscolha()
 }
@@ -455,17 +454,18 @@ function momentos(leitura,id){
  leitura.append(grupo,el('p','ressalva',(S.extra?'Na rodada extra só se joga no Presente. ':'')+
   'A previsão soma '+(agora.fore>=0?nome(agora.fore)+', o Presságio cumprido':'a carta')+' e o seu Regente. A jogada do rival ainda é segredo.'))
 }
-// Escolher um momento põe a carta na jogada e devolve a mesa. O mesmo momento, de novo, tira a carta da jogada.
+// Escolher um momento leva a carta para a mesa. O mesmo momento, de novo, devolve a carta à mão.
 function armar(id,acao,momento){
  const tirar=ui.sel===id&&ui.momento===momento
  ui.sel=tirar?null:id
  ui.acao=tirar?null:acao
  ui.momento=tirar?null:momento
- marcarMao()
+ desenharLado($('ladoVoce'),S.a,false)
+ desenharMao()
  if(tirar){
   folhear(0,null,true)
   desenharEscolha()
-  anunciar(nome(id)+' saiu da jogada.')
+  anunciar(nome(id)+' voltou para a mão.')
   return
  }
  fecharAberta(fechar)
@@ -492,7 +492,7 @@ try{if(localStorage.getItem('alma-ritmo')==='rapidas')ritmo=.6}catch{}
 function configurarBotao(texto,apagado=false){
  fechar.removeAttribute('aria-description')
  fechar.disabled=apagado
- fechar.textContent=texto
+ fechar.innerHTML=texto+(apagado?'':icone('arrow'))
 }
 function fase(indice){
  $('fases').setAttribute('aria-label','Fase atual · '+$('fases').children[indice].textContent)
@@ -503,7 +503,7 @@ function fase(indice){
  }
 }
 function trilho(r,extra){
- $('rodada').textContent=(extra?'Extra · ':'Rodada ')+r
+ $('rodada').innerHTML=(extra?'Extra':'Rodada')+' <b>'+r+'</b>'
  const aviso=S.eclipse?(r>=9?'Eclipse · −3':'Eclipse na 9ª'):''
  $('limiar').textContent=aviso
  $('calendario').setAttribute('aria-label',[$('rodada').textContent,aviso,'Ver trilho das rodadas'].filter(Boolean).join('. '))
@@ -534,56 +534,99 @@ fechar.onclick=()=>{
   apresentar(()=>encenar(entrada,palco(entrada)),()=>encerrarRodada(entrada))
  }
 }
-// O saldo é desenhado por baixo do palco antes de ele se desfazer. Pode rodar mais de uma vez.
+// O saldo toma o lugar da mesa: os Regentes nas pontas, as cartas de cada um e o que a rodada tirou e devolveu.
+// É desenhado por baixo do palco antes de ele se desfazer. Pode rodar mais de uma vez.
+const medida=(tom,simbolo,valor,rotulo)=>'<div class="medida '+tom+'"><b>'+icone(simbolo)+valor+'</b><small>'+rotulo+'</small></div>'
+function arcano(reg,dono,rival){
+ const g=regentes[reg],b=el('button','arcano')
+ b.append(quadro(reg,{alto:g.valor}))
+ b.setAttribute('aria-haspopup','dialog')
+ b.setAttribute('aria-label',dono+', '+g.nome+'. '+g.poder+'. Ver poder.')
+ b.onclick=()=>verRegente(reg,[],rival?'Regente rival':'Seu Regente',b.firstChild)
+ return b
+}
+// Um lado da rodada: o que jogou, o ataque que saiu e a conta da vida, com o sinal de cada parcela.
+function balanco(e,i){
+ const l=e.lados[i],m=l.jogada,r=l.res,dono=i?'Rival':'Você'
+ const sec=el('section','balanco '+(i?'rival':'voce'))
+ sec.setAttribute('aria-label',dono)
+ const tom=l.hp1<l.hp0?'dano':l.hp1>l.hp0?'cura':''
+ const mudanca=el('div','mudanca','<small class="rot">'+dono+'</small><strong>'+icone('heart')+vida(l.hp0)+'<span>→</span><b class="'+tom+'">'+vida(l.hp1)+'</b></strong>')
+ const cartas=el('div','resolvidas')
+ for(const [id,papel,rotulo,onde] of [[m.fore,'fore',icone('moon')+'Presságio','Resolveu como Presságio'],[m.now,'now','Presente','Jogada no Presente'],
+  [m.set,'set',icone('moon')+'Preparado',e.fim?'Ficou sem resolver':'Resolve na próxima rodada']]){
+  if(id<0)continue
+  const b=el('button','resolvida')
+  b.dataset.papel=papel
+  b.append(carta(id),el('small','rot',rotulo))
+  b.setAttribute('aria-haspopup','dialog')
+  b.setAttribute('aria-label',dono+' · '+nome(id)+'. '+onde+'. Abrir a carta.')
+  b.onclick=()=>verCarta(id,dono,icone(papel==='now'?'sun':'moon')+onde,b,l.partes.find(p=>p.id===id))
+  cartas.append(b)
+ }
+ if(!cartas.childElementCount)cartas.append(el('p','passou',i?'O rival passou':'Você passou'))
+ sec.append(arcano(l.reg,dono,i),mudanca,cartas)
+ if(r.attack)sec.append(el('div','ofensiva',medida('dano','blade',r.attack,(i?'Ataque rival':'Seu ataque')+
+  (l.ef.p?'<i class="fura">ignora '+l.ef.p+' de escudo</i>':''))+'<span class="seta">'+icone('arrow')+'</span>'))
+ const conta=[]
+ if(r.block)conta.push(medida('escudo','shield',r.block,'Bloqueado'))
+ conta.push(medida(r.damage?'dano':'nulo','heart',r.damage?'−'+r.damage:0,'Dano sofrido'))
+ if(r.heal)conta.push(medida('cura','heart','+'+r.heal,'Cura'))
+ if(r.transfer)conta.push(medida(r.transfer>0?'cura':'custo','chalice',(r.transfer>0?'+':'−')+Math.abs(r.transfer),'Cálice'))
+ if(r.loss)conta.push(medida('custo','drop','−'+r.loss,'Custo'))
+ if(r.fatigue)conta.push(medida('custo','moon','−'+r.fatigue,'Eclipse'))
+ if(l.despertar)conta.push(medida('fura','star',1,'Despertar'))
+ if(r.guard)conta.push(medida('escudo','shield',r.guard,'Guardado'))
+ sec.append(el('div','razao',conta.join('')))
+ return sec
+}
 function pintarSaldo(e){
  ui={sel:null,troca:null}
  fase(4)
- $('turno').hidden=true
- $('saldo').hidden=false
- $('pronto').hidden=true
- document.querySelector('.versos').hidden=true
-
- $('aviso').textContent=''
- for(const [i,lado] of [S.a,S.b].entries()){
-  desenharLado($(i?'ladoRival':'ladoVoce'),{...lado,hp:e.lados[i].hp1},!!i,true)
- }
- const saldo=$('saldo')
- saldo.innerHTML='<div class="placa"><div class="rot">'+(e.fim?'Fim do duelo · '+e.r+' rodadas':'Saldo de vida')+'</div>'+
-  '<h2>'+(e.fim?veredito(e.fim):e.novaExtra?'Rodada extra':'Fim da rodada')+'</h2>'+
-  (e.fim?'<p>'+fimTexto(e.fim)+'</p>':e.novaExtra?'<p>Vidas iguais. Ambos voltam com 1 de vida.</p>':'')+'</div>'+
-  '<div class="vidas"></div><div class="consultas"><button id="narracao">'+icone('eye')+'Ver revelação</button><button id="conta">'+icone('book')+'Conta completa</button></div>'
- for(const [i,l] of e.lados.entries()){
-  const sec=el('section',null,'<div><small>'+(i?'Rival':'Você')+' · '+regentes[l.reg].nome+'</small>'+
-   icone('heart')+vida(l.hp0)+' → <b class="'+(l.hp1<l.hp0?'dano':l.hp1>l.hp0?'cura':'')+'">'+vida(l.hp1)+'</b></div>')
-  const m=l.jogada
-  const resolvidas=[m.fore,m.now].filter(id=>id>=0).map(nome)
-  const jogada=el('div','resumoJogada',m.set>=0?'Preparou '+nome(m.set):resolvidas.join(' + ')||'Passou')
-  sec.firstChild.append(jogada)
-  saldo.querySelector('.vidas').append(sec)
- }
- $('narracao').onclick=()=>revelar(e)
- $('conta').onclick=()=>revelar(e,true)
- if(e.fim){
+ $('mesa').hidden=$('turno').hidden=true
+ const saldo=$('saldo'),f=e.fim
+ saldo.hidden=false
+ saldo.className=f?'final':'rodada'
+ saldo.replaceChildren()
+ const consultas=el('div','consultas','<button id="narracao">'+icone('eye')+'Ver revelação</button><button id="conta">'+icone('book')+'Conta completa</button>')
+ if(f){
+  saldo.append(el('div','sentenca','<small class="rot">Fim do duelo · Rodada '+e.r+(e.extra?' extra':'')+'</small><h2>'+veredito(f)+'</h2><p>'+fimTexto(f)+'</p>'))
+  e.lados.forEach((l,i)=>{
+   const dono=i?'Rival':'Você',caiu=i?f.res>0:f.res<0
+   const sec=el('section','finalista '+(i?'rival':'voce')+(caiu?' caido':''))
+   sec.setAttribute('aria-label',dono)
+   sec.append(arcano(l.reg,dono,i),el('div','titular','<small class="rot">'+dono+'</small><b>'+regentes[l.reg].nome+'</b><strong>'+icone('heart')+vida(f.hp[i])+'</strong>'))
+   saldo.append(sec)
+  })
   const nova=el('button',null,icone('duel')+'Nova partida')
   nova.onclick=preparo
-  saldo.querySelector('.consultas').append(nova)
+  consultas.append(nova)
+ }else{
+  saldo.append(el('h2',null,e.novaExtra?'Rodada extra':'Fim da rodada'))
+  if(e.novaExtra)saldo.append(el('p',null,'Vidas iguais. Ambos voltam com 1 de vida.'))
+  saldo.append(balanco(e,0),balanco(e,1))
+  if(e.lados.every(l=>l.res.attack))saldo.append(el('i','fiel'))
  }
- saldo.scrollIntoView({block:'nearest'})
+ saldo.append(consultas)
+ $('narracao').onclick=()=>revelar(e)
+ $('conta').onclick=()=>revelar(e,true)
 }
 function encerrarRodada(e){
  pintarSaldo(e)
  configurarBotao(e.fim?'Revanche':'Próxima rodada')
- anunciar($('saldo').innerText)
+ const [a,b]=e.lados
+ anunciar((e.fim?veredito(e.fim)+'. '+fimTexto(e.fim):e.novaExtra?'Rodada extra. Vidas iguais: ambos voltam com 1 de vida.':'Fim da rodada.')+
+  ' Você: '+resumo(a,b)+'. Rival: '+resumo(b,a)+'.')
  fechar.focus({preventScroll:true})
 }
-// O que o palco da rodada precisa da mesa: de onde as cartas saem e para onde o Presságio volta.
+// O que o palco da rodada precisa da mesa: de onde as cartas saem e onde pousam no saldo.
 function palco(e){
  const lado=i=>$(i?'ladoRival':'ladoVoce')
- const zona=i=>lado(i).querySelector('.zona:not(.livre)')?.firstChild
  return {
-  cena,el,icone,vida,carta,depois,animar,fase,veredito,fimTexto,zona,som,
-  fonte:(i,tipo)=>tipo==='regente'?lado(i).querySelector('.regente .painting'):tipo==='zona'?zona(i):
-   i?$('pronto').querySelector('.back'):$('mao').querySelector('.sel'),
+  cena,el,icone,vida,carta,depois,animar,fase,veredito,fimTexto,som,
+  // O Regente, o Presságio que esperava à vista ou a carta fechada da jogada.
+  fonte:(i,tipo)=>lado(i).querySelector(tipo==='regente'?'.regente .painting':tipo==='zona'?'.espera':i?'.presente .back':'.posta'),
+  destino:(i,papel)=>$('saldo').querySelector('.balanco.'+(i?'rival':'voce')+' [data-papel="'+papel+'"]'),
   pintar:()=>pintarSaldo(e)
  }
 }
@@ -657,13 +700,17 @@ function transportar(origem,destino,id,atraso=0,compra=false,ms=350){
   animar(verso,[{opacity:1},{opacity:0}],ms*.3,atraso+ms*.3)
  }
 }
+// A compra sai do baralho. Em telas estreitas o baralho fica no Menu, e a carta sobe do rodapé.
+function origemDaCompra(){
+ const monte=$('estoque').querySelector('.back,.livre'),r=monte&&retangulo(monte)
+ if(r?.width)return r
+ const base=retangulo($('controle'))
+ return {left:base.left+14,top:base.top-34,width:17,height:30}
+}
 function abrirRodada(){
  desenhar()
  const nova=$('mao').querySelector('.nova')?.parentElement
- if(nova)$('mao').scrollLeft=$('mao').scrollWidth
  window.scrollTo(0,0)
- // Em telas baixas, trazer a compra para dentro da área útil.
- if(nova&&retangulo($('estoque')).bottom>retangulo($('controle')).top)$('estoque').scrollIntoView({block:'nearest'})
  fase(0)
  apresentar(()=>{
   // No começo do duelo, os dois Regentes se apresentam antes da primeira rodada.
@@ -674,15 +721,11 @@ function abrirRodada(){
    const faixa=el('div','faixaRodada','<small class="rot">'+(S.extra?'Rodada extra':'Duelo de Arcanos')+'</small><h2>Rodada '+S.r+'</h2><p>'+contexto()+'</p>')
    cena.append(faixa)
    animar(faixa,[{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'none',offset:.16},{opacity:1,transform:'none',offset:.84},{opacity:0,transform:'translateY(-8px)'}],1500)
+   // A jogada do rival sai da mão dele, fechada, e pousa no Presente.
+   const verso=$('ladoRival').querySelector('.presente .back'),leque=document.querySelector('.versos .back')
+   if(verso&&leque&&retangulo(leque).width)animar(verso,[{transform:deslocamento(retangulo(leque),retangulo(verso))},{transform:'none'}],420,980)
    if(!nova)return
-   const estoque=retangulo($('estoque'))
-   const topo=retangulo($('controle')).top
-   const verso=$('pronto').querySelector('.back')
-   const leque=document.querySelector('.versos .back')
-   if(leque&&retangulo(leque).width){
-    animar(verso,[{transform:deslocamento(retangulo(leque),retangulo(verso))},{transform:'none'}],420,980)
-   }
-   transportar({left:estoque.left,top:Math.min(estoque.top,topo-25),width:15,height:24},nova,S.compra[0],900,true,560)
+   transportar(origemDaCompra(),nova,S.compra[0],900,true,560)
    depois(900,()=>som('compra'))
   })
   return antes+(nova?1560:1500)
@@ -718,13 +761,11 @@ function duelistas(){
 function trocar(id){
  const ida=id!=null
  const sai=ida?id:S.a.omen,entra=ida?S.a.omen:ui.troca
- const naMao=i=>$('mao').querySelector('[data-id="'+i+'"]')
- const pressagio=()=>$('ladoVoce').querySelector('.zona').firstChild
- const mao=retangulo(naMao(sai)),zona=retangulo(pressagio())
+ const pressagio=()=>$('ladoVoce').querySelector('.espera')
+ const mao=retangulo(lugarDe(sai)),zona=retangulo(pressagio())
  ui={sel:null,troca:id}
  desenhar()
- const alvo=naMao(entra)
- alvo.scrollIntoView({block:'nearest',inline:'nearest'})
+ const alvo=lugarDe(entra)
  apresentar(()=>{
   transportar(mao,pressagio(),sai,0,false,560)
   transportar(zona,alvo,entra,0,false,560)
@@ -764,28 +805,22 @@ function desenharEscolha(){
   fechar.setAttribute('aria-description',nome(ui.sel)+(ui.momento==='agora'?', no Presente.':', como Presságio.'))
  }
  if(ui.troca!=null){
-  dica.innerHTML='<b>Salto de fé.</b> '+nome(ui.troca)+' substitui '+nome(S.a.omen)+'. '+cor('Vale 1 de escudo')+'. '
+  dica.innerHTML='<b>Salto de fé.</b> '+cor('Vale 1 de escudo')+'. '
   const b=el('button',null,'Desfazer troca')
   b.onclick=()=>trocar(null)
   dica.append(b)
- }else dica.textContent=ui.sel!=null?'Abra a carta de novo para mudar de ideia.':S.extra?'Rodada extra: só se joga no Presente.':
+ }else dica.textContent=ui.sel!=null?'Toque na carta que está na mesa para mudar de ideia.':S.extra?'Rodada extra: só se joga no Presente.':
   S.a.omen>=0?'Seu Presságio resolve junto da carta que você jogar.':'Abra uma carta para ler e decidir quando jogar.'
 }
 function desenhar(){
  $('saldo').hidden=true
- $('turno').hidden=false
- $('pronto').hidden=false
- $('pronto').querySelector('.back').hidden=!S.e.hand.length
-
- document.querySelector('.versos').hidden=false
+ $('mesa').hidden=$('turno').hidden=false
  trilho(S.r,S.extra)
  fase(1)
-
- const perda=S.eclipse&&!S.fim&&S.r>=9?3:0
- $('aviso').textContent=[S.extra&&!S.fim?'Vence quem terminar com mais vida.':'',perda?'No Eclipse, ambos perdem '+perda+' de vida.':''].filter(Boolean).join(' ')
-
- desenharLado($('ladoRival'),S.b,true)
+ const perda=S.eclipse&&S.r>=9?3:0
+ $('aviso').textContent=S.extra?'Rodada extra: vence quem terminar com mais vida.':perda?'Eclipse: os dois perdem '+perda+' de vida nesta rodada.':''
  desenharLado($('ladoVoce'),S.a,false)
+ desenharLado($('ladoRival'),S.b,true)
  desenharEstoques()
  desenharMao();desenharEscolha()
 }
@@ -865,9 +900,10 @@ function ajuda(){
   '<li><i class="k cura">'+icone('chalice')+'Roubo de vida</i> tira vida do rival e entrega a você.</li>'+
   '<li><i class="k custo">'+icone('drop')+'Custo</i> é vida que você mesmo paga para usar a carta.</li></ul>'+
   '<details><summary>Onde olhar na mesa</summary><ul>'+
-  '<li><b>Em cima</b>, o rival. <b>Logo abaixo</b>, você. Toque no Regente para abrir a carta dele, com o poder e o que ficou da rodada anterior.</li>'+
-  '<li>Ao lado de cada Regente ficam o <b>Passado</b>, a pilha das cartas já jogadas, e o lugar do <b>Presságio</b>, onde a carta preparada espera a vez. Toque em qualquer um dos dois para ler as cartas.</li>'+
-  '<li>Na <b>sua mão</b>, toque numa carta para abri-la. Ali estão o efeito, a frase dela e os dois momentos, cada um com a previsão do que soma. Dá para mudar de carta até fechar a jogada.</li>'+
+  '<li><b>Você</b> fica de um lado e o <b>rival</b> do outro, cada um com o Regente e a vida. Toque num Regente para abrir a carta dele, com o poder e o que ficou da rodada anterior.</li>'+
+  '<li>No <b>centro</b> fica o Presente: a sua carta, depois que você escolhe, e a do rival, fechada até a revelação.</li>'+
+  '<li>Cada lado tem o <b>Passado</b>, a pilha das cartas já jogadas, e o lugar do <b>Presságio</b>, onde a carta preparada espera a vez. Toque em qualquer um dos dois para ler as cartas.</li>'+
+  '<li>Na <b>sua mão</b>, toque numa carta para abri-la. Ali estão o efeito, a frase dela e os dois momentos, cada um com a previsão do que soma. Ao escolher o momento, a carta vai para a mesa. Toque nela para mudar de ideia, até fechar a jogada.</li>'+
   '<li>Leia o <b>poder do Regente rival</b> antes de decidir a jogada.</li></ul></details>'+
   '<details><summary>Como acaba o duelo</summary><ul>'+
   '<li>Quem chegar a 0 de vida perde. Se os dois caírem na mesma rodada, vence quem ficou com mais vida.</li>'+
@@ -898,7 +934,7 @@ function revelar(e,conta=false){
   inside.querySelector('details').open=true
   inside.querySelector('details').scrollIntoView({block:'nearest'})
  }
- if(e.fim&&e===S.log.at(-1))acoes(['Revanche',()=>iniciar(true)],['Nova partida',preparo],['Ver a mesa',()=>panel.close()])
+ if(e.fim&&e===S.log.at(-1))acoes(['Revanche',()=>iniciar(true)],['Nova partida',preparo],['Fechar',()=>panel.close()])
  else acoes([e===S.log.at(-1)?'Voltar à mesa':'Fechar',()=>panel.close()])
 }
 function resumo(l,o){
@@ -914,7 +950,7 @@ function verPassado(){
  const html=S.log.length?S.log.slice().reverse().map((e,i)=>'<div class="entry"><small>Rodada '+e.r+(e.extra?' · extra':'')+'</small>'+
   e.lados.map((l,k)=>'<p><b>'+(k?'Rival':'Você')+'</b> · '+descrever(l).replaceAll('<br>',' · ')+'<br><span class="num">'+resumo(l,e.lados[1-k])+'</span></p>').join('')+
   '<button class="action" data-i="'+(S.log.length-1-i)+'">Ver a revelação</button></div>').join(''):'<p>Nenhuma rodada resolvida ainda.</p>'
- popup('Passado',html)
+ popup('Rodadas anteriores',html)
  for(const b of inside.querySelectorAll('[data-i]'))b.onclick=()=>revelar(S.log[+b.dataset.i])
 }
 function verBaralho(){
@@ -930,13 +966,12 @@ function verBaralho(){
   ids.map(i=>'<div><span><b>'+nome(i)+'</b> <small>'+tarot(menores[i])+'</small><br>'+cor(menores[i].texto)+'</span><em>'+onde.get(i)+'</em></div>').join('')+'</div>')
  inside.querySelectorAll('.lista>div').forEach((linha,n)=>linha.prepend(carta(ids[n],true)))
 }
-$('bPassado').onclick=verPassado
 $('estoque').onclick=verBaralho
 $('bAjuda').onclick=ajuda
 $('bMenu').onclick=()=>{
  popup('Menu da partida','<div class="opcoes"></div>')
  const opcoes=[['Como jogar',ajuda],[S.comum?'Suas cartas':'Seu baralho',verBaralho]]
- if(S.log.length)opcoes.push(['Rever última rodada',()=>revelar(S.log.at(-1))])
+ if(S.log.length)opcoes.push(['Rodadas anteriores',verPassado])
  opcoes.push(['Nova partida',preparo])
  for(const [texto,fn] of opcoes){
   const b=el('button',null,texto)
