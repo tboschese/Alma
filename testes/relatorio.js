@@ -19,7 +19,7 @@ const top=b.regentes.toSorted((x,y)=>y[2]-x[2])
 const ends=(k,label)=>'| '+label+' | '+end(a,a.fim[k])+' | '+end(b,b.fim[k])+' |'
 const report=`# ALMA · Relatório de testes de mesa v0.3
 
-**29 de dezembro de 2026 · Semente ${a.semente} · ${fmt(a.duelos+b.duelos)} duelos simulados**
+**30 de dezembro de 2026 · Semente ${a.semente} · ${fmt(a.duelos+b.duelos)} duelos simulados**
 
 ## Decisão de design
 
@@ -62,7 +62,7 @@ ${m.map(([label,n,f,x,y])=>'| '+label+' | '+fmt(+n)+' | '+f+' | '+x+' | '+y+' |'
 
 ## Regentes
 
-Com o Eclipse, ${top[0][0]} obteve ${fmt(top[0][2])}% dos pontos e ${top.at(-1)[0]} obteve ${fmt(top.at(-1)[2])}%. Estes números já incluem as duas revisões de equilíbrio. No primeiro relatório, a faixa com o Eclipse ia de 38,52% (O Sol) a 64,66% (O Mago). O agente de agora é mais atento que o daquele relatório, então os números não se comparam ponto a ponto. A coluna da base serve só de referência, porque o Eclipse faz parte da regra. A tabela está ordenada pelos pontos com o Eclipse.
+Com o Eclipse, ${top[0][0]} obteve ${fmt(top[0][2])}% dos pontos e ${top.at(-1)[0]} obteve ${fmt(top.at(-1)[2])}%. Estes números já incluem as três revisões de equilíbrio. No primeiro relatório, a faixa com o Eclipse ia de 38,52% (O Sol) a 64,66% (O Mago). O agente de agora é mais atento que o daquele relatório, então os números não se comparam ponto a ponto. A coluna da base serve só de referência, porque o Eclipse faz parte da regra. A tabela está ordenada pelos pontos com o Eclipse.
 
 ${ranking('regentes')}
 

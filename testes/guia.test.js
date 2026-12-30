@@ -37,7 +37,7 @@ const promessas=[
  c=>c.every(id=>sobe(id,'pressagio','doisPressagios')),
  c=>c.every(id=>B(id).a>=5||B(id).p>0||sobe(id,'aFrente')),
  c=>c.every(id=>B(id).h>0&&(B(id).a>0||B(id).b>0)),
- c=>c.every(id=>B(id).a>0&&(B(id).b>0||B(id).h>0)),
+ c=>c.every(id=>sobe(id,'atras','ferido','poucaVida')),
  c=>c.every(id=>B(id).a>=4||B(id).p>0),
  c=>c.every(id=>sobe(id,'poucaVida')),
  c=>c.every(id=>B(id).a>0&&sobe(id,'pressagio','doisPressagios')),

@@ -112,7 +112,7 @@ test('condições novas: Guarda em dupla, Cofre como Presságio, Golpe Real à f
  assert.equal(run(livre(),livre(),m(3),vazio)[0].attack,0)
  assert.equal(run({...livre(),omen:3},livre(),m(30,3),vazio)[0].attack,4)
  assert.equal(run(livre(15),livre(),m(31),vazio)[0].hp,15)
- assert.equal(run({...livre(15),omen:31},livre(),m(-1,31),vazio)[0].hp,17)
+ assert.equal(run({...livre(15),omen:31},livre(),m(-1,31),vazio)[0].hp,18)
  assert.equal(run(livre(),livre(),m(13),m(30))[1].hp,20)
  assert.equal(run(livre(),livre(19),m(13),m(30))[1].hp,18)
 })
@@ -122,7 +122,7 @@ test('condições revistas: Festa com Copas, Colheita com os quatro naipes, Mem�
  assert.equal(run({...livre(10),mask:7},livre(),m(34),vazio)[0].hp,10)
  assert.equal(run({...livre(10),mask:15},livre(),m(34),vazio)[0].hp,13)
  assert.equal(run(livre(10),livre(),m(19),vazio)[0].hp,12)
- assert.equal(run({...livre(10),omen:0},livre(),m(19,0),vazio)[0].hp,14)
+ assert.equal(run({...livre(10),omen:0},livre(),m(19,0),vazio)[0].hp,15)
  assert.equal(run(livre(),livre(),m(27),vazio)[0].attack,0)
  assert.equal(run({...livre(),omen:0},livre(),m(27,0),vazio)[1].hp,13)
 })
@@ -163,4 +163,30 @@ test('a demonstração cobra a Vigília só se você anunciar a Lâmina',()=>{
  const a=j(4,16),b={...j(2,14),omen:43}
  assert.deepEqual(run(a,b,m(5),m(28,43),4).map(s=>s.hp),[12,14])
  assert.deepEqual(run(a,b,m(-1,-1,5),m(28,43),4).map(s=>s.hp),[10,14])
+})
+test('nenhum Menor perde para outro em toda situação, fora a Flecha Noturna para o Golpe Real',()=>{
+ // Situações que as condições das cartas consultam: vida comparada, pouca vida, dano na rodada anterior dos dois lados,
+ // lugar da carta (sozinha, ao lado do Presságio ou como Presságio), naipe da parceira, Presságio do rival e naipes no Passado.
+ const naipe=id=>Math.floor(id/14),sit=[]
+ for(const vida of [-1,0,1])for(const pouca of [false,true])for(const hurt of [false,true])for(const foeHurt of [false,true])
+ for(const lugar of [0,1,2])for(const parceira of lugar?[0,1,2,3]:[-1])
+ for(const rival of [false,true])for(const setByRival of rival?[false]:[false,true])for(const suits of [3,4])
+  sit.push({vida,pouca,hurt,foeHurt,lugar,parceira,rival,setByRival,suits})
+ const estado=(q,id)=>{
+  const hp=q.pouca?(q.vida>0?10:8):(q.vida<0?12:16),pair=q.lugar>0
+  return {hp,enemy:hp-3*q.vida,hurt:q.hurt,foeHurt:q.foeHurt,guard:0,enemyGuard:0,mask:0,last:0,suits:q.suits,round:5,active:0,
+   set:false,setByRival:q.setByRival,omen:pair,rival:q.rival,pair,single:!pair,different:pair&&q.parceira!==naipe(id),fore:q.lugar===2,other:q.parceira,swap:false}
+ }
+ // Ganhos contam a favor; a vida que a carta cobra e a cura que ela dá ao rival contam contra.
+ const ef=menores.map(c=>sit.map(q=>{const v=c.efeito(estado(q,c.id));return [v.a,v.b,v.h,v.p,v.r,v.t,-v.d,-v.gift].map(n=>n||0)}))
+ const piores=[]
+ for(const x of menores)for(const y of menores){
+  if(x===y)continue
+  let mais=false,nunca=true
+  for(let i=0;i<sit.length&&nunca;i++)for(let k=0;k<8;k++){const d=ef[x.id][i][k]-ef[y.id][i][k];if(d<0){nunca=false;break}if(d>0)mais=true}
+  if(nunca&&mais)piores.push(y.nome+' < '+x.nome)
+ }
+ // A exceção é de propósito: a Flecha Noturna é o golpe simples do exemplo do livro, e o Golpe Real é ela com uma condição a mais.
+ assert.equal(sit.length,1296)
+ assert.deepEqual(piores,['Flecha Noturna < Golpe Real'])
 })

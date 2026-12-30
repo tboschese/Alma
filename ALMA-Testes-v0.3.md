@@ -1,30 +1,30 @@
 # ALMA · Relatório de testes de mesa v0.3
 
-**29 de dezembro de 2026 · Semente 29122026 · 73.152 duelos simulados**
+**30 de dezembro de 2026 · Semente 29122026 · 73.152 duelos simulados**
 
 ## Decisão de design
 
-Mantenha o Presságio cumprido, o Eclipse fixo e o baralho com três cartas de cada naipe. Nas tabelas, **Base** é o jogo sem o Eclipse. No confronto direto de 1.200 partidas da versão base, o agente que decide quando preparar conseguiu 83,88% dos pontos contra o que sempre joga imediatamente. Isso justifica testar a decisão com pessoas. Um agente limitado pode deixar de ver um contra-ataque que um jogador encontraria.
+Mantenha o Presságio cumprido, o Eclipse fixo e o baralho com três cartas de cada naipe. Nas tabelas, **Base** é o jogo sem o Eclipse. No confronto direto de 1.200 partidas da versão base, o agente que decide quando preparar conseguiu 86,46% dos pontos contra o que sempre joga imediatamente. Isso justifica testar a decisão com pessoas. Um agente limitado pode deixar de ver um contra-ataque que um jogador encontraria.
 
 **Por que o Presságio cumprido.** A primeira revisão foi medida com um agente que preparava demais. Com um agente mais atento, que pesa várias respostas do rival, o Presságio caiu para 18% das jogadas e decidir quando preparar rendia só 56,6% dos pontos contra jogar sempre agora. A decisão central do jogo quase não importava. Com 1 de ataque e 1 de escudo na rodada em que o Presságio resolve, ele voltou a um terço das jogadas. Na mesma medição à parte, as trocas de liderança por duelo foram de 2,7 para 4,3 e as vitórias de quem esteve 5 ou mais de vida atrás, de 26% para 44%. Essas duas medidas agora fazem parte desta bateria, na tabela abaixo.
 
-O principal risco da versão base é chegar ao fim do baralho com os dois vivos, o que acontece em 46,45% dos duelos sem o Eclipse. O Eclipse tira 3 de vida de cada um por rodada a partir da 9 e leva quase todo duelo a terminar por queda. Na revisão anterior, 17,1% dos duelos com Eclipse ainda chegavam ao fim das cartas, quase todos entre baralhos só de cura e escudo. A exigência de três cartas de cada naipe tirou esses baralhos do jogo. O custo do Eclipse é a queda dupla: os dois caem na mesma rodada em cerca de três de cada dez duelos, e o vencedor sai da comparação da vida negativa ou da rodada extra, algo que precisa ser compreensível na tela. As linhas abaixo separam as quedas duplas resolvidas sem rodada extra das que levam à rodada extra.
+O principal risco da versão base é chegar ao fim do baralho com os dois vivos, o que acontece em 46,05% dos duelos sem o Eclipse. O Eclipse tira 3 de vida de cada um por rodada a partir da 9 e leva quase todo duelo a terminar por queda. Na revisão anterior, 17,1% dos duelos com Eclipse ainda chegavam ao fim das cartas, quase todos entre baralhos só de cura e escudo. A exigência de três cartas de cada naipe tirou esses baralhos do jogo. O custo do Eclipse é a queda dupla: os dois caem na mesma rodada em cerca de três de cada dez duelos, e o vencedor sai da comparação da vida negativa ou da rodada extra, algo que precisa ser compreensível na tela. As linhas abaixo separam as quedas duplas resolvidas sem rodada extra das que levam à rodada extra.
 
 | Medida | Base | Eclipse |
 |---|---:|---:|
 | Duelos | 36.576 | 36.576 |
-| Média de rodadas | 13,34 | 10,78 |
-| Mediana | 16 | 11 |
+| Média de rodadas | 13,27 | 10,8 |
+| Mediana | 15 | 11 |
 | Percentil 95 | 16 | 14 |
 | Máximo observado | 17 | 17 |
-| Cartas esgotadas com ambos vivos | 16.990 (46,45%) | 102 (0,28%) |
-| Uma queda | 16.155 (44,17%) | 25.253 (69,04%) |
-| Queda dupla sem rodada extra | 2.456 (6,71%) | 8.698 (23,78%) |
-| Encerramento na rodada extra | 975 (2,67%) | 2.523 (6,9%) |
-| Empates em qualquer tipo de fim | 2.074 (5,67%) | 851 (2,33%) |
-| Trocas de liderança por duelo | 4,96 | 4,06 |
-| Vitória de quem esteve 5 ou mais de vida atrás | 16.178 (44,23%) | 14.818 (40,51%) |
-| Última rodada começou com até 3 de vida de diferença | 20.924 (57,21%) | 23.767 (64,98%) |
+| Cartas esgotadas com ambos vivos | 16.844 (46,05%) | 170 (0,46%) |
+| Uma queda | 16.281 (44,51%) | 25.726 (70,34%) |
+| Queda dupla sem rodada extra | 2.514 (6,87%) | 8.230 (22,5%) |
+| Encerramento na rodada extra | 937 (2,56%) | 2.450 (6,7%) |
+| Empates em qualquer tipo de fim | 2.042 (5,58%) | 823 (2,25%) |
+| Trocas de liderança por duelo | 4,87 | 3,93 |
+| Vitória de quem esteve 5 ou mais de vida atrás | 16.610 (45,41%) | 15.196 (41,55%) |
+| Última rodada começou com até 3 de vida de diferença | 20.838 (56,97%) | 23.380 (63,92%) |
 
 A linha de empates se sobrepõe às quatro categorias de fim. As três últimas linhas medem o ritmo: uma troca de liderança é contada quando, ao fim de uma rodada, quem tem mais vida deixa de ser o mesmo. Uma escolha simultânea de 20 segundos em cada uma de 17 rodadas ocuparia 5 min 40 s. Esse cálculo exclui apresentação, conexão, acessibilidade e animações. A meta de dez minutos precisa de medição humana.
 
@@ -48,41 +48,41 @@ Foram verificadas **17.888.640 configurações**. Cada uma também foi resolvida
 
 ## Regentes
 
-Com o Eclipse, O Julgamento obteve 57,66% dos pontos e O Carro obteve 45,54%. Estes números já incluem as duas revisões de equilíbrio. No primeiro relatório, a faixa com o Eclipse ia de 38,52% (O Sol) a 64,66% (O Mago). O agente de agora é mais atento que o daquele relatório, então os números não se comparam ponto a ponto. A coluna da base serve só de referência, porque o Eclipse faz parte da regra. A tabela está ordenada pelos pontos com o Eclipse.
+Com o Eclipse, O Julgamento obteve 55,06% dos pontos e A Imperatriz obteve 43,85%. Estes números já incluem as três revisões de equilíbrio. No primeiro relatório, a faixa com o Eclipse ia de 38,52% (O Sol) a 64,66% (O Mago). O agente de agora é mais atento que o daquele relatório, então os números não se comparam ponto a ponto. A coluna da base serve só de referência, porque o Eclipse faz parte da regra. A tabela está ordenada pelos pontos com o Eclipse.
 
 | Grupo | Participações por variante | Pontos na base | Pontos com Eclipse | Preparo na base |
 |---|---:|---:|---:|---:|
-| O Julgamento | 2.016 | 41,07% | 57,66% | 34,71% |
-| A Sacerdotisa | 2.016 | 56,13% | 56,89% | 26,85% |
-| A Estrela | 2.016 | 51,79% | 55,46% | 34,55% |
-| A Morte | 2.016 | 49,13% | 52,46% | 33,58% |
-| O Imperador | 2.016 | 54,86% | 52,11% | 32,82% |
-| A Força | 2.016 | 52,75% | 51,39% | 36,47% |
-| O Hierofante | 2.016 | 53,55% | 50,45% | 35,98% |
-| A Justiça | 2.016 | 55,23% | 50,32% | 36,66% |
-| O Eremita | 2.016 | 52,16% | 50,27% | 27,25% |
-| O Mundo | 2.016 | 54,14% | 50,07% | 33,9% |
-| A Lua | 2.016 | 52,11% | 49,9% | 39,66% |
-| O Louco | 2.016 | 48,44% | 49,73% | 34,03% |
-| A Torre | 2.016 | 51,49% | 49,31% | 34,1% |
-| O Sol | 2.016 | 45,34% | 48,46% | 35,78% |
-| O Mago | 2.016 | 50,87% | 48,14% | 39,06% |
-| O Enforcado | 2.016 | 50,69% | 47,72% | 38,57% |
-| Os Enamorados | 2.016 | 51,09% | 47,17% | 37,53% |
-| A Temperança | 2.016 | 39,93% | 46,9% | 35,57% |
-| O Diabo | 2.016 | 48,91% | 46,85% | 35,26% |
-| A Roda da Fortuna | 2.016 | 49,18% | 46,63% | 32,72% |
-| A Imperatriz | 2.016 | 42,19% | 46,58% | 34,67% |
-| O Carro | 2.016 | 48,96% | 45,54% | 28,46% |
+| O Julgamento | 2.016 | 38,91% | 55,06% | 35,86% |
+| O Eremita | 2.016 | 56,75% | 54,69% | 29,53% |
+| A Sacerdotisa | 2.016 | 55,78% | 53,67% | 30,85% |
+| A Estrela | 2.016 | 50,42% | 53,57% | 35,74% |
+| O Hierofante | 2.016 | 52,18% | 52,11% | 37,21% |
+| O Louco | 2.016 | 49,33% | 51,93% | 35,12% |
+| A Torre | 2.016 | 53,15% | 51,51% | 35,71% |
+| A Força | 2.016 | 51,22% | 50,94% | 37,32% |
+| Os Enamorados | 2.016 | 53,13% | 50,72% | 39,76% |
+| A Lua | 2.016 | 52,6% | 50,52% | 40,19% |
+| A Roda da Fortuna | 2.016 | 50,69% | 50,45% | 32,93% |
+| A Morte | 2.016 | 48,66% | 50,3% | 34,83% |
+| O Imperador | 2.016 | 53,25% | 49,31% | 34,36% |
+| A Temperança | 2.016 | 41,34% | 49,28% | 37,11% |
+| A Justiça | 2.016 | 53,1% | 48,86% | 37,3% |
+| O Mundo | 2.016 | 53,2% | 48,49% | 35,11% |
+| O Sol | 2.016 | 45,49% | 47,82% | 36,65% |
+| O Enforcado | 2.016 | 51,02% | 47,67% | 39,29% |
+| O Mago | 2.016 | 49,03% | 47,02% | 39,62% |
+| O Diabo | 2.016 | 50,5% | 46,73% | 36,67% |
+| O Carro | 2.016 | 48,88% | 45,51% | 30,41% |
+| A Imperatriz | 2.016 | 41,37% | 43,85% | 35,92% |
 
 ## Estratégias
 
 | Grupo | Participações por variante | Pontos na base | Pontos com Eclipse | Preparo na base |
 |---|---:|---:|---:|---:|
-| Leitura | 3.600 | 82,85% | 86,65% | 33,9% |
-| Sempre preparar | 3.600 | 67,43% | 61,47% | 50,71% |
-| Imediato | 3.600 | 29,96% | 43% | 0% |
-| Sorteio | 3.600 | 19,76% | 8,88% | 34,48% |
+| Leitura | 3.600 | 83,71% | 87,17% | 35,35% |
+| Sempre preparar | 3.600 | 69% | 63,01% | 50,64% |
+| Imediato | 3.600 | 28,15% | 40,63% | 0% |
+| Sorteio | 3.600 | 19,14% | 9,19% | 34,52% |
 
 **Imediato** escolhe o Presente. **Sempre preparar** escolhe o Presságio quando legal. **Leitura** compara os dois momentos. Os três pontuam cada jogada contra quatro respostas possíveis do rival, com pesos fixos: um ataque simples, um ataque que ignora escudo, um escudo e uma cura. Se o rival não tem Presságio em resolução, consideram também que ele pode preparar um. Para avaliar a preparação, somam a rodada atual com a seguinte, em que o Presságio resolve ao lado da melhor parceira da mão, e descontam um custo fixo de espera. Essa aproximação não blefa e subestima cartas que ignoram escudo quando preparadas. **Sorteio** escolhe uniformemente entre ações legais, incluindo trocas do Louco. Os agentes sabem qual Presságio foi anunciado, não consultam a mão rival e não aprendem com as partidas. Preparo é a fração de ações de mão usadas para preparar.
 
@@ -90,10 +90,10 @@ Com o Eclipse, O Julgamento obteve 57,66% dos pontos e O Carro obteve 45,54%. Es
 
 | Grupo | Participações por variante | Pontos na base | Pontos com Eclipse | Preparo na base |
 |---|---:|---:|---:|---:|
-| Pressão | 3.600 | 52,6% | 52,44% | 34,33% |
-| Livre | 3.600 | 50,94% | 50,67% | 34,4% |
-| Misto | 3.600 | 49,69% | 48,75% | 34,49% |
-| Sustento | 3.600 | 46,76% | 48,14% | 34,53% |
+| Livre | 3.600 | 52,06% | 51,17% | 35,9% |
+| Sustento | 3.600 | 48,56% | 50,38% | 35,83% |
+| Misto | 3.600 | 49,31% | 49,43% | 35,85% |
+| Pressão | 3.600 | 50,08% | 49,03% | 36,04% |
 
 Cada número representa a quantidade de Espadas, Copas, Ouros e Paus, nessa ordem. Misto usa 4/4/4/4, Pressão usa 5/3/3/5 e Sustento usa 3/5/5/3. Livre sorteia 16 cartas distintas com pelo menos três de cada naipe, como a regra de montagem pede.
 

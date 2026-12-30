@@ -7,7 +7,7 @@ const ficha=(k)=>[k.valor+' de '+k.naipe,k.nome,k.texto]
 const old=read('ALMA-Regras-v0.2.md')
 const book=`# ALMA · Duelo de Arcanos
 
-**Livro de regras v0.3 · Protótipo web para duas pessoas · 29 de dezembro de 2026**
+**Livro de regras v0.3 · Protótipo web para duas pessoas · 30 de dezembro de 2026**
 
 *O passado não pode ser desfeito. O presente exige uma escolha. O futuro ainda pode ser escrito.*
 
@@ -24,6 +24,8 @@ O jogo revela as decisões ao mesmo tempo e calcula os dois lados juntos. Se ape
 **Revisão de equilíbrio.** Os poderes dos Regentes e parte das cartas foram reescritos para caber em uma frase com uma única condição. As condições de vida usam um só limite, 10 de vida ou menos. Textos que dependiam de escudo guardado, e por isso só funcionavam com O Imperador, ganharam condições que valem para todos. O Eclipse virou regra e ficou fixo em 3 de vida por rodada. O Cálice do Destino passou a roubar vida. O Louco, O Sol, O Diabo e O Julgamento mudaram de poder ou perderam restrições.
 
 **Segunda revisão.** Contra um rival de teste mais atento, preparar um Presságio quase nunca compensava. Entrou o **Presságio cumprido**, a única regra nova: 1 de ataque e 1 de escudo na rodada em que o Presságio resolve. O baralho passou a pedir três cartas de cada naipe, porque dois baralhos só de cura e escudo arrastavam o duelo até o fim das cartas. Quatro condições que eram verdadeiras quase sempre viraram escolhas: Festa das Lanternas, Colheita, Memória das Águas e Rei do Estuário agora dependem da carta que as acompanha ou dos quatro naipes no Passado. Cinco cartas fracas ganharam 1 ponto: Fogo Profano, Fio Duplo, Guarda da Alvorada, Água Parada e Cavaleiro da Rosa. Nove Regentes tiveram o poder ajustado: O Louco, O Hierofante, O Carro, A Força, O Eremita, O Diabo, A Torre, A Lua e O Mundo.
+
+**Terceira revisão.** Nove cartas nunca eram a melhor escolha: em qualquer situação, outra carta fazia o mesmo ou mais. Quinze cartas mudaram, quase sempre em 1 ponto no que a condição paga. Memória das Águas, Poço das Estrelas, Sete Miragens, Cofre Selado, Fortaleza Antiga, Sentinela, Rei de Pedra, Brasa Viva, Rei da Forja, Rainha do Luto, Aprendiz de Fogo e Água Parada ganharam 1, e a Tocha da Vitória ganhou 2 de escudo. Três Flechas e Círculo de Cinzas passaram a causar 4 de dano como Presságio. Três Regentes foram ajustados: o Giro da Roda da Fortuna dá 2 de escudo, o Pacto dos Enamorados traz também 1 de escudo e a Vigília da Sacerdotisa só vale quando ela ataca. Os três baralhos para começar foram refeitos e agora se enfrentam em igualdade.
 
 ## 2. O que fica à vista
 

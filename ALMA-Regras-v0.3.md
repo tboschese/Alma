@@ -1,6 +1,6 @@
 # ALMA · Duelo de Arcanos
 
-**Livro de regras v0.3 · Protótipo web para duas pessoas · 29 de dezembro de 2026**
+**Livro de regras v0.3 · Protótipo web para duas pessoas · 30 de dezembro de 2026**
 
 *O passado não pode ser desfeito. O presente exige uma escolha. O futuro ainda pode ser escrito.*
 
@@ -17,6 +17,8 @@ O jogo revela as decisões ao mesmo tempo e calcula os dois lados juntos. Se ape
 **Revisão de equilíbrio.** Os poderes dos Regentes e parte das cartas foram reescritos para caber em uma frase com uma única condição. As condições de vida usam um só limite, 10 de vida ou menos. Textos que dependiam de escudo guardado, e por isso só funcionavam com O Imperador, ganharam condições que valem para todos. O Eclipse virou regra e ficou fixo em 3 de vida por rodada. O Cálice do Destino passou a roubar vida. O Louco, O Sol, O Diabo e O Julgamento mudaram de poder ou perderam restrições.
 
 **Segunda revisão.** Contra um rival de teste mais atento, preparar um Presságio quase nunca compensava. Entrou o **Presságio cumprido**, a única regra nova: 1 de ataque e 1 de escudo na rodada em que o Presságio resolve. O baralho passou a pedir três cartas de cada naipe, porque dois baralhos só de cura e escudo arrastavam o duelo até o fim das cartas. Quatro condições que eram verdadeiras quase sempre viraram escolhas: Festa das Lanternas, Colheita, Memória das Águas e Rei do Estuário agora dependem da carta que as acompanha ou dos quatro naipes no Passado. Cinco cartas fracas ganharam 1 ponto: Fogo Profano, Fio Duplo, Guarda da Alvorada, Água Parada e Cavaleiro da Rosa. Nove Regentes tiveram o poder ajustado: O Louco, O Hierofante, O Carro, A Força, O Eremita, O Diabo, A Torre, A Lua e O Mundo.
+
+**Terceira revisão.** Nove cartas nunca eram a melhor escolha: em qualquer situação, outra carta fazia o mesmo ou mais. Quinze cartas mudaram, quase sempre em 1 ponto no que a condição paga. Memória das Águas, Poço das Estrelas, Sete Miragens, Cofre Selado, Fortaleza Antiga, Sentinela, Rei de Pedra, Brasa Viva, Rei da Forja, Rainha do Luto, Aprendiz de Fogo e Água Parada ganharam 1, e a Tocha da Vitória ganhou 2 de escudo. Três Flechas e Círculo de Cinzas passaram a causar 4 de dano como Presságio. Três Regentes foram ajustados: o Giro da Roda da Fortuna dá 2 de escudo, o Pacto dos Enamorados traz também 1 de escudo e a Vigília da Sacerdotisa só vale quando ela ataca. Os três baralhos para começar foram refeitos e agora se enfrentam em igualdade.
 
 ## 2. O que fica à vista
 
@@ -71,7 +73,7 @@ Ataque, pressão e resposta a ferimentos.
 |---|---|---|
 | Ás de Espadas | Flecha Noturna | Causa 4 de dano. |
 | Dois de Espadas | Fio Duplo | Causa 3 de dano e concede 2 de escudo. |
-| Três de Espadas | Três Flechas | Causa 3 de dano e ignora 1 de escudo. |
+| Três de Espadas | Três Flechas | Causa 3 de dano e ignora 1 de escudo. Como Presságio, causa 4. |
 | Quatro de Espadas | Guarda da Alvorada | Concede 3 de escudo. Se vier com outra carta, causa 3 de dano. |
 | Cinco de Espadas | Corte do Exílio | Causa 3 de dano. Se você começou atrás em vida, causa 5. |
 | Seis de Espadas | Lâmina da Vingança | Causa 3 de dano. Se você sofreu dano na rodada anterior, causa 5. |
@@ -81,7 +83,7 @@ Ataque, pressão e resposta a ferimentos.
 | Dez de Espadas | Último Suspiro | Causa 3 de dano. Com 10 de vida ou menos, causa 5. |
 | Valete de Espadas | Batedor | Causa 3 de dano. Se o rival preparar um Presságio agora, causa 5. |
 | Cavaleiro de Espadas | Investida | Causa 3 de dano. Se vier com outro naipe, causa 5. |
-| Rainha de Espadas | Rainha do Luto | Causa 3 de dano. Se o rival sofreu dano na rodada anterior, recupera 1 de vida. |
+| Rainha de Espadas | Rainha do Luto | Causa 3 de dano. Se o rival sofreu dano na rodada anterior, recupera 2 de vida. |
 | Rei de Espadas | Golpe Real | Causa 4 de dano. Se você começou à frente em vida, ignora 2 de escudo. |
 
 ### Copas
@@ -93,12 +95,12 @@ Cura, troca de vida e recuperação.
 | Ás de Copas | Fonte Serena | Recupera 4 de vida. |
 | Dois de Copas | Cálice do Destino | Rouba 1 de vida do rival. Se você começou atrás em vida, rouba 2. |
 | Três de Copas | Brinde dos Três | Recupera 3 de vida. Se vier com outro naipe, concede 2 de escudo. |
-| Quatro de Copas | Água Parada | Recupera 2 de vida e concede 3 de escudo. |
+| Quatro de Copas | Água Parada | Recupera 2 de vida e concede 4 de escudo. |
 | Cinco de Copas | Taça Partida | Causa 2 de dano. Se você sofreu dano na rodada anterior, recupera 3 de vida. |
-| Seis de Copas | Memória das Águas | Recupera 2 de vida. Se vier com outra carta, recupera 4. |
-| Sete de Copas | Sete Miragens | Concede 3 de escudo. Contra um Presságio em resolução, recupera 2 de vida. |
+| Seis de Copas | Memória das Águas | Recupera 2 de vida. Se vier com outra carta, recupera 5. |
+| Sete de Copas | Sete Miragens | Concede 3 de escudo. Contra um Presságio em resolução, recupera 3 de vida. |
 | Oito de Copas | Maré Lunar | Recupera 3 de vida. Como Presságio, recupera 5. |
-| Nove de Copas | Poço das Estrelas | Recupera 2 de vida. Com 10 de vida ou menos, recupera 4. |
+| Nove de Copas | Poço das Estrelas | Recupera 2 de vida. Com 10 de vida ou menos, recupera 5. |
 | Dez de Copas | Banquete | Recupera 5 de vida. O rival recupera 1. |
 | Valete de Copas | Mensageiro da Chuva | Recupera 3 de vida. Se o rival preparar um Presságio agora, causa 2 de dano. |
 | Cavaleiro de Copas | Cavaleiro da Bruma | Causa 2 de dano e recupera 2 de vida. |
@@ -114,17 +116,17 @@ Defesa, conservação e reflexão.
 | Ás de Ouros | Véu de Ouro | Concede 4 de escudo. Se você começou atrás em vida, concede 6. |
 | Dois de Ouros | Moeda de Duas Faces | Concede 2 de escudo e recupera 1 de vida. Se vier com outro naipe, causa 2 de dano. |
 | Três de Ouros | Muralha de Marfim | Concede 5 de escudo. |
-| Quatro de Ouros | Cofre Selado | Concede 3 de escudo. Como Presságio, recupera 2 de vida. |
+| Quatro de Ouros | Cofre Selado | Concede 3 de escudo. Como Presságio, recupera 3 de vida. |
 | Cinco de Ouros | Abrigo dos Exilados | Concede 2 de escudo. Com 10 de vida ou menos, recupera 3 de vida. |
 | Seis de Ouros | Armadura de Espinhos | Concede 3 de escudo e devolve o dano que essa proteção bloquear. |
 | Sete de Ouros | Colheita | Concede 2 de escudo. Com os quatro naipes no seu Passado, recupera 3 de vida. |
 | Oito de Ouros | Bastião | Concede 3 de escudo. Contra um Presságio em resolução, concede 6. |
 | Nove de Ouros | Espelho de Bronze | Concede 2 de escudo que reflete o dano bloqueado. Recupera 1 de vida. |
-| Dez de Ouros | Fortaleza Antiga | Concede 4 de escudo. Como Presságio, causa 2 de dano. |
-| Valete de Ouros | Sentinela | Concede 3 de escudo. Se o rival sofreu dano na rodada anterior, causa 2 de dano. |
+| Dez de Ouros | Fortaleza Antiga | Concede 4 de escudo. Como Presságio, causa 3 de dano. |
+| Valete de Ouros | Sentinela | Concede 3 de escudo. Se o rival sofreu dano na rodada anterior, causa 3 de dano. |
 | Cavaleiro de Ouros | Cavaleiro da Rosa | Concede 3 de escudo e causa 2 de dano. |
 | Rainha de Ouros | Rainha do Jardim | Concede 3 de escudo. Se vier com Copas, recupera 3 de vida. |
-| Rei de Ouros | Rei de Pedra | Concede 4 de escudo. Se você sofreu dano na rodada anterior, causa 2 de dano. |
+| Rei de Ouros | Rei de Pedra | Concede 4 de escudo. Se você sofreu dano na rodada anterior, causa 3 de dano. |
 
 ### Paus
 
@@ -132,20 +134,20 @@ Amplificação, ruptura e combinações de naipes.
 
 | Arcano Menor | Nome de combate | Efeito |
 |---|---|---|
-| Ás de Paus | Brasa Viva | Causa 2 de dano. Se vier com outra carta, causa 4. |
+| Ás de Paus | Brasa Viva | Causa 2 de dano. Se vier com outra carta, causa 5. |
 | Dois de Paus | Fogo Profano | Causa 3 de dano e ignora 2 de escudo. |
 | Três de Paus | Fornalha | Causa 3 de dano. Se vier com outro naipe, ignora 3 de escudo. |
 | Quatro de Paus | Festa das Lanternas | Causa 2 de dano. Se vier com Copas, recupera 3 de vida. |
 | Cinco de Paus | Duelo de Faíscas | Causa 3 de dano. Se ambos resolverem Presságios, causa 6. |
-| Seis de Paus | Tocha da Vitória | Causa 3 de dano. Se você começou à frente em vida, concede 2 de escudo. |
-| Sete de Paus | Círculo de Cinzas | Concede 2 de escudo e causa 2 de dano. Como Presságio, ignora 2 de escudo. |
+| Seis de Paus | Tocha da Vitória | Causa 3 de dano. Se você começou à frente em vida, concede 4 de escudo. |
+| Sete de Paus | Círculo de Cinzas | Concede 2 de escudo e causa 2 de dano. Como Presságio, causa 4. |
 | Oito de Paus | Cometa | Causa 3 de dano. Como Presságio, causa 5. |
 | Nove de Paus | Fênix | Causa 3 de dano. Com 10 de vida ou menos, recupera 2 de vida. |
 | Dez de Paus | Pira | Causa 5 de dano. Você perde 1 de vida. |
-| Valete de Paus | Aprendiz de Fogo | Causa 2 de dano. Se vier com Espadas, causa 5. |
+| Valete de Paus | Aprendiz de Fogo | Causa 3 de dano. Se vier com Espadas, causa 5. |
 | Cavaleiro de Paus | Cavaleiro do Vento | Causa 3 de dano. Se o rival preparar um Presságio agora, causa 5. |
 | Rainha de Paus | Rainha das Cinzas | Causa 3 de dano. Com os quatro naipes no seu Passado, causa 5. |
-| Rei de Paus | Rei da Forja | Causa 3 de dano. Se vier com Ouros, causa 5. |
+| Rei de Paus | Rei da Forja | Causa 3 de dano. Se vier com Ouros, causa 6. |
 
 ## 6. Os 22 Arcanos Maiores
 
@@ -155,15 +157,15 @@ Cada jogador escolhe uma **carta de Regente ilustrada** entre os 22 Arcanos Maio
 |---|---|---|---|
 | 0 | O Louco | Salto de fé | Antes de escolher o Presente, você pode trocar seu Presságio em resolução por uma carta da mão. Se trocar, ganhe 1 de escudo. |
 | I | O Mago | Transmutação | Se resolver duas cartas de naipes diferentes, ganhe 1 de ataque. |
-| II | A Sacerdotisa | Vigília | Se o rival preparar um Presságio e você resolver uma carta, ganhe 2 de ataque. |
+| II | A Sacerdotisa | Vigília | Se o rival preparar um Presságio e você atacar, ganhe 2 de ataque. |
 | III | A Imperatriz | Abundância | Ao resolver Copas, recupere 1 de vida. |
 | IV | O Imperador | Legado de ferro | Guarde até 2 de escudo intacto para a rodada seguinte. |
 | V | O Hierofante | Rito | Ao resolver uma carta do mesmo naipe que a última do seu Passado, ganhe 1 de ataque e 1 de escudo. |
-| VI | Os Enamorados | Pacto | Se resolver duas cartas do mesmo naipe, recupere 2 de vida. |
+| VI | Os Enamorados | Pacto | Se resolver duas cartas do mesmo naipe, recupere 2 de vida e ganhe 1 de escudo. |
 | VII | O Carro | Conquista | Ao atacar, se o rival sofreu dano na rodada anterior, ganhe 1 de ataque e 1 de escudo. |
 | VIII | A Força | Coragem | Ao atacar com 10 de vida ou menos, ganhe 1 de ataque e 1 de escudo. |
 | IX | O Eremita | Vigília solitária | Ao resolver uma única carta contra um Presságio em resolução, ganhe 4 de escudo. |
-| X | A Roda da Fortuna | Giro | A cada três rodadas (3, 6, 9…), ganhe 1 de ataque e 1 de escudo ao resolver uma carta. |
+| X | A Roda da Fortuna | Giro | A cada três rodadas (3, 6, 9…), ganhe 1 de ataque e 2 de escudo ao resolver uma carta. |
 | XI | A Justiça | Reparação | Se começou a rodada atrás em vida e resolver uma carta, recupere 1 de vida. |
 | XII | O Enforcado | Entrega | Ao preparar um Presságio, recupere 1 de vida. |
 | XIII | A Morte | Ceifa | Ao atacar um rival com 10 de vida ou menos, ganhe 2 de ataque. |
@@ -205,23 +207,23 @@ A informação pública na escolha da rodada 4 é o Fogo Profano e o poder da Sa
 
 **O Mago** · Experimente resolver naipes diferentes juntos.
 
-- Espadas (4) — Flecha Noturna, Lâmina da Vingança, Juramento de Sangue, Batedor.
-- Copas (4) — Cálice do Destino, Taça Partida, Maré Lunar, Cavaleiro da Bruma.
-- Ouros (4) — Véu de Ouro, Armadura de Espinhos, Bastião, Fortaleza Antiga.
-- Paus (4) — Brasa Viva, Fogo Profano, Cometa, Aprendiz de Fogo.
+- Espadas (4) — Flecha Noturna, Lâmina da Vingança, Juramento de Sangue, Investida.
+- Copas (4) — Brinde dos Três, Taça Partida, Maré Lunar, Cavaleiro da Bruma.
+- Ouros (4) — Moeda de Duas Faces, Armadura de Espinhos, Bastião, Fortaleza Antiga.
+- Paus (4) — Brasa Viva, Fornalha, Cometa, Aprendiz de Fogo.
 
 **O Imperador** · Segure o ataque do rival e devolva o dano que bloquear.
 
-- Espadas (4) — Flecha Noturna, Guarda da Alvorada, Lâmina da Vingança, Golpe Real.
-- Copas (3) — Água Parada, Taça Partida, Maré Lunar.
-- Ouros (6) — Véu de Ouro, Muralha de Marfim, Armadura de Espinhos, Bastião, Espelho de Bronze, Rei de Pedra.
+- Espadas (4) — Flecha Noturna, Guarda da Alvorada, Corte do Exílio, Lâmina da Vingança.
+- Copas (3) — Taça Partida, Memória das Águas, Maré Lunar.
+- Ouros (6) — Muralha de Marfim, Armadura de Espinhos, Bastião, Espelho de Bronze, Fortaleza Antiga, Rei de Pedra.
 - Paus (3) — Fogo Profano, Cometa, Rei da Forja.
 
 **O Sol** · Cada cura vem com 1 de ataque. Recupere vida e pressione ao mesmo tempo.
 
 - Espadas (3) — Fio Duplo, Lâmina da Vingança, Cerco.
-- Copas (7) — Fonte Serena, Brinde dos Três, Memória das Águas, Maré Lunar, Banquete, Cavaleiro da Bruma, Rainha das Marés.
-- Ouros (3) — Véu de Ouro, Armadura de Espinhos, Espelho de Bronze.
+- Copas (7) — Fonte Serena, Brinde dos Três, Taça Partida, Memória das Águas, Maré Lunar, Cavaleiro da Bruma, Rainha das Marés.
+- Ouros (3) — Véu de Ouro, Armadura de Espinhos, Rainha do Jardim.
 - Paus (3) — Fogo Profano, Festa das Lanternas, Fênix.
 
 ## 10. Laboratório e escopo digital
