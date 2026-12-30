@@ -14,15 +14,23 @@ const ret=no=>no.getBoundingClientRect()
 const meio=r=>[r.left+r.width/2,r.top+r.height/2]
 const nivel=v=>Math.min(1,Math.max(0,v/20))
 const quem=(i,voce,rival)=>i?rival:voce
+// Os cinco passos da conta, na ordem em que valem em toda rodada, e o ato que acende cada um.
+const PASSOS=['<i>Poder do </i>Regente','Cartas','Cura','Golpes','Custos']
+const passoDe={regente:0,efeitos:1,cura:2,golpes:3,custo:4,eclipse:4}
+// Quando os golpes chegam: ao escudo, à vida de quem apanha e, se o escudo devolve, à de quem bateu.
+// Os dois lados usam o mesmo relógio, para as duas vidas caírem juntas.
+const NO_ESCUDO=660,DEVOLVE=1220
+const chegada=golpes=>golpes.some(g=>g.escudo&&g.passou)?1000:740
 function deslocamento(de,para){
  const [x,y]=meio(de),[u,w]=meio(para)
  return 'translate('+(x-u)+'px,'+(y-w)+'px) scale('+de.width/para.width+')'
 }
 const duracao={
- revelar:()=>1350,
+ revelar:a=>1350+(a.condicoes.some(c=>c.length)?850:0),
+ regente:a=>1380+PASSO*Math.max(...a.parcelas.map(p=>p.length)),
  efeitos:a=>250+PASSO*Math.max(...a.parcelas.map(p=>p.length))+780,
  cura:()=>1250,
- ataque:a=>!a.escudo?1550:a.reflexo?2250:a.passou?1950:1650,
+ golpes:a=>Math.max(...a.golpes.map(g=>g.reflexo?DEVOLVE:g.passou?chegada(a.golpes):NO_ESCUDO))+(a.golpes.length>1?1300:950),
  custo:()=>1150,
  eclipse:()=>1250,
  calice:a=>a.para<0?1000:1700,
@@ -98,10 +106,27 @@ export function encenar(e,k){
  }
  const marca=(i,chave)=>alas[i].querySelector('.selo[data-k="'+chave+'"]')
 
+ // Na conta, o título da legenda é a fila dos cinco passos: acende o que está em cena, e o que não
+ // acontece nesta rodada fica apagado. Fora da conta (revelação, Cálice, fim) o título é um nome só.
+ const presentes=new Set(atos.map(a=>passoDe[a.tipo]).filter(n=>n!=null))
  function legendar(titulo,texto){
-  legenda.firstChild.textContent=titulo
+  const rot=legenda.firstChild,passo=typeof titulo==='number'
+  if(passo){
+   k.fase(3)
+   if(rot.dataset.passo!==String(titulo)){
+    rot.dataset.passo=titulo
+    rot.className='rot passos'
+    rot.innerHTML=PASSOS.map((nome,n)=>'<span class="'+(n===titulo?'agora':!presentes.has(n)?'ausente':n<titulo?'feito':'')+'">'+nome+'</span>').join('')
+    animar(rot.children[titulo],[{scale:1.18},{scale:1}],300,0,'ease-out','none')
+   }
+  }else{
+   delete rot.dataset.passo
+   rot.className='rot'
+   rot.textContent=titulo
+   animar(rot,[{opacity:.2},{opacity:1}],220,0,'ease-out','none')
+  }
   legenda.lastChild.innerHTML=texto
-  animar(legenda,[{opacity:.2},{opacity:1}],220,0,'ease-out','none')
+  animar(legenda.lastChild,[{opacity:.2},{opacity:1}],220,0,'ease-out','none')
  }
  // Tudo o que voa nasce numa âncora sem tamanho, para girar e crescer em torno do próprio centro.
  function ancora(classe,html,x,y){
@@ -165,6 +190,55 @@ export function encenar(e,k){
  }
  const pulsar=no=>animar(no,[{scale:1},{scale:1.07},{scale:1}],360,0,'ease-out','none')
  const tremer=no=>animar(no,[{translate:'0 0'},{translate:'-5px 0'},{translate:'4px 0'},{translate:'-2px 0'},{translate:'0 0'}],340,0,'ease-out','none')
+ // O lado inteiro de quem apanha balança, tanto mais quanto maior o golpe.
+ function abalar(i,n){
+  const a=Math.min(11,3+n*1.3),s=i?-1:1
+  animar(alas[i],[{translate:'0 0'},{translate:-a+'px '+a*.45*s+'px'},{translate:a*.7+'px '+-a*.3*s+'px'},{translate:-a*.35+'px 0'},{translate:'0 0'}],360,0,'ease-out','none')
+ }
+ // A condição cumprida aparece escrita sobre a carta, com as palavras da própria carta.
+ function condizer(p,frase){
+  const r=ret(p.no)
+  const t=ancora('rotulo condicao',frase,r.left+r.width/2,r.top+r.height*(p.papel==='fore'?.36:.7))
+  animar(t,[{opacity:0,translate:'0 6px'},{opacity:1,translate:'0 0',offset:.1},{opacity:1,translate:'0 0',offset:.88},{opacity:0,translate:'0 -6px'}],1300,0,'ease-out','both')
+ }
+ // O Regente aparece inteiro no lugar das cartas dele, com o nome do poder numa faixa como a do fim do duelo.
+ // Devolve a figura, de onde saem as fichas do que o poder dá.
+ function vulto(i){
+  const g=regentes[L[i].reg],r=ret(alas[i].querySelector('.lance'))
+  const h=(r.height-10)*1.05,w=h*.5625,x=r.left+r.width/2,y=r.top+5+r.height/2
+  const v=el('div','vulto')
+  Object.assign(v.style,{left:x-w/2+'px',top:y-h/2+'px',width:w+'px'})
+  v.append(quadro(L[i].reg,{alto:g.valor}))
+  cena.append(v)
+  animar(v,[{opacity:0,scale:.9},{opacity:1,scale:1,offset:.16},{opacity:1,scale:1.02,offset:.74},{opacity:0,scale:1.07}],1400,0,'ease-out','both')
+  const f=ancora('poder','<small>'+g.nome+'</small><b>'+g.poder+'</b>',x,y+h*.25)
+  animar(f,[{opacity:0,scale:.86},{opacity:1,scale:1,offset:.16},{opacity:1,scale:1,offset:.8},{opacity:0,scale:1.04}],1400,0,'ease-out','both')
+  return v
+ }
+ // As fichas de uma parcela nascem sobre a fonte, a carta ou a figura do Regente, e voam até os selos que alimentam.
+ function fichas(i,p,fonte,naCarta,t0){
+  const v=estado[i],mais=p.de==='carta'?'':'+',lote=[]
+  if(p.a)lote.push(['dano',icone('blade')+mais+p.a,marca(i,'a'),()=>marcar(i,'a',v.a+p.a)])
+  // A penetração pode chegar antes do ataque, quando vem do Regente: o selo aparece já com ela.
+  if(p.p)lote.push(['fura','ignora '+p.p,marca(i,'a'),()=>{v.p+=p.p;marcar(i,'a',v.a,'ignora '+v.p)}])
+  if(p.b||p.r)lote.push(['escudo',p.b?icone('shield')+mais+p.b:'reflete '+p.r,marca(i,'b'),()=>{
+   v.r+=p.r
+   marcar(i,'b',v.b+p.b,v.r?'reflete '+v.r:null)
+  }])
+  if(p.h)lote.push(['cura',icone('heart')+'+'+p.h,marca(i,'h'),()=>marcar(i,'h',v.h+p.h)])
+  if(p.gift)lote.push(['cura',icone('heart')+'+'+p.gift,marca(1-i,'h'),()=>marcar(1-i,'h',estado[1-i].h+p.gift)])
+  if(p.d)lote.push(['custo',icone('drop')+'−'+p.d,marca(i,'d'),()=>marcar(i,'d',v.d+p.d)])
+  if(p.t)lote.push(['cura',icone('chalice')+p.t,marca(i,'t'),()=>marcar(i,'t',v.t+p.t)])
+  // Sem o selo de destino (penetração sem ataque, reflexo sem escudo) a parcela não muda a conta.
+  const voam=lote.filter(f=>f[2])
+  // Na carta, as fichas nascem lado a lado no meio da pintura; na figura do Regente, uma acima da outra.
+  const rf=ret(fonte),passo=Math.max(46,Math.min(58,rf.width*.5))
+  const berco=[rf.left+rf.width/2,rf.top+rf.height*(naCarta?.52:.5)]
+  voam.forEach(([classe,html,alvo,chegar],j)=>{
+   const fora=j-(voam.length-1)/2
+   ficha(classe,html,berco,alvo,t0+j*70,chegar,naCarta?fora*passo:0,naCarta?0:fora*28)
+  })
+ }
  function marcar(i,chave,n,nota){
   const s=marca(i,chave)
   estado[i][chave]=n
@@ -198,6 +272,11 @@ export function encenar(e,k){
   mudar(i,v,'dano')
   som(classe==='custo'?'custo':'dano')
   if(classe==='dano')talho(retrato(i))
+  // Golpe e escudo que devolve têm peso: o lado balança e o baque acompanha o corte.
+  if(classe!=='custo'){
+   abalar(i,n)
+   if(n>=3)som('baque')
+  }
   flutuar(retrato(i),'−'+n,classe,true)
  }
  function voarDe(no,fonte,ms,atraso,giro=0){
@@ -229,7 +308,7 @@ export function encenar(e,k){
   return q+': '+(m.swap?'Salto de fé · ':'')+(m.now<0?'Presságio ':'')+r.join(' + ')
  }
  const cenas={
-  revelar(){
+  revelar(at){
    k.fase(2)
    legendar('Revelação',linha(0)+'<br>'+linha(1))
    pecas.forEach((mapa,i)=>{
@@ -239,41 +318,48 @@ export function encenar(e,k){
     if(p.virada)animar(p.virada,[{transform:'rotateY(0deg)'},{transform:'rotateY(180deg)'}],520,140,'ease-in-out','forwards')
     animar(p.no.lastChild,[{opacity:0},{opacity:1}],260,p.virada?560:120,'ease-out','both')
    }
+   // As condições leem o começo da rodada. A que se cumpriu acende na carta antes de qualquer número se mexer.
+   const acesas=at.condicoes.flatMap((lista,i)=>lista.map(c=>[pecas[i].get(c.id),c.frase])).filter(([p])=>p)
+   if(acesas.length)depois(820,()=>{
+    som('aceso')
+    for(const [p,frase] of acesas){
+     p.no.classList.add('acesa')
+     animar(p.corpo,[{scale:1},{scale:1.07},{scale:1}],420,0,'ease-out','none')
+     condizer(p,frase)
+    }
+   })
+  },
+  // O poder do Regente abre a conta, antes das cartas, da cura e dos golpes. O retrato cresce sobre um halo,
+  // o Regente aparece inteiro no lugar das cartas, com o nome do poder, e só então o que ele dá voa para os selos.
+  regente(at){
+   const frases=[]
+   at.parcelas.forEach((lista,i)=>{
+    if(!lista.length)return
+    const r=retrato(i),g=regentes[L[i].reg],halo=el('i','halo')
+    r.append(halo)
+    animar(halo,[{opacity:0,scale:.5,rotate:'0deg'},{opacity:1,scale:1,rotate:'14deg',offset:.22},{opacity:1,scale:1.05,rotate:'38deg',offset:.74},{opacity:0,scale:1.22,rotate:'50deg'}],1500,0,'ease-out','both')
+    animar(r,[{scale:1},{scale:1.2,offset:.2},{scale:1.2,offset:.72},{scale:1}],1500,0,'ease-in-out','none')
+    animar(alas[i].querySelector('.lance'),[{opacity:1},{opacity:.12,offset:.16},{opacity:.12,offset:.72},{opacity:1}],1400,0,'ease-in-out','none')
+    const figura=vulto(i)
+    lista.forEach((p,n)=>{
+     fichas(i,p,figura,false,520+n*PASSO)
+     frases.push(p.de==='guarda'?'<b>'+g.poder+'</b>: '+quem(i,'você traz ','o rival traz ')+p.b+' de escudo guardado.':
+      quem(i,'Seu Regente usa ','O Regente rival usa ')+'<b>'+p.nome+'</b>: '+
+      [p.a&&'+'+p.a+' de ataque',p.b&&'+'+p.b+' de escudo',p.h&&'+'+p.h+' de vida',p.p&&'ignora '+p.p+' de escudo',p.r&&'reflete '+p.r].filter(Boolean).join(' e ')+'.')
+    })
+   })
+   som('poder')
+   legendar(0,frases.join('<br>'))
   },
   efeitos(at){
-   k.fase(3)
-   legendar('Efeitos','Cada carta soma o que faz. Os dois lados contam ao mesmo tempo.')
+   legendar(1,'Cada carta soma o que faz. Os dois lados contam ao mesmo tempo.')
    at.parcelas.forEach((lista,i)=>lista.forEach((p,n)=>{
-    const t0=220+n*PASSO,v=estado[i]
-    const peca=p.de==='carta'||p.de==='pressagio'?pecas[i].get(p.id):null
-    // O que vem do Regente nasce sobre a figura dele, e o nome do poder aparece no vão até as cartas.
-    const fonte=peca?peca.no:retrato(i)
+    const t0=220+n*PASSO,peca=pecas[i].get(p.id)
     depois(t0,()=>{
-     pulsar(peca?peca.corpo:fonte)
-     if(!p.nome)return
-     if(peca)rotular(fonte,p.nome,.3)
-     else rotularEm(vao(i),p.nome)
+     pulsar(peca.corpo)
+     if(p.nome)rotular(peca.no,p.nome,.3)
     })
-    const mais=p.de==='carta'?'':'+',lote=[]
-    if(p.a)lote.push(['dano',icone('blade')+mais+p.a,marca(i,'a'),()=>marcar(i,'a',v.a+p.a)])
-    if(p.p)lote.push(['fura','ignora '+p.p,marca(i,'a'),()=>{v.p+=p.p;marca(i,'a').querySelector('small').textContent='ignora '+v.p}])
-    if(p.b||p.r)lote.push(['escudo',p.b?icone('shield')+mais+p.b:'reflete '+p.r,marca(i,'b'),()=>{
-     v.r+=p.r
-     marcar(i,'b',v.b+p.b,v.r?'reflete '+v.r:null)
-    }])
-    if(p.h)lote.push(['cura',icone('heart')+'+'+p.h,marca(i,'h'),()=>marcar(i,'h',v.h+p.h)])
-    if(p.gift)lote.push(['cura',icone('heart')+'+'+p.gift,marca(1-i,'h'),()=>marcar(1-i,'h',estado[1-i].h+p.gift)])
-    if(p.d)lote.push(['custo',icone('drop')+'−'+p.d,marca(i,'d'),()=>marcar(i,'d',v.d+p.d)])
-    if(p.t)lote.push(['cura',icone('chalice')+p.t,marca(i,'t'),()=>marcar(i,'t',v.t+p.t)])
-    // Sem o selo de destino (penetração sem ataque, reflexo sem escudo) a parcela não muda a conta.
-    const voam=lote.filter(f=>f[2])
-    // Na carta, as fichas nascem lado a lado no meio da pintura; na figura do Regente, uma acima da outra.
-    const rf=ret(fonte),passo=Math.max(46,Math.min(58,rf.width*.5))
-    const berco=[rf.left+rf.width/2,rf.top+rf.height*(peca?.52:.5)]
-    voam.forEach(([classe,html,alvo,chegar],j)=>{
-     const fora=j-(voam.length-1)/2
-     ficha(classe,html,berco,alvo,t0+j*70,chegar,peca?fora*passo:0,peca?0:fora*28)
-    })
+    fichas(i,p,peca.no,true,t0)
    }))
   },
   cura(at){
@@ -291,58 +377,57 @@ export function encenar(e,k){
      c.cura?quem(i,'Você recupera ','O rival recupera ')+c.cura+' de vida e chega ao limite de 20.':
      quem(i,'Sua vida já está em 20: a cura se perde.','A vida do rival já está em 20: a cura se perde.'))
    })
-   legendar('Cura',frases.join(' '))
+   legendar(2,frases.join('<br>'))
   },
-  ataque(at,ms){
-   const i=at.de,j=1-i,golpe=marca(i,'a'),escudo=marca(j,'b')
-   const titulo=quem(i,'Seu ataque','Ataque do rival'),alvo=quem(j,'Você','O rival')
-   const abre=quem(i,'Você ataca','O rival ataca')+' com '+at.ataque+(at.fura?', ignorando '+at.fura+' de escudo':'')+'.'
-   legendar(titulo,abre)
-   // As cartas de quem ataca avançam um passo na direção do rival.
-   const [ax,ay]=meio(ret(alas[i])),[bx,by]=meio(ret(alas[j])),d=Math.hypot(bx-ax,by-ay)||1
-   const ux=(bx-ax)/d,uy=(by-ay)/d,longe=Math.min(46,ret(golpe).width*.8)
-   const passo=ux*longe+'px '+uy*longe+'px',giro=(ux||(i?-1:1))*4+'deg'
-   const donas=new Set(somas[i].filter(p=>p.de==='carta'&&p.a).map(p=>p.id))
-   for(const p of pecas[i].values()){
-    if(p.papel==='set'||donas.size&&!donas.has(p.id))continue
-    animar(p.corpo,[{translate:'0 0',rotate:'0deg'},{translate:passo,rotate:giro,offset:.3},{translate:'0 0',rotate:'0deg'}],640,0,'ease-out','none')
+  // Ninguém ataca primeiro: os dois golpes partem juntos, cruzam-se e chegam na mesma hora.
+  golpes(at){
+   const G=at.golpes,bate=chegada(G)
+   const abre=g=>quem(g.de,'Você ataca','O rival ataca')+' com '+g.ataque+(g.fura?' (ignora '+g.fura+')':'')
+   const fecha=g=>{
+    const alvo=quem(g.de,'o rival','você')
+    return !g.escudo?alvo+', sem escudo, sofre '+g.passou+'.':
+     (g.bloqueio?alvo+' bloqueia '+g.bloqueio+(g.passou?' e sofre '+g.passou+'.':' e não sofre dano.'):'o escudo não segura nada e '+alvo+' sofre '+g.passou+'.')+
+     (g.reflexo?' O escudo devolve '+g.reflexo+'.':'')
    }
-   // O número sai do selo e vira o golpe.
-   depois(150,()=>{
-    golpe.classList.add('gasto')
-    som('golpe')
-   })
-   if(!at.escudo){
-    lancar(golpe,retrato(j),'dano',600,null,140)
-    depois(740,()=>{
-     acertar(j,at.vida[j],at.passou)
-     legendar(titulo,abre+' '+quem(j,'Você não tem escudo e sofre ','O rival não tem escudo e sofre ')+at.passou+'.')
+   legendar(3,G.map(g=>abre(g)+'.').join('<br>'))
+   depois(NO_ESCUDO,()=>legendar(3,G.map(g=>abre(g)+': '+fecha(g)).join('<br>')))
+   depois(150,()=>som('golpe'))
+   for(const g of G){
+    const i=g.de,j=1-i,golpe=marca(i,'a'),escudo=marca(j,'b')
+    // As cartas de quem ataca avançam um passo na direção do rival.
+    const [ax,ay]=meio(ret(alas[i])),[bx,by]=meio(ret(alas[j])),d=Math.hypot(bx-ax,by-ay)||1
+    const ux=(bx-ax)/d,uy=(by-ay)/d,longe=Math.min(46,ret(golpe).width*.8)
+    const passo=ux*longe+'px '+uy*longe+'px',giro=(ux||(i?-1:1))*4+'deg'
+    const donas=new Set(somas[i].filter(p=>p.de==='carta'&&p.a).map(p=>p.id))
+    for(const p of pecas[i].values()){
+     if(p.papel==='set'||donas.size&&!donas.has(p.id))continue
+     animar(p.corpo,[{translate:'0 0',rotate:'0deg'},{translate:passo,rotate:giro,offset:.3},{translate:'0 0',rotate:'0deg'}],640,0,'ease-out','none')
+    }
+    // O número sai do selo e vira o golpe.
+    depois(150,()=>golpe.classList.add('gasto'))
+    if(!g.escudo){
+     lancar(golpe,retrato(j),'dano',bate-140,null,140)
+     depois(bate,()=>acertar(j,estado[j].hp-g.passou,g.passou))
+     continue
+    }
+    if(g.fura)depois(170,()=>{
+     marcar(j,'b',g.escudo-g.fura)
+     flutuar(escudo,'−'+g.fura+' ignorado','fura')
     })
-    return
+    lancar(golpe,escudo,'dano',NO_ESCUDO-140,null,140)
+    depois(NO_ESCUDO,()=>{
+     tremer(escudo.firstChild)
+     marcar(j,'b',g.sobra)
+     if(g.bloqueio){
+      flutuar(escudo,'bloqueia '+g.bloqueio,'escudo')
+      som('escudo')
+     }
+     if(g.passou)lancar(escudo,retrato(j),'dano',bate-NO_ESCUDO,icone('blade')+'<b>'+g.passou+'</b>')
+     if(g.reflexo)lancar(escudo,retrato(i),'escudo',DEVOLVE-NO_ESCUDO-140,icone('shield')+'<b>'+g.reflexo+'</b>',140)
+    })
+    if(g.passou)depois(bate,()=>acertar(j,estado[j].hp-g.passou,g.passou))
+    if(g.reflexo)depois(DEVOLVE,()=>acertar(i,estado[i].hp-g.reflexo,g.reflexo,'escudo'))
    }
-   if(at.fura)depois(170,()=>{
-    marcar(j,'b',at.escudo-at.fura)
-    flutuar(escudo,'−'+at.fura+' ignorado','fura')
-   })
-   lancar(golpe,escudo,'dano',520,null,140)
-   depois(660,()=>{
-    tremer(escudo.firstChild)
-    marcar(j,'b',at.sobra)
-    if(at.bloqueio){
-     flutuar(escudo,'bloqueia '+at.bloqueio,'escudo')
-     som('escudo')
-    }
-    legendar(titulo,abre+' '+(at.bloqueio?alvo+' bloqueia '+at.bloqueio+(at.passou?' e sofre '+at.passou+'.':' e não sofre dano.'):
-     'O escudo não segura nada. '+alvo+' sofre '+at.passou+'.')+(at.reflexo?' O escudo refletor devolve '+at.reflexo+'.':''))
-    if(at.passou){
-     lancar(escudo,retrato(j),'dano',340,icone('blade')+'<b>'+at.passou+'</b>')
-     depois(340,()=>acertar(j,at.vida[j],at.passou))
-    }
-    if(at.reflexo){
-     lancar(escudo,retrato(i),'escudo',420,icone('shield')+'<b>'+at.reflexo+'</b>',140)
-     depois(560,()=>acertar(i,at.vida[i],at.reflexo,'escudo'))
-    }
-   })
   },
   custo(at){
    const frases=[]
@@ -356,10 +441,10 @@ export function encenar(e,k){
     })
     frases.push(quem(i,'Você paga ','O rival paga ')+n+' de vida pelo efeito da própria carta.')
    })
-   legendar('Custo',frases.join(' '))
+   legendar(4,frases.join('<br>'))
   },
   eclipse(at){
-   legendar('Eclipse','O Eclipse tira '+at.perda+' de vida de cada um.')
+   legendar(4,'<b>Eclipse</b>: cada um perde '+at.perda+' de vida.')
    const lua=el('div','eclipseLua',icone('moon'))
    arena.append(lua)
    animar(lua,[{opacity:0,scale:.7},{opacity:1,scale:1,offset:.25},{opacity:1,scale:1,offset:.75},{opacity:0,scale:1.1}],1050,0,'ease-out','both')
@@ -458,7 +543,7 @@ export function encenar(e,k){
  let t=ENTRADA
  for(const at of atos){
   const ms=duracao[at.tipo](at)
-  depois(t,()=>cenas[at.tipo](at,ms))
+  depois(t,()=>cenas[at.tipo](at))
   t+=ms
  }
  return t

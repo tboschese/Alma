@@ -19,7 +19,11 @@ const eventos={
  dano:{v:.4,t:.07,f:[['chop',0]]},
  custo:{v:.3,f:[['dropLeather',0]]},
  cura:{v:.5,f:[['cloth1',.03],['cloth2',.03]]},
- passado:{v:.3,f:[['card-fan-1',0]]}
+ passado:{v:.3,f:[['card-fan-1',0]]},
+ // r toca o arquivo mais devagar ou mais depressa. Mais devagar, o mesmo metal e o mesmo couro soam mais graves e pesados.
+ aceso:{v:.2,r:1.5,t:.02,f:[['chip-lay-2',.03]]},
+ poder:{v:.34,r:.5,t:0,f:[['metalPot3',0]]},
+ baque:{v:.5,r:.55,t:.04,f:[['dropLeather',0]]}
 }
 let ligado=true
 try{ligado=localStorage.getItem('alma-som')!=='mudo'}catch{}
@@ -58,7 +62,7 @@ function despertar(){
 function tocar(buffer,inicio,e){
  const fonte=ctx.createBufferSource(),ganho=ctx.createGain()
  fonte.buffer=buffer
- fonte.playbackRate.value=1+(Math.random()*2-1)*(e.t??.04)
+ fonte.playbackRate.value=(e.r??1)*(1+(Math.random()*2-1)*(e.t??.04))
  ganho.gain.value=e.v
  fonte.connect(ganho).connect(mestre)
  fonte.start(0,inicio)

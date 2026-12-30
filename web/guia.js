@@ -1,0 +1,54 @@
+// Guia dos Regentes para a tela de escolha: como cada um joga e com quais Arcanos Menores combina.
+// Tudo aqui sai das regras em cartas.js e motor.js. O teste em testes/guia.test.js confere, no motor,
+// que cada carta indicada faz o que o guia promete.
+// estilo: o jeito de jogar em duas ou três palavras. jeito: o que fazer na mesa, em uma frase.
+// naipes: até dois naipes em que o baralho deve se apoiar (0 Espadas, 1 Copas, 2 Ouros, 3 Paus), o principal primeiro.
+// Lista vazia: o poder não depende de naipe e pede um baralho variado.
+// baralho: a composição sorteada que mais combina (chave de composicoes, em baralhos.js).
+// cartas: quatro Menores que mostram a combinação. motivo: o que essas quatro têm em comum.
+export const guia=[
+ {estilo:'Improviso',jeito:'Prepare um Presságio sem medo: na hora de resolver, troque por outra carta da mão, que entra já como Presságio.',
+  naipes:[],baralho:'Misto',cartas:[49,7,37,21],motivo:'Valem mais como Presságio, e o Salto de fé as põe nesse lugar na hora.'},
+ {estilo:'Combinação',jeito:'Resolva sempre duas cartas de naipes diferentes: uma espera como Presságio, a outra vem no Presente.',
+  naipes:[],baralho:'Misto',cartas:[11,44,29,16],motivo:'Ficam mais fortes ao lado de outro naipe, a mesma condição da Transmutação.'},
+ {estilo:'Leitura do rival',jeito:'Adivinhe a rodada em que o rival prepara um Presságio: a carta que você resolver nela vem com 2 de ataque.',
+  naipes:[0,3],baralho:'Pressão',cartas:[10,53,24,6],motivo:'Cobram do rival o Presságio que ele prepara ou resolve.'},
+ {estilo:'Sustento',jeito:'Resolva Copas em toda rodada: cada rodada com Copas devolve 1 de vida a mais, e o duelo longo passa a ser seu.',
+  naipes:[1],baralho:'Sustento',cartas:[25,18,40,45],motivo:'São Copas que também atacam, ou cartas que curam quando vêm com Copas.'},
+ {estilo:'Muralha',jeito:'Levante mais escudo do que o rival consegue quebrar: até 2 do que sobrar intacto fica para a rodada seguinte.',
+  naipes:[2],baralho:'Sustento',cartas:[30,28,35,33],motivo:'Dão escudo alto, que sobra para guardar, ou devolvem o dano bloqueado.'},
+ {estilo:'Sequência',jeito:'Repita o naipe da última carta que resolveu. Enquanto a sequência durar, toda rodada rende 1 de ataque e 1 de escudo.',
+  naipes:[0,3],baralho:'Pressão',cartas:[0,1,43,49],motivo:'Golpes firmes em dois naipes só: com eles em maioria, a sequência não quebra.'},
+ {estilo:'Pares',jeito:'Resolva duas cartas do mesmo naipe, uma como Presságio e outra no Presente, e recupere 2 de vida a cada par.',
+  naipes:[1,3],baralho:'Sustento',cartas:[19,21,42,49],motivo:'Uma vale mais acompanhada e a outra vale mais como Presságio, no mesmo naipe.'},
+ {estilo:'Pressão contínua',jeito:'Fira o rival toda rodada. Enquanto ele vier de uma rodada com dano, seu ataque ganha 1 e você ganha 1 de escudo.',
+  naipes:[0,3],baralho:'Pressão',cartas:[2,43,12,38],motivo:'Furam o escudo para o dano não falhar, ou valem mais com o rival ferido.'},
+ {estilo:'Virada',jeito:'Não tema ficar com pouca vida: com 10 ou menos, seu ataque ganha 1 e ainda traz 1 de escudo.',
+  naipes:[0,3],baralho:'Pressão',cartas:[9,50,22,32],motivo:'Ficam mais fortes com 10 de vida ou menos, como a Coragem.'},
+ {estilo:'Contragolpe',jeito:'Quando o Presságio do rival for resolver, responda com uma carta só: ela vem com 4 de escudo.',
+  naipes:[2,0],baralho:'Sustento',cartas:[6,35,20,33],motivo:'Valem mais contra um Presságio em resolução, ou devolvem o que o escudo segura.'},
+ {estilo:'Rodadas marcadas',jeito:'As rodadas 3, 6 e 9 são suas. Prepare o Presságio na rodada anterior para resolver duas cartas nelas.',
+  naipes:[],baralho:'Misto',cartas:[49,7,37,48],motivo:'Preparadas nas rodadas 2, 5 e 8, resolvem como Presságio na rodada do Giro.'},
+ {estilo:'Recuperação',jeito:'Ficar atrás em vida não é o fim: nessas rodadas você recupera 1 de vida e suas melhores cartas acendem.',
+  naipes:[1],baralho:'Sustento',cartas:[4,15,26,28],motivo:'Valem mais quando você começa a rodada atrás em vida.'},
+ {estilo:'Dois tempos',jeito:'Alterne: numa rodada prepara o Presságio e recupera 1 de vida, na outra resolve duas cartas de uma vez.',
+  naipes:[],baralho:'Misto',cartas:[21,49,31,46],motivo:'Valem mais como Presságio, a jogada que a Entrega recompensa.'},
+ {estilo:'Finalização',jeito:'Leve o rival a 10 de vida o quanto antes. Daí em diante, seu ataque causa 2 a mais em toda rodada.',
+  naipes:[0,3],baralho:'Pressão',cartas:[8,51,43,13],motivo:'Derrubam a vida depressa e furam o escudo na hora de fechar o duelo.'},
+ {estilo:'Resistência',jeito:'Cure um pouco em toda rodada: a rodada em que você recupera vida vem com 2 de escudo.',
+  naipes:[1,2],baralho:'Sustento',cartas:[17,25,36,29],motivo:'Recuperam vida e fazem outra coisa junto, então a Alquimia entra sem perder a rodada.'},
+ {estilo:'Agressão',jeito:'Você começa com 17 de vida e precisa acabar logo. Ataque em toda rodada: seu ataque causa 1 a mais.',
+  naipes:[0,3],baralho:'Pressão',cartas:[1,39,25,48],motivo:'Atacam e ainda protegem ou curam, para a vida curta aguentar.'},
+ {estilo:'Quebra-escudo',jeito:'O escudo do rival vale 2 a menos contra você. Escolha os golpes mais pesados e deixe a defesa dele sem uso.',
+  naipes:[0,3],baralho:'Pressão',cartas:[8,51,0,43],motivo:'São os golpes mais pesados, e os que furam somam com a Ruína.'},
+ {estilo:'Sobrevivência',jeito:'Com 10 de vida ou menos, toda rodada em que você resolve uma carta devolve 1 de vida. É difícil dar o golpe final em você.',
+  naipes:[1,2],baralho:'Sustento',cartas:[22,32,50,9],motivo:'Ficam mais fortes com 10 de vida ou menos, como a Esperança.'},
+ {estilo:'Presságio que fere',jeito:'Prepare Presságios de ataque. Quando eles resolvem, o golpe vem com 1 a mais, além do Presságio cumprido.',
+  naipes:[3,0],baralho:'Pressão',cartas:[49,7,48,46],motivo:'Atacam mais como Presságio, a rodada em que o Reflexo vale.'},
+ {estilo:'Cura que ataca',jeito:'Na rodada em que você recupera vida, ganha também 1 de ataque. Cure e pressione ao mesmo tempo.',
+  naipes:[1,3],baralho:'Sustento',cartas:[25,18,26,45],motivo:'Curam e atacam na mesma carta, e o Zênite soma mais 1.'},
+ {estilo:'Segunda chance',jeito:'Arrisque mais do que os outros: na primeira vez que cair, você volta com 1 de vida.',
+  naipes:[0,3],baralho:'Pressão',cartas:[8,51,9,50],motivo:'Cobram vida para bater forte, ou acendem com pouca vida, depois do Despertar.'},
+ {estilo:'Variedade',jeito:'Passe pelos quatro naipes logo cedo. Com os quatro no Passado, toda rodada rende 1 de ataque até o fim.',
+  naipes:[],baralho:'Misto',cartas:[34,54,29,11],motivo:'Pedem os quatro naipes no Passado, como o Ciclo completo, ou outro naipe ao lado.'}
+]

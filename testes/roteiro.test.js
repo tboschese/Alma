@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import {novoDuelo,jogadas,jogar} from '../web/duelo.js'
 import {composicoes,sortear,embaralhar} from '../web/baralhos.js'
 import {menores} from '../web/cartas.js'
-import {roteiro,parcelas} from '../web/roteiro.js'
+import {roteiro,parcelas,condicoes,condicao} from '../web/roteiro.js'
+import {base} from '../web/motor.js'
 // O roteiro é a conta que a tela mostra passo a passo. Ele precisa fechar com o motor em toda rodada.
 let seed=20261230
 const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
@@ -49,12 +50,16 @@ test('o roteiro abre na revelação, fecha a rodada e chega à mesma vida do mot
   if(e.novaExtra)assert.equal(atos.at(-2).tipo,'extra')
  })
  // A amostra precisa passar por todos os atos, senão o teste não prova nada sobre eles.
- for(const tipo of ['revelar','efeitos','cura','ataque','custo','eclipse','calice','despertar','guarda','extra','fecho','fim'])assert.ok(vistos[tipo]>0,tipo)
+ for(const tipo of ['revelar','regente','efeitos','cura','golpes','custo','eclipse','calice','despertar','guarda','extra','fecho','fim'])assert.ok(vistos[tipo]>0,tipo)
 })
-test('cada ataque mostra escudo, bloqueio e reflexo coerentes com o dano do motor',()=>{
+test('os golpes dos dois lados são um ato só, com escudo, bloqueio e reflexo coerentes com o dano do motor',()=>{
+ let juntos=0
  duelos(700,(e,atos)=>{
-  const golpes=atos.filter(a=>a.tipo==='ataque')
-  assert.equal(golpes.length,e.lados.filter(l=>l.res.attack).length)
+  const cenas=atos.filter(a=>a.tipo==='golpes')
+  assert.ok(cenas.length<=1)
+  const golpes=cenas[0]?.golpes||[]
+  assert.deepEqual(golpes.map(g=>g.de),[0,1].filter(i=>e.lados[i].res.attack))
+  if(golpes.length===2)juntos++
   for(const g of golpes){
    const l=e.lados[g.de],o=e.lados[1-g.de]
    assert.ok(g.fura>=0&&g.fura<=g.escudo&&g.bloqueio>=0&&g.bloqueio<=g.ataque&&g.passou>=0&&g.sobra>=0)
@@ -66,6 +71,56 @@ test('cada ataque mostra escudo, bloqueio e reflexo coerentes com o dano do moto
   e.lados.forEach((l,i)=>{
    const sofrido=golpes.reduce((n,g)=>n+(g.de===i?g.reflexo:g.passou),0)
    assert.equal(sofrido,l.res.damage)
+   // A vida depois dos golpes é a de antes menos esse dano: nenhum dos dois cai antes do outro.
+   if(cenas[0])assert.equal(cenas[0].vida[i],atos[atos.indexOf(cenas[0])-1].vida[i]-sofrido)
   })
  })
+ assert.ok(juntos>0)
+})
+test('a conta segue sempre a mesma ordem: Regente, cartas, cura, golpes e custos',()=>{
+ const ordem=['revelar','regente','efeitos','cura','golpes','custo','eclipse','calice','despertar','guarda','extra']
+ duelos(700,(e,atos)=>{
+  const meio=atos.slice(0,-1).map(a=>ordem.indexOf(a.tipo))
+  // Só o Despertar pode se repetir: um ato para cada lado, quando os dois caem e voltam na mesma rodada.
+  const dois=k=>atos[k].tipo==='despertar'&&atos[k-1].tipo==='despertar'&&atos[k].lado!==atos[k-1].lado
+  assert.ok(meio.every((n,k)=>n>=0&&(k===0||n>meio[k-1]||dois(k))),atos.map(a=>a.tipo).join(' '))
+  // O ato do Regente e o das cartas repartem as parcelas sem perder nem repetir nenhuma.
+  const de=tipo=>atos.find(a=>a.tipo===tipo)?.parcelas||[[],[]]
+  e.lados.forEach((l,i)=>{
+   const todas=parcelas(l)
+   assert.ok(de('regente')[i].every(p=>p.de==='regente'||p.de==='guarda'))
+   assert.ok(de('efeitos')[i].every(p=>p.de==='carta'||p.de==='pressagio'))
+   assert.equal(de('regente')[i].length+de('efeitos')[i].length,todas.length)
+  })
+  // O poder do Regente não mexe na vida: ela só muda da cura em diante.
+  const r=atos.find(a=>a.tipo==='regente')
+  if(r)assert.deepEqual(r.vida,atos[0].vida)
+ })
+})
+test('a condição acesa na revelação é a da carta e explica tudo o que ela somou a mais',()=>{
+ // Toda carta com condição traz a frase dela no texto impresso.
+ for(const c of menores){
+  const frase=condicao(c.texto)
+  assert.equal(/(?:^|\. )(?:Se|Com|Como|Contra) /.test(c.texto),!!frase,c.nome)
+ }
+ let acesas=0
+ duelos(700,(e,atos)=>{
+  e.lados.forEach((l,i)=>{
+   const lista=atos[0].condicoes[i]
+   assert.deepEqual(lista,condicoes(l))
+   for(const p of l.partes){
+    const b=base(p.id),c=lista.find(x=>x.id===p.id)
+    const mais=['a','p','b','r','h','gift','d','t'].filter(k=>(p[k]||0)!==(b[k]||0))
+    // Nenhuma condição tira nada: ou a carta faz o de sempre, ou faz mais.
+    assert.ok(mais.every(k=>(p[k]||0)>(b[k]||0)),menores[p.id].nome)
+    assert.equal(!!c,mais.length>0,menores[p.id].nome)
+    if(!c)continue
+    acesas++
+    assert.ok(c.frase,menores[p.id].nome)
+    assert.deepEqual(Object.keys(c.ganho).sort(),mais.sort())
+    for(const k of mais)assert.equal(c.ganho[k],(p[k]||0)-(b[k]||0))
+   }
+  })
+ })
+ assert.ok(acesas>100)
 })

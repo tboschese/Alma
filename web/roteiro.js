@@ -1,10 +1,13 @@
-import {regentes} from './cartas.js'
+import {regentes,menores} from './cartas.js'
+import {base} from './motor.js'
 // Roteiro da rodada: põe a entrada de duelo.js na ordem em que a tela conta o que houve.
 // Sem DOM, para servir à tela e aos testes. O motor calcula tudo de uma vez. Aqui a conta vira
-// atos que somam o mesmo resultado: a cura (já limitada a 20) vem antes das perdas, e o Cálice
-// fica por último, porque o limite de 20 só volta a valer no fim.
+// atos que somam o mesmo resultado, sempre na mesma ordem: poder do Regente, cartas, cura, golpes
+// e custos. A cura (já limitada a 20) vem antes das perdas, e o Cálice fica por último, porque o
+// limite de 20 só volta a valer no fim. Ninguém ataca primeiro: os golpes dos dois lados são um ato só.
 const zero=()=>({a:0,p:0,b:0,r:0,h:0,gift:0,d:0,t:0})
-const soma=p=>Object.keys(zero()).some(k=>p[k])
+const chaves=Object.keys(zero())
+const soma=p=>chaves.some(k=>p[k])
 
 // O que cada fonte somou para um lado: cartas, Presságio cumprido, poder do Regente e escudo guardado.
 export function parcelas(l){
@@ -19,20 +22,37 @@ export function parcelas(l){
  lista.push({...zero(),b:l.guarda0,de:'guarda',nome:'Escudo guardado'})
  return lista.filter(soma)
 }
+// O que vem do Regente abre a conta. O escudo que o Imperador guardou entra junto: veio do poder dele.
+const doRegente=p=>p.de==='regente'||p.de==='guarda'
+
+// A condição como está impressa na carta: o começo da frase que diz quando ela vale mais.
+export const condicao=texto=>texto.split('. ').map(f=>f.match(/^(?:Se|Com|Como|Contra) [^,]+/)).find(Boolean)?.[0]||''
+// As cartas que a situação da rodada deixou acima do que fazem sozinhas, e em quê.
+export function condicoes(l){
+ return l.partes.flatMap(p=>{
+  const b=base(p.id),ganho={}
+  for(const k of chaves)if((p[k]||0)>(b[k]||0))ganho[k]=(p[k]||0)-(b[k]||0)
+  return Object.keys(ganho).length?[{id:p.id,ganho,frase:condicao(menores[p.id].texto)}]:[]
+ })
+}
 
 // Cada ato traz em vida o total dos dois lados depois dele, ainda sem o limite de 20.
 export function roteiro(e){
  const L=e.lados,v=[L[0].hp0,L[1].hp0],atos=[]
  const ato=(tipo,dados)=>atos.push({tipo,...dados,vida:[...v]})
- ato('revelar')
+ // As condições leem o começo da rodada. Já estão decididas quando as cartas viram.
+ ato('revelar',{condicoes:L.map(condicoes)})
  const somas=L.map(parcelas)
- if(somas.some(s=>s.length))ato('efeitos',{parcelas:somas})
+ const poderes=somas.map(s=>s.filter(doRegente)),cartas=somas.map(s=>s.filter(p=>!doRegente(p)))
+ if(poderes.some(s=>s.length))ato('regente',{parcelas:poderes})
+ if(cartas.some(s=>s.length))ato('efeitos',{parcelas:cartas})
 
  const curas=L.map((l,i)=>({bruta:l.ef.h+L[1-i].ef.gift,cura:l.res.heal}))
  if(curas.some(c=>c.bruta)){
   curas.forEach((c,i)=>{v[i]+=c.cura})
   ato('cura',{lados:curas})
  }
+ const golpes=[]
  for(const i of [0,1]){
   const l=L[i],o=L[1-i]
   if(!l.res.attack)continue
@@ -40,8 +60,10 @@ export function roteiro(e){
   const escudo=o.ef.b,fura=Math.min(l.ef.p,escudo),bloqueio=o.res.block,reflexo=o.res.reflected
   const passou=l.res.attack-bloqueio
   v[1-i]-=passou;v[i]-=reflexo
-  ato('ataque',{de:i,ataque:l.res.attack,escudo,fura,bloqueio,passou,reflexo,sobra:escudo-fura-bloqueio})
+  golpes.push({de:i,ataque:l.res.attack,escudo,fura,bloqueio,passou,reflexo,sobra:escudo-fura-bloqueio})
  }
+ // Os dois golpes partem juntos e as duas vidas caem juntas.
+ if(golpes.length)ato('golpes',{golpes})
  const custos=L.map(l=>l.res.loss)
  if(custos.some(Boolean)){
   custos.forEach((c,i)=>{v[i]-=c})

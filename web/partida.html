@@ -35,28 +35,58 @@
 </header>
 
 <main id="preparo">
-  <section class="galeria" aria-labelledby="selecao">
-    <h1 id="selecao">Escolha seu Regente</h1>
-    <div id="regentes" role="group" aria-labelledby="selecao"></div>
+  <section id="modos" aria-labelledby="tituloModos">
+    <h1 id="tituloModos">Escolha o modo de duelo</h1>
+    <div id="caminhos"></div>
   </section>
-  <aside class="escolhido" aria-label="Seu Regente">
-    <button id="destaque" aria-haspopup="dialog"></button>
-    <div id="poder" aria-live="polite"></div>
-    <button id="ajustes" aria-haspopup="dialog">Opções do duelo <svg><use href="#arrow"/></svg></button>
-    <button class="action" id="comecar">Começar duelo<svg><use href="#arrow"/></svg></button>
-  </aside>
+  <section id="escolha" aria-labelledby="selecao" hidden>
+    <div class="galeria">
+      <h1 id="selecao">Escolha seu Regente</h1>
+      <div id="regentes" role="listbox" aria-orientation="horizontal" aria-labelledby="selecao" tabindex="0"></div>
+      <h2 id="nomeRegente"></h2>
+      <div class="paginacao">
+        <button id="anterior" aria-label="Regente anterior"><svg><use href="#arrow"/></svg></button>
+        <span id="posicao"></span>
+        <button id="proximo" aria-label="Próximo Regente"><svg><use href="#arrow"/></svg></button>
+      </div>
+    </div>
+    <div id="atalhos" role="group" aria-label="Ficha do Regente">
+      <button id="lerPoder" aria-controls="poder estilo" aria-pressed="true">Poder e estilo</button>
+      <button id="lerMenores" aria-controls="combinacoes" aria-pressed="false">Combina com</button>
+    </div>
+    <div id="guia">
+      <div class="perfil">
+        <section id="poder" aria-live="polite" aria-atomic="true"></section>
+        <section id="estilo"></section>
+      </div>
+      <section class="parcerias" id="combinacoes">
+        <h3>Combina com</h3>
+        <p id="naipesGuia"></p>
+        <p id="chave">Cartas-chave</p>
+        <div id="menoresGuia"></div>
+        <p id="motivo"></p>
+        <p id="sugestao"></p>
+      </section>
+    </div>
+    <footer>
+      <button id="trocar"><span id="modoAtual"></span>Trocar modo</button>
+      <button class="action" id="comecar">Começar duelo<svg><use href="#arrow"/></svg></button>
+      <button id="ajustes" aria-haspopup="dialog">Opções do duelo <svg><use href="#arrow"/></svg></button>
+    </footer>
+  </section>
 </main>
 <dialog id="opcoesDuelo" aria-labelledby="preparar">
   <header><h2 id="preparar">Opções do duelo</h2><button class="close" aria-label="Fechar"><svg><use href="#cross"/></svg></button></header>
   <form method="dialog" class="ficha">
-    <label>Seu baralho<select id="meuBaralho" aria-describedby="notaBaralho"></select></label>
-    <p id="notaBaralho" class="nota"></p>
-    <div class="dupla">
-      <label>Regente rival<select id="regRival"></select></label>
+    <div class="dupla" id="composicao">
+      <label>Seu baralho<select id="meuBaralho" aria-describedby="notaBaralho"></select></label>
       <label>Baralho rival<select id="baralhoRival"></select></label>
     </div>
+    <p id="notaBaralho" class="nota"></p>
+    <label>Regente rival<select id="regRival"></select></label>
     <label>Como o rival joga<select id="plano"></select></label>
     <label class="caixa"><input type="checkbox" id="eclipse"><span>Eclipse<small>A partir da rodada 9, os dois perdem 3 de vida por rodada.</small></span><svg><use href="#moon"/></svg></label>
+    <p id="eclipseComum">O Eclipse faz parte do Monte comum. A partir da rodada 9, os dois perdem 3 de vida por rodada.</p>
     <button class="action">Pronto</button>
   </form>
 </dialog>

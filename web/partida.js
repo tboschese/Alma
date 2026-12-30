@@ -7,6 +7,8 @@ import {novoDuelo,jogadas,jogar,previsao,parcela,parcelaRival} from './duelo.js'
 import {encenar,escudoSvg} from './coreografia.js'
 import {citacoesMenores,citacoesRegentes} from './citacoes.js'
 import {som,somLigado,alternarSom} from './som.js'
+import {guia} from './guia.js'
+import {modos} from './modos.js'
 // Tela da partida contra o agente. As regras ficam em duelo.js e motor.js.
 const $=id=>document.getElementById(id)
 const el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
@@ -194,83 +196,230 @@ function verCarta(id,lugar,estado,origem,v){
 function verRegente(i,marcas=[],papel='Regente',origem=null){
  abrir([i],0,k=>fichaRegente(k,papel),marcas.length?l=>l.append(el('div','marcas',marcas.join('<br>'))):null,()=>origem?.isConnected?origem:null)
 }
-// No preparo, a carta aberta percorre os 22 Regentes e deixa escolher ali mesmo.
-function abrirGaleria(){
- abrir(regentes.map(g=>g.id),pre.reg,i=>fichaRegente(i),(l,i)=>{
-  const b=el('button','action',i===pre.reg?'Regente escolhido':'Escolher '+regentes[i].nome)
-  b.disabled=i===pre.reg
-  b.onclick=()=>{marcarRegente(i);fecharAberta($('comecar'))}
-  l.append(b)
- },i=>i===pre.reg?$('destaque').firstChild:null)
-}
 
 // Preparo
-const pre={reg:4}
-const notas={Misto:'Quatro cartas de cada naipe, sorteadas a cada partida.',Pressão:'Cinco Espadas e cinco Paus: ataque constante, pouca defesa.',Sustento:'Cinco Copas e cinco Ouros: cura e escudo, pouco ataque.',Livre:'Dezesseis cartas sorteadas entre as 56, com pelo menos três de cada naipe.'}
+const doLivro=iniciais.map(([nome])=>regentes.find(g=>g.nome===nome).id)
+const pre={reg:4,modo:null,ids:[]}
+const faixaRegentes=$('regentes')
 const estilos=['nunca prepara','compara as opções','se possível','ao acaso']
+
+function painelModo(modo){
+ const b=el('button','modo '+modo.id)
+ const cena=el('span','amostra')
+ cena.setAttribute('aria-hidden','true')
+ if(modo.id==='sorteado'){
+  for(const id of [14,8,5,45,30])cena.append(carta(id,id!==5))
+ }else{
+  for(const id of modo.id==='livro'?doLivro:[0,2]){
+   cena.append(quadro(id,{alto:regentes[id].valor}))
+  }
+  if(modo.id==='comum')cena.append(el('span','pilhaComum'))
+ }
+ b.append(cena,el('strong',null,modo.nome),el('span','chamada',modo.chamada),
+  el('span','resumo',modo.resumo),el('span','detalhe',modo.detalhe))
+ b.onclick=()=>escolherModo(modo)
+ return b
+}
+
+function escolherModo(modo){
+ const livro=modo.id==='livro',sorteado=modo.id==='sorteado'
+ pre.modo=modo.id
+ pre.ids=livro?doLivro:regentes.map(g=>g.id)
+ $('modoAtual').textContent=modo.nome
+ $('composicao').hidden=$('notaBaralho').hidden=!sorteado
+ $('regRival').parentElement.hidden=$('plano').parentElement.hidden=livro
+ $('eclipse').parentElement.hidden=modo.id==='comum'
+ $('eclipseComum').hidden=modo.id!=='comum'
+ $('modos').hidden=true
+ $('escolha').hidden=false
+ faixaRegentes.replaceChildren(...pre.ids.map(i=>{
+  const g=regentes[i],op=el('div','retrato')
+  op.id='regente'+i
+  op.setAttribute('role','option')
+  op.setAttribute('aria-label',g.valor+' · '+g.nome)
+  op.append(quadro(i,{alto:g.valor}))
+  return op
+ }))
+ marcarRegente(pre.ids.includes(pre.reg)?pre.reg:doLivro[1])
+ mostrarEscolha()
+}
+
+function notaBaralho(){
+ const tipo=$('meuBaralho').value.slice(2)
+ const quantidades=composicoes[tipo]
+ const resumo=quantidades?quantidades.map((n,i)=>n+'\u00a0'+naipes[i]).join(', '):'Pelo menos 3 cartas de cada naipe.'
+ $('notaBaralho').textContent=resumo
+ const titulo=tipo===guia[pre.reg].baralho?'Baralho sugerido':'Seu baralho'
+ $('sugestao').innerHTML='<strong>'+titulo+': '+tipo+'</strong><span>'+resumo+'</span>'
+}
+
 function marcarRegente(id){
  pre.reg=id
- const g=regentes[id]
- for(const [i,b] of Array.from($('regentes').children).entries()){
-  b.setAttribute('aria-pressed',i===id)
-  b.tabIndex=i===id?0:-1
+ const g=regentes[id],d=guia[id]
+ // Ao comparar as combinações, conserve a posição mesmo que o estilo ocupe mais linhas.
+ const painel=$('guia')
+ const deslocamento=painel.scrollTop?painel.scrollTop-$('combinacoes').offsetTop:null
+ for(const op of faixaRegentes.children)op.setAttribute('aria-selected',op.id==='regente'+id)
+ faixaRegentes.setAttribute('aria-activedescendant','regente'+id)
+ const n=pre.ids.indexOf(id)+1
+ $('posicao').textContent=n+' / '+pre.ids.length
+ if((n===1&&document.activeElement===$('anterior'))||
+    (n===pre.ids.length&&document.activeElement===$('proximo')))faixaRegentes.focus({preventScroll:true})
+ $('anterior').disabled=n===1
+ $('proximo').disabled=n===pre.ids.length
+ $('nomeRegente').textContent=g.nome
+ $('poder').innerHTML='<h3>Poder</h3><h4>'+g.poder+'</h4><p>'+cor(g.texto)+'</p>'
+ $('estilo').innerHTML='<h3>Estilo de jogo</h3><h4>'+d.estilo+'</h4><p>'+d.jeito+'</p>'
+ $('naipesGuia').textContent=d.naipes.map(i=>naipes[i]).join(' e ')||'Qualquer naipe'
+ $('motivo').textContent=d.motivo
+ const cartas=d.cartas.map((k,i)=>{
+  const b=el('button')
+  b.setAttribute('aria-label',nome(k)+', '+tarot(menores[k]))
+  b.setAttribute('aria-haspopup','dialog')
+  b.append(carta(k,true),el('span',null,nome(k)))
+  b.onclick=()=>abrir(d.cartas,i,j=>fichaMenor(j),null,j=>cartas[d.cartas.indexOf(j)].firstChild)
+  return b
+ })
+ $('menoresGuia').replaceChildren(...cartas)
+ $('sugestao').hidden=pre.modo==='livro'
+ if(pre.modo==='livro')$('estilo').append(el('p','dicaLivro',iniciais[doLivro.indexOf(id)][1]))
+ else if(pre.modo==='comum')$('sugestao').innerHTML='<strong>Monte comum</strong><span>56 cartas para os dois, com o Eclipse sempre ligado.</span>'
+ else{
+  $('meuBaralho').value='c:'+d.baralho
+  notaBaralho()
  }
- $('destaque').replaceChildren(quadro(id,{alto:g.valor}))
- $('destaque').setAttribute('aria-label','Ampliar '+g.nome)
- $('poder').innerHTML='<h2>'+g.nome+'</h2><h3>'+g.poder+'</h3><p>'+cor(g.texto)+'</p>'
+ if(deslocamento!==null&&deslocamento>=-1)painel.scrollTop=$('combinacoes').offsetTop+deslocamento
 }
+
+// O centro da faixa determina a escolha, inclusive durante o gesto nativo de toque.
+// Medir o passo entre duas casas evita acumular erros de arredondamento até a última carta.
+const passo=()=>retangulo(faixaRegentes.children[1]).left-retangulo(faixaRegentes.children[0]).left
+const indice=()=>pre.ids.indexOf(pre.reg)
+let destino=null
+function irPara(i,animar=true){
+ i=Math.max(0,Math.min(pre.ids.length-1,i))
+ const suave=animar&&!reduzido.matches&&Math.abs(i-indice())===1
+ destino=suave?i:null
+ faixaRegentes.scrollTo({left:i*passo(),behavior:suave?'smooth':'instant'})
+ if(!suave&&pre.ids[i]!==pre.reg)marcarRegente(pre.ids[i])
+}
+function mostrarEscolha(){
+ window.scrollTo(0,0)
+ $('guia').scrollTop=0
+ irPara(indice(),false)
+ faixaRegentes.focus({preventScroll:true})
+}
+
 function galeria(){
- const grade=$('regentes')
- for(const g of regentes){
-  const b=el('button','retrato')
-  b.append(quadro(g.id,{alto:g.valor}),el('div',null,
-   '<strong>'+g.nome+'</strong><span>'+g.poder+'</span><p>'+cor(g.texto)+'</p>'))
-  b.setAttribute('aria-label',g.nome+'. '+g.poder+'. '+g.texto)
-  b.onclick=()=>marcarRegente(g.id)
-  b.onkeydown=e=>{
-   const colunas=getComputedStyle(grade).gridTemplateColumns.split(' ').length
-   const passo={ArrowLeft:-1,ArrowRight:1,ArrowUp:-colunas,ArrowDown:colunas,Home:-g.id,End:regentes.length-1-g.id}[e.key]
-   if(passo==null)return
-   e.preventDefault()
-   const destino=grade.children[g.id+passo]
-   if(destino){
-    b.tabIndex=-1
-    destino.tabIndex=0
-    destino.focus({preventScroll:true})
-    destino.scrollIntoView({block:'nearest'})
-   }
+ const mover=delta=>irPara((destino??indice())+delta)
+ $('anterior').onclick=()=>mover(-1)
+ $('proximo').onclick=()=>mover(1)
+ $('escolha').onkeydown=e=>{
+  if(e.target===faixaRegentes&&e.key==='Enter'){
+   verRegente(pre.reg,[],'Regente',faixaRegentes.children[indice()].firstChild)
+   return
   }
-  grade.append(b)
+  const i=destino??indice()
+  const alvo={ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:pre.ids.length-1}[e.key]
+  if(alvo==null||e.altKey||e.ctrlKey||e.metaKey)return
+  e.preventDefault()
+  faixaRegentes.focus({preventScroll:true})
+  irPara(alvo)
  }
- $('destaque').onclick=abrirGaleria
- $('ajustes').onclick=()=>$('opcoesDuelo').showModal()
- $('opcoesDuelo').querySelector('.close').onclick=()=>$('opcoesDuelo').close()
+ faixaRegentes.onscroll=()=>{
+  if(!faixaRegentes.clientWidth)return
+  const i=Math.round(faixaRegentes.scrollLeft/passo())
+  if(pre.ids[i]!=null&&i!==indice())marcarRegente(pre.ids[i])
+  if(i===destino)destino=null
+ }
+ new ResizeObserver(()=>{
+  if(faixaRegentes.clientWidth)irPara(indice(),false)
+ }).observe(faixaRegentes)
+
+ // O trackpad horizontal e o toque ficam com o navegador. A roda vertical avança por carta.
+ let ultima=0
+ faixaRegentes.addEventListener('wheel',e=>{
+  if(e.ctrlKey||e.shiftKey||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return
+  e.preventDefault()
+  if(ultima&&e.timeStamp-ultima<140)return
+  ultima=e.timeStamp
+  mover(Math.sign(e.deltaY))
+ },{passive:false})
+
+ let gesto=null,arrastou=false
+ faixaRegentes.onpointerdown=e=>{
+  destino=null
+  arrastou=false
+  if(e.pointerType==='mouse'&&e.button===0)gesto={x:e.clientX,inicio:faixaRegentes.scrollLeft}
+ }
+ faixaRegentes.onpointermove=e=>{
+  if(!gesto)return
+  const dx=gesto.x-e.clientX
+  if(!arrastou){
+   if(Math.abs(dx)<5)return
+   arrastou=true
+   faixaRegentes.setPointerCapture(e.pointerId)
+   faixaRegentes.classList.add('arrastando')
+  }
+  faixaRegentes.scrollLeft=gesto.inicio+dx
+ }
+ faixaRegentes.onpointerup=faixaRegentes.onpointercancel=faixaRegentes.onlostpointercapture=()=>{
+  if(gesto&&arrastou)faixaRegentes.classList.remove('arrastando')
+  gesto=null
+ }
+ faixaRegentes.onpointerleave=()=>{if(!arrastou)gesto=null}
+ faixaRegentes.onclick=e=>{
+  const op=e.target.closest('.retrato')
+  if(!op||arrastou)return
+  const i=Array.from(faixaRegentes.children).indexOf(op)
+  if(i===indice())verRegente(pre.reg,[],'Regente',op.firstChild)
+  else irPara(i)
+ }
 }
-function notaBaralho(){
- const [t,v]=$('meuBaralho').value.split(':')
- const monte=t==='m'
- $('notaBaralho').textContent=monte?'Experimental. Um único monte de 56 cartas para os dois, e cada carta aparece uma vez no duelo. O Eclipse entra junto para o duelo acabar por queda, nunca por falta de cartas.':t==='i'?iniciais[+v][1]:notas[v]
- $('baralhoRival').disabled=monte
- $('baralhoRival').parentElement.hidden=monte
- $('eclipse').disabled=monte
- if(monte)$('eclipse').checked=true
+
+// Em telas pequenas, a ficha também pode ser percorrida de cima a baixo.
+function atalhosGuia(){
+ const painel=$('guia'),combinacoes=$('combinacoes')
+ $('lerPoder').onclick=()=>painel.scrollTop=0
+ $('lerMenores').onclick=()=>painel.scrollTop=combinacoes.offsetTop
+ painel.onscroll=()=>{
+  const lendo=painel.scrollTop>0&&combinacoes.offsetTop-painel.scrollTop<painel.clientHeight/2
+  $('lerPoder').setAttribute('aria-pressed',!lendo)
+  $('lerMenores').setAttribute('aria-pressed',lendo)
+ }
 }
+
 function montarPreparo(){
+ $('caminhos').append(...modos.map(painelModo))
  galeria()
+ atalhosGuia()
+ $('trocar').onclick=()=>{
+  $('escolha').hidden=true
+  $('modos').hidden=false
+  $('caminhos').querySelector('.'+pre.modo).focus()
+ }
+ const opcoes=$('opcoesDuelo')
+ $('ajustes').onclick=()=>opcoes.showModal()
+ opcoes.querySelector('.close').onclick=()=>opcoes.close()
  const tipos=Object.keys(composicoes).map(n=>'<option value="c:'+n+'">'+n+(composicoes[n]?' · '+composicoes[n].join('/'):'')+'</option>').join('')
- const livro=iniciais.map(([r],i)=>'<option value="i:'+i+'">Inicial · '+r+'</option>').join('')
- for(const id of ['meuBaralho','baralhoRival'])$(id).innerHTML='<optgroup label="Sorteados">'+tipos+'</optgroup><optgroup label="Do livro de regras">'+livro+'</optgroup>'
- $('meuBaralho').insertAdjacentHTML('beforeend','<optgroup label="Sem baralho fixo"><option value="m:comum">Monte comum · 56 cartas</option></optgroup>')
+ for(const id of ['meuBaralho','baralhoRival'])$(id).innerHTML=tipos
  $('eclipse').checked=true
  $('regRival').innerHTML='<option value="-1">Sortear</option>'+regentes.map(g=>'<option value="'+g.id+'">'+g.valor+' · '+g.nome+'</option>').join('')
  $('plano').innerHTML=[1,0,2,3].map(i=>'<option value="'+i+'">'+planos[i]+' · '+estilos[i]+'</option>').join('')
  $('meuBaralho').onchange=notaBaralho
  $('comecar').onclick=()=>{
-  cfg={reg:pre.reg,rivalPedido:+$('regRival').value,meu:$('meuBaralho').value,deles:$('baralhoRival').value,plano:+$('plano').value,eclipse:$('eclipse').checked}
-  cfg.monte=cfg.meu.startsWith('m:')
+  const monte=pre.modo==='comum'
+  cfg={reg:pre.reg,rivalPedido:+$('regRival').value,meu:monte?'m:comum':$('meuBaralho').value,
+   deles:$('baralhoRival').value,plano:+$('plano').value,eclipse:monte||$('eclipse').checked,monte}
+  if(pre.modo==='livro'){
+   const outros=doLivro.filter(i=>i!==pre.reg)
+   cfg.rivalPedido=outros[Math.floor(Math.random()*outros.length)]
+   cfg.meu='i:'+doLivro.indexOf(pre.reg)
+   cfg.deles='i:'+doLivro.indexOf(cfg.rivalPedido)
+   cfg.plano=1
+  }
   iniciar(false)
  }
- marcarRegente(pre.reg);notaBaralho()
 }
 const montar=valor=>{const [t,v]=valor.split(':');return t==='i'?[...iniciais[+v][2]]:sortear(v)}
 function iniciar(revanche){
@@ -295,8 +444,8 @@ function iniciar(revanche){
 }
 function preparo(){
  if(panel.open)panel.close()
- $('bAjuda').hidden=false;$('ferramentas').hidden=true;$('jogo').hidden=true;$('preparo').hidden=false;window.scrollTo(0,0)
- $('regentes').children[pre.reg].focus()
+ $('bAjuda').hidden=false;$('ferramentas').hidden=true;$('jogo').hidden=true;$('preparo').hidden=false
+ mostrarEscolha()
 }
 
 // Mesa. Você fica de um lado e o rival do outro, com o Presente dos dois no centro.
@@ -890,7 +1039,7 @@ function ajuda(){
   '<li>Você compra uma carta e <b>escolhe uma da mão</b>. O rival escolhe ao mesmo tempo, em segredo.</li>'+
   '<li><b>Jogar agora</b> usa o efeito nesta rodada. Ao <b>Preparar Presságio</b>, você deixa a carta à vista do rival. Ela resolve na próxima rodada junto da carta que você jogar. Por ter esperado, você ganha '+bonus+' nessa rodada: é o <b>Presságio cumprido</b>.</li>'+
   '<li>Use <b>Fechar jogada</b> para confirmar. A rodada é contada passo a passo. Para pular, clique ou pressione Enter ou Espaço. No Menu, dá para deixar as animações rápidas e desligar o som. Confira o saldo e avance em <b>Próxima rodada</b>.</li>'+
-  '<li>As duas escolhas são <b>reveladas juntas</b> e os dois lados são calculados ao mesmo tempo. Ninguém age primeiro.</li></ol>'+
+  '<li>As duas escolhas são <b>reveladas juntas</b>. A conta segue sempre a mesma ordem: <b>poder do Regente, cartas, cura, golpes e custos</b>. Ninguém ataca primeiro: os dois golpes saem juntos e as duas vidas caem ao mesmo tempo.</li></ol>'+
   '<h3>O que as cartas fazem</h3>'+
   '<p>Os selos em cima de cada carta mostram o que ela soma nesta rodada. Um <b>selo aceso</b> avisa que a situação da rodada deixou o valor acima do normal da carta.</p><ul class="simbolos">'+
   '<li><i class="k dano">'+icone('blade')+'Dano</i> tira vida do Regente rival.</li>'+
