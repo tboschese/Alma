@@ -1,6 +1,6 @@
 // Baralhos iniciais do livro e composições dos testes de mesa. Os números são IDs de web/cartas.js.
 export const iniciais=[
- ['O Mago','Experimente resolver naipes diferentes juntos.',[0,3,5,8,16,18,21,25,29,33,37,40,42,44,49,52]],
+ ['O Mago','Experimente resolver naipes diferentes juntos.',[0,3,5,8,16,18,21,22,29,33,37,40,42,44,49,52]],
  ['O Imperador','Segure o ataque do rival e devolva o dano que bloquear.',[0,3,5,11,18,19,21,30,33,35,37,40,41,43,49,55]],
  ['O Sol','Cada cura vem com 1 de ataque. Recupere vida e pressione ao mesmo tempo.',[0,1,5,14,16,18,19,21,25,26,28,33,40,43,45,50]]
 ]

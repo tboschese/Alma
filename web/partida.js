@@ -1117,12 +1117,15 @@ function desenharEscolha(){
   configurarBotao('Fechar jogada')
   fechar.setAttribute('aria-description',nome(ui.sel)+(ui.momento==='agora'?', no Presente.':', como Presságio.'))
  }
+ // A linha de apoio. O Presságio do rival está à vista na mesa: quem prepara agora recebe as duas cartas dele sem se defender.
  if(ui.troca!=null){
   dica.innerHTML='<b>Salto de fé.</b> '+cor('Vale 1 de escudo')+'. '
   const b=el('button',null,'Desfazer troca')
   b.onclick=()=>trocar(null)
   dica.append(b)
- }else dica.textContent=ui.sel!=null?'Toque na carta que está na mesa para mudar de ideia.':S.extra?'Rodada extra: só se joga no Presente.':
+ }else if(ui.sel==null&&!S.extra&&S.b.omen>=0&&S.a.omen<0)dica.innerHTML='<b>O rival cumpre um Presságio:</b> vêm duas cartas dele.'
+ else dica.textContent=ui.sel!=null?'Toque na carta que está na mesa para mudar de ideia.':S.extra?'Rodada extra: só se joga no Presente.':
+  S.a.omen>=0&&S.b.omen>=0?'Os dois Presságios resolvem nesta rodada.':
   S.a.omen>=0?'Seu Presságio resolve junto da carta que você jogar.':'Abra uma carta para ler e decidir quando jogar.'
 }
 function desenhar(){

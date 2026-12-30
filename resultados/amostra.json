@@ -111,14 +111,14 @@
         "final": [
           {
             "reg": 0,
-            "hp": 15,
+            "hp": 16,
             "guard": 0,
             "hurt": true,
             "mask": 5,
             "last": 1,
             "spent": false,
             "omen": -1,
-            "damage": 5,
+            "damage": 4,
             "block": 8,
             "reflected": 0,
             "attack": 8,
@@ -139,7 +139,7 @@
             "damage": 7,
             "block": 1,
             "reflected": 0,
-            "attack": 13,
+            "attack": 12,
             "heal": 0,
             "transfer": 0,
             "loss": 0,
@@ -164,7 +164,7 @@
         "final": [
           {
             "reg": 0,
-            "hp": 15,
+            "hp": 16,
             "guard": 0,
             "hurt": false,
             "mask": 5,
@@ -217,7 +217,7 @@
         "final": [
           {
             "reg": 0,
-            "hp": 18,
+            "hp": 19,
             "guard": 0,
             "hurt": false,
             "mask": 7,
@@ -270,7 +270,7 @@
         "final": [
           {
             "reg": 0,
-            "hp": 18,
+            "hp": 19,
             "guard": 0,
             "hurt": false,
             "mask": 7,
@@ -323,7 +323,7 @@
         "final": [
           {
             "reg": 0,
-            "hp": 14,
+            "hp": 15,
             "guard": 0,
             "hurt": true,
             "mask": 15,
@@ -333,7 +333,7 @@
             "damage": 4,
             "block": 4,
             "reflected": 0,
-            "attack": 11,
+            "attack": 10,
             "heal": 0,
             "transfer": 0,
             "loss": 0,
@@ -341,14 +341,14 @@
           },
           {
             "reg": 1,
-            "hp": 14,
+            "hp": 15,
             "guard": 0,
             "hurt": true,
             "mask": 15,
             "last": 4,
             "spent": false,
             "omen": -1,
-            "damage": 3,
+            "damage": 2,
             "block": 8,
             "reflected": 0,
             "attack": 8,
@@ -376,7 +376,7 @@
         "final": [
           {
             "reg": 0,
-            "hp": 11,
+            "hp": 12,
             "guard": 0,
             "hurt": true,
             "mask": 15,
@@ -394,7 +394,7 @@
           },
           {
             "reg": 1,
-            "hp": 17,
+            "hp": 18,
             "guard": 0,
             "hurt": false,
             "mask": 15,
@@ -429,7 +429,7 @@
         "final": [
           {
             "reg": 0,
-            "hp": 11,
+            "hp": 12,
             "guard": 0,
             "hurt": false,
             "mask": 15,
@@ -447,7 +447,7 @@
           },
           {
             "reg": 1,
-            "hp": 4,
+            "hp": 5,
             "guard": 0,
             "hurt": true,
             "mask": 15,
@@ -482,7 +482,7 @@
         "final": [
           {
             "reg": 0,
-            "hp": 7,
+            "hp": 8,
             "guard": 0,
             "hurt": true,
             "mask": 15,
@@ -500,7 +500,7 @@
           },
           {
             "reg": 1,
-            "hp": 4,
+            "hp": 5,
             "guard": 0,
             "hurt": false,
             "mask": 15,
@@ -527,59 +527,6 @@
           "swap": false
         },
         "b": {
-          "now": 25,
-          "fore": -1,
-          "set": -1,
-          "swap": false
-        },
-        "final": [
-          {
-            "reg": 0,
-            "hp": 5,
-            "guard": 0,
-            "hurt": true,
-            "mask": 15,
-            "last": 1,
-            "spent": false,
-            "omen": -1,
-            "damage": 2,
-            "block": 0,
-            "reflected": 0,
-            "attack": 3,
-            "heal": 0,
-            "transfer": 0,
-            "loss": 0,
-            "fatigue": 0
-          },
-          {
-            "reg": 1,
-            "hp": 3,
-            "guard": 0,
-            "hurt": true,
-            "mask": 15,
-            "last": 2,
-            "spent": false,
-            "omen": -1,
-            "damage": 3,
-            "block": 0,
-            "reflected": 0,
-            "attack": 2,
-            "heal": 2,
-            "transfer": 0,
-            "loss": 0,
-            "fatigue": 0
-          }
-        ]
-      },
-      {
-        "rodada": 11,
-        "a": {
-          "now": 44,
-          "fore": -1,
-          "set": -1,
-          "swap": false
-        },
-        "b": {
           "now": 11,
           "fore": -1,
           "set": -1,
@@ -588,11 +535,11 @@
         "final": [
           {
             "reg": 0,
-            "hp": 1,
+            "hp": 3,
             "guard": 0,
             "hurt": true,
             "mask": 15,
-            "last": 8,
+            "last": 1,
             "spent": false,
             "omen": -1,
             "damage": 5,
@@ -606,7 +553,7 @@
           },
           {
             "reg": 1,
-            "hp": 1,
+            "hp": 2,
             "guard": 0,
             "hurt": true,
             "mask": 15,
@@ -625,7 +572,7 @@
         ]
       },
       {
-        "rodada": 12,
+        "rodada": 11,
         "a": {
           "now": 24,
           "fore": -1,
@@ -641,7 +588,7 @@
         "final": [
           {
             "reg": 0,
-            "hp": 0,
+            "hp": 2,
             "guard": 0,
             "hurt": true,
             "mask": 15,
@@ -659,7 +606,7 @@
           },
           {
             "reg": 1,
-            "hp": -1,
+            "hp": 0,
             "guard": 0,
             "hurt": true,
             "mask": 15,
@@ -679,6 +626,6 @@
       }
     ],
     "res": 1,
-    "end": "extra"
+    "end": "queda"
   }
 ]

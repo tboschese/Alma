@@ -20,7 +20,7 @@ O jogo revela as decisões ao mesmo tempo e calcula os dois lados juntos. Se ape
 
 **Terceira revisão.** Nove cartas nunca eram a melhor escolha: em qualquer situação, outra carta fazia o mesmo ou mais. Quinze cartas mudaram, quase sempre em 1 ponto no que a condição paga. Memória das Águas, Poço das Estrelas, Sete Miragens, Cofre Selado, Fortaleza Antiga, Sentinela, Rei de Pedra, Brasa Viva, Rei da Forja, Rainha do Luto, Aprendiz de Fogo e Água Parada ganharam 1, e a Tocha da Vitória ganhou 2 de escudo. Três Flechas e Círculo de Cinzas passaram a causar 4 de dano como Presságio. Três Regentes foram ajustados: o Giro da Roda da Fortuna dá 2 de escudo, o Pacto dos Enamorados traz também 1 de escudo e a Vigília da Sacerdotisa só vale quando ela ataca. Os três baralhos para começar foram refeitos e agora se enfrentam em igualdade.
 
-**Quarta revisão.** Preparar um Presságio era quase sempre a melhor jogada, e a escolha da rodada ficava óbvia. Agora os dois caminhos têm preço. O Presságio cumprido passou a valer 2 de ataque e 1 de escudo, e quem prepara fica de **guarda baixa**: o golpe que receber naquela rodada causa 1 a mais. Vinte cartas mudaram. Dez foram reescritas para pagar pelo momento em que são jogadas, com duas expressões novas: **Sozinha** paga quem joga sem Presságio e **Contra** um naipe paga quem lê o que o rival vai resolver. Elas se juntam a **Como Presságio**, que já pagava quem espera. As outras dez tiveram os números ajustados. Sete Regentes foram ajustados: Os Enamorados, A Força, A Roda da Fortuna, O Enforcado, O Diabo, que agora começa com 18 de vida, A Estrela e O Julgamento, que volta com 2. O Eclipse passou a fechar a rodada: se as cartas já derrubaram alguém, ele não cai, e vence quem derrubou o rival primeiro.
+**Quarta revisão.** Preparar um Presságio era quase sempre a melhor jogada, e a escolha da rodada ficava óbvia. Agora os dois caminhos têm preço. O Presságio cumprido passou a valer 2 de ataque e 1 de escudo, e quem prepara fica de **guarda baixa**: o golpe que receber naquela rodada causa 1 a mais. Dezenove cartas mudaram. Dez foram reescritas para pagar pelo momento em que são jogadas, com duas expressões novas: **Sozinha** paga quem joga sem Presságio e **Contra** um naipe paga quem lê o que o rival vai resolver. Elas se juntam a **Como Presságio**, que já pagava quem espera. As outras nove tiveram os números ajustados. Sete Regentes foram ajustados: Os Enamorados, A Força, A Roda da Fortuna, O Enforcado, O Diabo, que agora começa com 18 de vida, A Estrela e O Julgamento, que volta com 2. O Eclipse passou a fechar a rodada: se as cartas já derrubaram alguém, ele não cai, e vence quem derrubou o rival primeiro.
 
 ## 2. O que fica à vista
 
@@ -147,7 +147,7 @@ Amplificação, ruptura e combinações de naipes.
 | Oito de Paus | Cometa | Causa 3 de dano. Como Presságio, causa 5. |
 | Nove de Paus | Fênix | Causa 3 de dano. Com 10 de vida ou menos, recupera 2 de vida. |
 | Dez de Paus | Pira | Causa 5 de dano. Você perde 1 de vida. |
-| Valete de Paus | Aprendiz de Fogo | Causa 3 de dano. Se vier com Espadas, causa 6. |
+| Valete de Paus | Aprendiz de Fogo | Causa 3 de dano. Se vier com Espadas, causa 5. |
 | Cavaleiro de Paus | Cavaleiro do Vento | Causa 3 de dano. Sozinha, causa 4 e ignora todo o escudo. |
 | Rainha de Paus | Rainha das Cinzas | Causa 3 de dano. Com os quatro naipes no seu Passado, causa 5. |
 | Rei de Paus | Rei da Forja | Causa 3 de dano. Se vier com Ouros, causa 6. |
@@ -211,7 +211,7 @@ A informação pública na escolha da rodada 4 é o Fogo Profano e o poder da Sa
 **O Mago** · Experimente resolver naipes diferentes juntos.
 
 - Espadas (4) — Flecha Noturna, Guarda da Alvorada, Lâmina da Vingança, Juramento de Sangue.
-- Copas (4) — Brinde dos Três, Taça Partida, Maré Lunar, Cavaleiro da Bruma.
+- Copas (4) — Brinde dos Três, Taça Partida, Maré Lunar, Poço das Estrelas.
 - Ouros (4) — Moeda de Duas Faces, Armadura de Espinhos, Fortaleza Antiga, Rainha do Jardim.
 - Paus (4) — Brasa Viva, Fornalha, Cometa, Aprendiz de Fogo.
 

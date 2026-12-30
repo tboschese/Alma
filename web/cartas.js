@@ -65,7 +65,7 @@ c('Círculo de Cinzas','Concede 2 de escudo e causa 2 de dano. Como Presságio, 
 c('Cometa','Causa 3 de dano. Como Presságio, causa 5.',s=>atk(s.fore?5:3))
 c('Fênix','Causa 3 de dano. Com 10 de vida ou menos, recupera 2 de vida.',s=>({a:3,h:s.hp<=10?2:0}))
 c('Pira','Causa 5 de dano. Você perde 1 de vida.',()=>({a:5,d:1}))
-c('Aprendiz de Fogo','Causa 3 de dano. Se vier com Espadas, causa 6.',s=>atk(s.other===0?6:3))
+c('Aprendiz de Fogo','Causa 3 de dano. Se vier com Espadas, causa 5.',s=>atk(s.other===0?5:3))
 c('Cavaleiro do Vento','Causa 3 de dano. Sozinha, causa 4 e ignora todo o escudo.',s=>s.single?{a:4,p:99}:atk(3))
 c('Rainha das Cinzas','Causa 3 de dano. Com os quatro naipes no seu Passado, causa 5.',s=>atk(s.suits===4?5:3))
 c('Rei da Forja','Causa 3 de dano. Se vier com Ouros, causa 6.',s=>atk(s.other===2?6:3))
