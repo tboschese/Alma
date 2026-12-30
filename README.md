@@ -72,6 +72,8 @@ As regras completas, com os 78 textos e a ordem de cálculo, estão no [livro de
 
 - **Partida contra o rival automático.** Um duelo completo, com trilho de fases e ajuda *Como jogar*. A mesa cabe inteira na tela, sem rolagem, do celular ao monitor: você de um lado, o rival do outro, o Presente dos dois no centro e, nas pontas, a pilha do Passado, que abre para rever as cartas jogadas, e o lugar onde o Presságio espera. Um toque abre a carta: a pintura grande, o efeito, uma frase dela e os dois momentos da jogada, cada um com a previsão do que soma. A carta escolhida sai da mão e vai para a mesa, e um toque nela deixa mudar de ideia até a jogada ser fechada. Por fora das cartas, selos mostram o ataque, o escudo, a cura e o custo daquela rodada. Ao fechar a jogada, a rodada é encenada passo a passo: as cartas viram, somam ataque, escudo e cura, golpeiam, e a vida de cada Regente muda à vista, com uma frase dizendo o que aconteceu. Depois o saldo da rodada fica na mesa, com os ataques, o que foi bloqueado e a vida antes e depois, e o duelo termina numa tela de vitória, derrota ou empate, com a revanche a um toque. Dá para pular a encenação com um clique e para deixar as animações rápidas no Menu. Efeitos sonoros de carta, lâmina e metal acompanham cada passo, e o Menu desliga o som. O rival tem três níveis, Aprendiz, Adepto e Mestre: decide só com o que está à vista, imagina o que você pode ter na mão e leva um instante para pensar. O botão **Aceitar destino** entrega o duelo a qualquer momento.
 - **Os 22 Regentes ilustrados**, cada um com seu poder.
+- **Um baralho pronto por Regente.** No modo *Baralhos do livro*, cada um dos 22 Regentes traz 16 cartas montadas em volta do poder dele, e o rival joga com o baralho do Regente dele. O botão *Sortear* escolhe o Regente por você.
+- **Cartas que viram a rodada.** A Emboscada adia o Presságio do rival, a Memória das Águas repete a sua última carta e o Espelho de Bronze copia o Presságio que o rival resolve. A Lâmina da Vingança devolve o dano que você sofreu na rodada anterior, e A Lua esconde o Presságio até a hora de resolver.
 - **Quatro cenários.** A tela de título e cada duelo sorteiam a pintura do fundo: O Vale, O Estuário, A Colina das Lanternas ou O Passo. Nas Opções do duelo dá para fixar um.
 - **Vitrine.** A escolha da rodada 4 entre usar a Lâmina da Vingança agora ou como Presságio, o catálogo pesquisável dos 78 arcanos e os estudos de direção de arte.
 - **Oráculo.** Uma leitura tradicional de tarô, à parte do duelo e sem vencedor. Tire uma carta ou três (Passado, Presente e Futuro), só com os 22 Maiores ou com os 78 arcanos. Cada carta traz palavras-chave e um texto curto. Com as três cartas abertas, uma IA pode escrever a leitura das três juntas, à luz da sua pergunta. Nada é guardado.
@@ -84,7 +86,7 @@ ALMA é um protótipo em teste, e não um jogo pronto.
 
 - **Ainda não há duelo entre duas pessoas.** Não existe servidor de partidas nem fila. Hoje se joga contra um rival automático. O Mestre repara no seu jeito de jogar ao longo do duelo, mas nenhum nível aprende de uma partida para a outra.
 - **As pinturas estão sendo refeitas, uma por carta.** Dezoito cartas já têm a pintura nova, em tamanho cheio: oito Regentes e dez Menores. Os outros 14 Regentes e dois Menores ainda vêm das pranchas antigas, e 44 dos 56 Menores usam a pintura do naipe.
-- **O balanceamento passou por quatro revisões, só em simulação.** Os poderes dos Regentes foram reescritos para caber em uma frase, e a faixa de pontos entre eles, com o Eclipse, caiu de 38,5%–64,7% para 46,3%–54,5%. A segunda revisão trouxe o Presságio cumprido, porque preparar quase nunca compensava contra um rival mais atento. A terceira mexeu em quinze cartas, nove delas sempre piores que outra, e refez os três baralhos do livro para se enfrentarem em igualdade. A quarta deu preço aos dois caminhos da escolha, porque preparar tinha virado quase sempre a melhor jogada: o Presságio cumprido vale mais, quem prepara fica de guarda baixa, e dez cartas passaram a pagar pelo momento em que são jogadas, com as palavras *Sozinha* e *Contra* um naipe. Os números estão no [relatório de testes](ALMA-Testes-v0.3.md), vêm de um agente limitado e ainda pedem partidas entre pessoas.
+- **O balanceamento passou por cinco revisões, só em simulação.** Os poderes dos Regentes foram reescritos para caber em uma frase, e a faixa de pontos entre eles, com o Eclipse, caiu de 38,5%–64,7% para 44,8%–54,5%. A segunda revisão trouxe o Presságio cumprido, porque preparar quase nunca compensava contra um rival mais atento. A terceira mexeu em quinze cartas, nove delas sempre piores que outra, e refez os três baralhos do livro para se enfrentarem em igualdade. A quarta deu preço aos dois caminhos da escolha, porque preparar tinha virado quase sempre a melhor jogada: o Presságio cumprido vale mais, quem prepara fica de guarda baixa, e dez cartas passaram a pagar pelo momento em que são jogadas, com as palavras *Sozinha* e *Contra* um naipe. A quinta trocou as contas parecidas por efeitos que criam viradas: 21 cartas e 13 Regentes foram reescritos, sem regra nova na rodada, e cada Regente ganhou um baralho pronto. Os 22 baralhos ficam entre 47% e 52% dos pontos uns contra os outros. O Mago, que não mudou, virou o Regente mais fraco e é o próximo a rever. Os números estão no [relatório de testes](ALMA-Testes-v0.3.md), vêm de um agente limitado e ainda pedem partidas entre pessoas.
 - **Ainda não há música.** A partida tem efeitos sonoros, mas não tem trilha nem toques próprios de cura, vitória e derrota.
 - **O Oráculo é simples.** Não há cartas invertidas nem tiragens maiores.
 - **A leitura com IA depende do seu computador.** Ela não usa chave de API: o servidor local chama o [Claude Code](https://claude.com/claude-code) instalado e logado na sua máquina, e gasta o uso dessa conta. As três cartas e a pergunta são enviadas ao Claude. Sem o Claude Code, o resto do Oráculo funciona igual.
@@ -95,12 +97,12 @@ ALMA é um protótipo em teste, e não um jogo pronto.
 | Documento | O que traz |
 | --- | --- |
 | [ALMA-Regras-v0.3.md](ALMA-Regras-v0.3.md) | Livro de regras: sequência da rodada, cálculo dos efeitos, os 56 Menores, os 22 Regentes, vitória e empate. |
-| [ALMA-Testes-v0.3.md](ALMA-Testes-v0.3.md) | Relatório dos testes de mesa: 73.152 duelos simulados e 17.888.640 configurações de resolução verificadas. |
+| [ALMA-Testes-v0.3.md](ALMA-Testes-v0.3.md) | Relatório dos testes de mesa: 119.352 duelos simulados e 17.888.640 configurações de resolução verificadas. |
 | [DIRECAO-DE-ARTE.md](DIRECAO-DE-ARTE.md) | A direção *Após a batalha*: pintura, leitura na mesa e como acrescentar uma carta. |
 
 ```bash
 npm test            # regras, partidas completas contra o agente, frases das cartas, Oráculo e diário
-npm run verificar   # repete a bateria de mesa, os duelos, o livro e o relatório
+npm run verificar   # repete a bateria de mesa, os duelos, os baralhos prontos, o livro e o relatório
 ```
 
 `npm run verificar` sobrescreve a pasta `resultados/`. Para outra semente, use `SEED=123 npm run verificar`.
@@ -128,7 +130,7 @@ Tudo é HTML, CSS e JavaScript puro, em módulos ES, na pasta `web/`.
 | `web/roteiro.js` | A rodada resolvida contada em atos, na ordem em que a vida muda. Sem tela e coberto por testes. |
 | `web/coreografia.js` | Encena esses atos na mesa: cartas, selos de ataque e escudo, golpes e barras de vida. |
 | `web/bot.js` | Os quatro agentes dos testes de mesa e o rival da partida, em três níveis. |
-| `web/baralhos.js` | Baralhos iniciais do livro e composições sorteadas. |
+| `web/baralhos.js` | Os 22 baralhos prontos do livro, um por Regente, e as composições sorteadas. |
 | `web/partida.html`, `.css`, `.js` | A partida jogável: preparo, carta aberta, palco da rodada e janelas. |
 | `web/mesa.css` | A mesa, a mão, o rodapé de fases e o saldo da rodada, em medidas que acompanham o tamanho da tela. |
 | `web/eclipse.js`, `eclipse.css`, `eclipse.webp` | O Eclipse na mesa: o aviso das rodadas que faltam, a abertura na rodada 9 e a cobrança. |
@@ -145,7 +147,7 @@ Tudo é HTML, CSS e JavaScript puro, em módulos ES, na pasta `web/`.
 | `web/arte.js`, `web/cartas/` | Qual pintura cada carta usa: a própria, em `web/cartas/`, ou o recorte das pranchas antigas. O verso das cartas também fica ali. |
 | `arte/` | Diários de produção das pinturas e do logo, com os pedidos usados. |
 | `livro.js` | Gera o livro de regras a partir do catálogo. Edite o gerador, e não o arquivo gerado. |
-| `testes/` | Casos de resultado esperado, partidas completas, varredura por simetria, duelos e relatório. |
+| `testes/` | Casos de resultado esperado, partidas completas, varredura por simetria, duelos, baralhos prontos e relatório. |
 | `resultados/` | Planilhas e resumos da última bateria de testes. |
 | `oraculo-ia.js` | Monta o pedido da leitura com IA e chama o Claude Code local, sem ferramentas. |
 | `diario-partidas.js`, `partidas.js` | Guardam e leem o diário em `dados/` e montam o relatório de `npm run partidas`. |

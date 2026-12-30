@@ -1,0 +1,274 @@
+{
+ "semente": 29122026,
+ "duelosPorPar": 200,
+ "duelos": 46200,
+ "pares": 231,
+ "fora2575": 0,
+ "fora3070": 3,
+ "linhas": [
+  {
+   "regente": "O Louco",
+   "pontos": 50.98,
+   "pior": [
+    "Os Enamorados",
+    41.75
+   ],
+   "melhor": [
+    "A Roda da Fortuna",
+    63
+   ]
+  },
+  {
+   "regente": "O Mago",
+   "pontos": 50.19,
+   "pior": [
+    "O Eremita",
+    30.75
+   ],
+   "melhor": [
+    "A Roda da Fortuna",
+    64.5
+   ]
+  },
+  {
+   "regente": "A Sacerdotisa",
+   "pontos": 49.73,
+   "pior": [
+    "O Hierofante",
+    37.25
+   ],
+   "melhor": [
+    "O Eremita",
+    63.75
+   ]
+  },
+  {
+   "regente": "A Imperatriz",
+   "pontos": 50.21,
+   "pior": [
+    "A Justiça",
+    29.75
+   ],
+   "melhor": [
+    "A Lua",
+    65.5
+   ]
+  },
+  {
+   "regente": "O Imperador",
+   "pontos": 51.74,
+   "pior": [
+    "A Torre",
+    37
+   ],
+   "melhor": [
+    "A Estrela",
+    61.25
+   ]
+  },
+  {
+   "regente": "O Hierofante",
+   "pontos": 48.98,
+   "pior": [
+    "A Morte",
+    35
+   ],
+   "melhor": [
+    "A Sacerdotisa",
+    62.75
+   ]
+  },
+  {
+   "regente": "Os Enamorados",
+   "pontos": 49.54,
+   "pior": [
+    "O Enforcado",
+    32
+   ],
+   "melhor": [
+    "A Lua",
+    67
+   ]
+  },
+  {
+   "regente": "O Carro",
+   "pontos": 50.19,
+   "pior": [
+    "A Lua",
+    35
+   ],
+   "melhor": [
+    "O Eremita",
+    71
+   ]
+  },
+  {
+   "regente": "A Força",
+   "pontos": 49.89,
+   "pior": [
+    "O Julgamento",
+    39
+   ],
+   "melhor": [
+    "Os Enamorados",
+    62.5
+   ]
+  },
+  {
+   "regente": "O Eremita",
+   "pontos": 49.68,
+   "pior": [
+    "A Roda da Fortuna",
+    26
+   ],
+   "melhor": [
+    "O Julgamento",
+    70
+   ]
+  },
+  {
+   "regente": "A Roda da Fortuna",
+   "pontos": 49.55,
+   "pior": [
+    "O Mago",
+    35.5
+   ],
+   "melhor": [
+    "O Eremita",
+    74
+   ]
+  },
+  {
+   "regente": "A Justiça",
+   "pontos": 50.98,
+   "pior": [
+    "O Eremita",
+    30.25
+   ],
+   "melhor": [
+    "A Imperatriz",
+    70.25
+   ]
+  },
+  {
+   "regente": "O Enforcado",
+   "pontos": 48.79,
+   "pior": [
+    "A Estrela",
+    35.5
+   ],
+   "melhor": [
+    "Os Enamorados",
+    68
+   ]
+  },
+  {
+   "regente": "A Morte",
+   "pontos": 48.39,
+   "pior": [
+    "A Imperatriz",
+    36.5
+   ],
+   "melhor": [
+    "O Hierofante",
+    65
+   ]
+  },
+  {
+   "regente": "A Temperança",
+   "pontos": 50.29,
+   "pior": [
+    "A Roda da Fortuna",
+    35.25
+   ],
+   "melhor": [
+    "A Lua",
+    63.5
+   ]
+  },
+  {
+   "regente": "O Diabo",
+   "pontos": 50.86,
+   "pior": [
+    "A Estrela",
+    38
+   ],
+   "melhor": [
+    "O Eremita",
+    67.25
+   ]
+  },
+  {
+   "regente": "A Torre",
+   "pontos": 49.93,
+   "pior": [
+    "O Enforcado",
+    34.5
+   ],
+   "melhor": [
+    "O Imperador",
+    63
+   ]
+  },
+  {
+   "regente": "A Estrela",
+   "pontos": 50.3,
+   "pior": [
+    "O Imperador",
+    38.75
+   ],
+   "melhor": [
+    "O Enforcado",
+    64.5
+   ]
+  },
+  {
+   "regente": "A Lua",
+   "pontos": 47.07,
+   "pior": [
+    "Os Enamorados",
+    33
+   ],
+   "melhor": [
+    "O Carro",
+    65
+   ]
+  },
+  {
+   "regente": "O Sol",
+   "pontos": 50.83,
+   "pior": [
+    "Os Enamorados",
+    36
+   ],
+   "melhor": [
+    "O Enforcado",
+    62
+   ]
+  },
+  {
+   "regente": "O Julgamento",
+   "pontos": 50.63,
+   "pior": [
+    "O Eremita",
+    30
+   ],
+   "melhor": [
+    "A Torre",
+    64.25
+   ]
+  },
+  {
+   "regente": "O Mundo",
+   "pontos": 51.27,
+   "pior": [
+    "A Torre",
+    40.75
+   ],
+   "melhor": [
+    "O Eremita",
+    61
+   ]
+  }
+ ]
+}

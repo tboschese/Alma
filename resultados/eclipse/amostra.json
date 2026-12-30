@@ -65,6 +65,8 @@
             "last": 0,
             "spent": false,
             "omen": 37,
+            "lastId": -1,
+            "embalo": 0,
             "damage": 0,
             "block": 0,
             "reflected": 0,
@@ -72,7 +74,8 @@
             "heal": 0,
             "transfer": 0,
             "loss": 0,
-            "fatigue": 0
+            "fatigue": 0,
+            "poupado": 0
           },
           {
             "reg": 1,
@@ -83,6 +86,8 @@
             "last": 0,
             "spent": false,
             "omen": 52,
+            "lastId": -1,
+            "embalo": 0,
             "damage": 0,
             "block": 0,
             "reflected": 0,
@@ -90,20 +95,21 @@
             "heal": 0,
             "transfer": 0,
             "loss": 0,
-            "fatigue": 0
+            "fatigue": 0,
+            "poupado": 0
           }
         ]
       },
       {
         "rodada": 2,
         "a": {
-          "now": 3,
+          "now": 1,
           "fore": 37,
           "set": -1,
           "swap": false
         },
         "b": {
-          "now": 13,
+          "now": 11,
           "fore": 52,
           "set": -1,
           "swap": false
@@ -111,21 +117,24 @@
         "final": [
           {
             "reg": 0,
-            "hp": 16,
+            "hp": 14,
             "guard": 0,
             "hurt": true,
             "mask": 5,
             "last": 1,
             "spent": false,
             "omen": -1,
-            "damage": 4,
-            "block": 8,
+            "lastId": 1,
+            "embalo": 0,
+            "damage": 6,
+            "block": 7,
             "reflected": 0,
             "attack": 8,
             "heal": 0,
             "transfer": 0,
             "loss": 0,
-            "fatigue": 0
+            "fatigue": 0,
+            "poupado": 0
           },
           {
             "reg": 1,
@@ -136,14 +145,17 @@
             "last": 1,
             "spent": false,
             "omen": -1,
+            "lastId": 11,
+            "embalo": 0,
             "damage": 7,
             "block": 1,
             "reflected": 0,
-            "attack": 12,
+            "attack": 13,
             "heal": 0,
             "transfer": 0,
             "loss": 0,
-            "fatigue": 0
+            "fatigue": 0,
+            "poupado": 0
           }
         ]
       },
@@ -152,7 +164,7 @@
         "a": {
           "now": -1,
           "fore": -1,
-          "set": 1,
+          "set": 24,
           "swap": false
         },
         "b": {
@@ -164,13 +176,15 @@
         "final": [
           {
             "reg": 0,
-            "hp": 16,
+            "hp": 14,
             "guard": 0,
             "hurt": false,
             "mask": 5,
             "last": 1,
             "spent": false,
-            "omen": 1,
+            "omen": 24,
+            "lastId": 1,
+            "embalo": 0,
             "damage": 0,
             "block": 0,
             "reflected": 0,
@@ -178,7 +192,8 @@
             "heal": 0,
             "transfer": 0,
             "loss": 0,
-            "fatigue": 0
+            "fatigue": 0,
+            "poupado": 0
           },
           {
             "reg": 1,
@@ -189,6 +204,8 @@
             "last": 1,
             "spent": false,
             "omen": 37,
+            "lastId": 11,
+            "embalo": 0,
             "damage": 0,
             "block": 0,
             "reflected": 0,
@@ -196,7 +213,8 @@
             "heal": 0,
             "transfer": 0,
             "loss": 0,
-            "fatigue": 0
+            "fatigue": 0,
+            "poupado": 0
           }
         ]
       },
@@ -204,12 +222,12 @@
         "rodada": 4,
         "a": {
           "now": 35,
-          "fore": 26,
+          "fore": 24,
           "set": -1,
-          "swap": true
+          "swap": false
         },
         "b": {
-          "now": 14,
+          "now": 13,
           "fore": 37,
           "set": -1,
           "swap": false
@@ -217,39 +235,45 @@
         "final": [
           {
             "reg": 0,
-            "hp": 19,
+            "hp": 14,
             "guard": 0,
-            "hurt": false,
+            "hurt": true,
             "mask": 7,
             "last": 4,
             "spent": false,
             "omen": -1,
-            "damage": 0,
-            "block": 6,
+            "lastId": 35,
+            "embalo": 0,
+            "damage": 3,
+            "block": 7,
             "reflected": 0,
             "attack": 2,
             "heal": 3,
             "transfer": 0,
             "loss": 0,
-            "fatigue": 0
+            "fatigue": 0,
+            "poupado": 0
           },
           {
             "reg": 1,
-            "hp": 17,
+            "hp": 13,
             "guard": 0,
             "hurt": false,
-            "mask": 15,
-            "last": 2,
+            "mask": 13,
+            "last": 1,
             "spent": false,
             "omen": -1,
+            "lastId": 13,
+            "embalo": 0,
             "damage": 0,
             "block": 2,
             "reflected": 0,
-            "attack": 6,
-            "heal": 4,
+            "attack": 10,
+            "heal": 0,
             "transfer": 0,
             "loss": 0,
-            "fatigue": 0
+            "fatigue": 0,
+            "poupado": 0
           }
         ]
       },
@@ -264,19 +288,21 @@
         "b": {
           "now": -1,
           "fore": -1,
-          "set": 42,
+          "set": 14,
           "swap": false
         },
         "final": [
           {
             "reg": 0,
-            "hp": 19,
+            "hp": 14,
             "guard": 0,
             "hurt": false,
             "mask": 7,
             "last": 4,
             "spent": false,
             "omen": 49,
+            "lastId": 35,
+            "embalo": 0,
             "damage": 0,
             "block": 0,
             "reflected": 0,
@@ -284,17 +310,20 @@
             "heal": 0,
             "transfer": 0,
             "loss": 0,
-            "fatigue": 0
+            "fatigue": 0,
+            "poupado": 0
           },
           {
             "reg": 1,
-            "hp": 17,
+            "hp": 13,
             "guard": 0,
             "hurt": false,
-            "mask": 15,
-            "last": 2,
+            "mask": 13,
+            "last": 1,
             "spent": false,
-            "omen": 42,
+            "omen": 14,
+            "lastId": 13,
+            "embalo": 0,
             "damage": 0,
             "block": 0,
             "reflected": 0,
@@ -302,7 +331,8 @@
             "heal": 0,
             "transfer": 0,
             "loss": 0,
-            "fatigue": 0
+            "fatigue": 0,
+            "poupado": 0
           }
         ]
       },
@@ -310,12 +340,130 @@
         "rodada": 6,
         "a": {
           "now": 52,
-          "fore": 1,
+          "fore": 49,
           "set": -1,
-          "swap": true
+          "swap": false
         },
         "b": {
           "now": 38,
+          "fore": 14,
+          "set": -1,
+          "swap": false
+        },
+        "final": [
+          {
+            "reg": 0,
+            "hp": 12,
+            "guard": 0,
+            "hurt": true,
+            "mask": 15,
+            "last": 8,
+            "spent": false,
+            "omen": -1,
+            "lastId": 52,
+            "embalo": 0,
+            "damage": 2,
+            "block": 1,
+            "reflected": 0,
+            "attack": 12,
+            "heal": 0,
+            "transfer": 0,
+            "loss": 0,
+            "fatigue": 0,
+            "poupado": 0
+          },
+          {
+            "reg": 1,
+            "hp": 13,
+            "guard": 0,
+            "hurt": true,
+            "mask": 15,
+            "last": 4,
+            "spent": false,
+            "omen": -1,
+            "lastId": 38,
+            "embalo": 0,
+            "damage": 4,
+            "block": 8,
+            "reflected": 0,
+            "attack": 3,
+            "heal": 4,
+            "transfer": 0,
+            "loss": 0,
+            "fatigue": 0,
+            "poupado": 0
+          }
+        ]
+      },
+      {
+        "rodada": 7,
+        "a": {
+          "now": -1,
+          "fore": -1,
+          "set": 16,
+          "swap": false
+        },
+        "b": {
+          "now": -1,
+          "fore": -1,
+          "set": 42,
+          "swap": false
+        },
+        "final": [
+          {
+            "reg": 0,
+            "hp": 12,
+            "guard": 0,
+            "hurt": false,
+            "mask": 15,
+            "last": 8,
+            "spent": false,
+            "omen": 16,
+            "lastId": 52,
+            "embalo": 0,
+            "damage": 0,
+            "block": 0,
+            "reflected": 0,
+            "attack": 0,
+            "heal": 0,
+            "transfer": 0,
+            "loss": 0,
+            "fatigue": 0,
+            "poupado": 0
+          },
+          {
+            "reg": 1,
+            "hp": 13,
+            "guard": 0,
+            "hurt": false,
+            "mask": 15,
+            "last": 4,
+            "spent": false,
+            "omen": 42,
+            "lastId": 38,
+            "embalo": 0,
+            "damage": 0,
+            "block": 0,
+            "reflected": 0,
+            "attack": 0,
+            "heal": 0,
+            "transfer": 0,
+            "loss": 0,
+            "fatigue": 0,
+            "poupado": 0
+          }
+        ]
+      },
+      {
+        "rodada": 8,
+        "a": {
+          "now": 38,
+          "fore": 16,
+          "set": -1,
+          "swap": false
+        },
+        "b": {
+          "now": 25,
           "fore": 42,
           "set": -1,
           "swap": false
@@ -325,209 +473,174 @@
             "reg": 0,
             "hp": 15,
             "guard": 0,
-            "hurt": true,
-            "mask": 15,
-            "last": 8,
-            "spent": false,
-            "omen": -1,
-            "damage": 4,
-            "block": 4,
-            "reflected": 0,
-            "attack": 10,
-            "heal": 0,
-            "transfer": 0,
-            "loss": 0,
-            "fatigue": 0
-          },
-          {
-            "reg": 1,
-            "hp": 15,
-            "guard": 0,
-            "hurt": true,
+            "hurt": false,
             "mask": 15,
             "last": 4,
             "spent": false,
             "omen": -1,
-            "damage": 2,
-            "block": 8,
-            "reflected": 0,
-            "attack": 8,
-            "heal": 0,
-            "transfer": 0,
-            "loss": 0,
-            "fatigue": 0
-          }
-        ]
-      },
-      {
-        "rodada": 7,
-        "a": {
-          "now": -1,
-          "fore": -1,
-          "set": 49,
-          "swap": false
-        },
-        "b": {
-          "now": 18,
-          "fore": -1,
-          "set": -1,
-          "swap": false
-        },
-        "final": [
-          {
-            "reg": 0,
-            "hp": 12,
-            "guard": 0,
-            "hurt": true,
-            "mask": 15,
-            "last": 8,
-            "spent": false,
-            "omen": 49,
-            "damage": 3,
-            "block": 0,
-            "reflected": 0,
-            "attack": 0,
-            "heal": 0,
-            "transfer": 0,
-            "loss": 0,
-            "fatigue": 0
-          },
-          {
-            "reg": 1,
-            "hp": 18,
-            "guard": 0,
-            "hurt": false,
-            "mask": 15,
-            "last": 2,
-            "spent": false,
-            "omen": -1,
+            "lastId": 38,
+            "embalo": 0,
             "damage": 0,
-            "block": 0,
+            "block": 10,
             "reflected": 0,
-            "attack": 3,
+            "attack": 2,
             "heal": 3,
             "transfer": 0,
             "loss": 0,
-            "fatigue": 0
-          }
-        ]
-      },
-      {
-        "rodada": 8,
-        "a": {
-          "now": 4,
-          "fore": 49,
-          "set": -1,
-          "swap": false
-        },
-        "b": {
-          "now": -1,
-          "fore": -1,
-          "set": 9,
-          "swap": false
-        },
-        "final": [
-          {
-            "reg": 0,
-            "hp": 12,
-            "guard": 0,
-            "hurt": false,
-            "mask": 15,
-            "last": 1,
-            "spent": false,
-            "omen": -1,
-            "damage": 0,
-            "block": 0,
-            "reflected": 0,
-            "attack": 13,
-            "heal": 0,
-            "transfer": 0,
-            "loss": 0,
-            "fatigue": 0
+            "fatigue": 0,
+            "poupado": 0
           },
           {
             "reg": 1,
-            "hp": 5,
+            "hp": 14,
             "guard": 0,
             "hurt": true,
             "mask": 15,
             "last": 2,
             "spent": false,
-            "omen": 9,
-            "damage": 13,
-            "block": 0,
+            "omen": -1,
+            "lastId": 25,
+            "embalo": 0,
+            "damage": 1,
+            "block": 1,
             "reflected": 0,
-            "attack": 0,
-            "heal": 0,
+            "attack": 10,
+            "heal": 2,
             "transfer": 0,
             "loss": 0,
-            "fatigue": 0
+            "fatigue": 0,
+            "poupado": 0
           }
         ]
       },
       {
         "rodada": 9,
         "a": {
-          "now": 38,
+          "now": 10,
           "fore": -1,
           "set": -1,
           "swap": false
         },
         "b": {
-          "now": 25,
-          "fore": 9,
+          "now": 53,
+          "fore": -1,
           "set": -1,
           "swap": false
         },
         "final": [
           {
             "reg": 0,
-            "hp": 3,
+            "hp": 8,
             "guard": 0,
             "hurt": true,
             "mask": 15,
-            "last": 4,
+            "last": 1,
             "spent": false,
             "omen": -1,
-            "damage": 6,
-            "block": 4,
+            "lastId": 10,
+            "embalo": 0,
+            "damage": 4,
+            "block": 0,
             "reflected": 0,
-            "attack": 0,
+            "attack": 3,
             "heal": 0,
             "transfer": 0,
             "loss": 0,
-            "fatigue": 3
+            "fatigue": 3,
+            "poupado": 0
           },
           {
             "reg": 1,
-            "hp": 4,
+            "hp": 8,
             "guard": 0,
-            "hurt": false,
+            "hurt": true,
             "mask": 15,
-            "last": 2,
+            "last": 8,
             "spent": false,
             "omen": -1,
-            "damage": 0,
+            "lastId": 53,
+            "embalo": 0,
+            "damage": 3,
             "block": 0,
             "reflected": 0,
-            "attack": 10,
-            "heal": 2,
+            "attack": 4,
+            "heal": 0,
             "transfer": 0,
             "loss": 0,
-            "fatigue": 3
+            "fatigue": 3,
+            "poupado": 0
           }
         ]
       },
       {
         "rodada": 10,
         "a": {
-          "now": 24,
+          "now": 3,
           "fore": -1,
           "set": -1,
           "swap": false
         },
         "b": {
-          "now": 11,
+          "now": 46,
+          "fore": -1,
+          "set": -1,
+          "swap": false
+        },
+        "final": [
+          {
+            "reg": 0,
+            "hp": 4,
+            "guard": 0,
+            "hurt": true,
+            "mask": 15,
+            "last": 1,
+            "spent": false,
+            "omen": -1,
+            "lastId": 3,
+            "embalo": 0,
+            "damage": 1,
+            "block": 4,
+            "reflected": 0,
+            "attack": 0,
+            "heal": 0,
+            "transfer": 0,
+            "loss": 0,
+            "fatigue": 3,
+            "poupado": 0
+          },
+          {
+            "reg": 1,
+            "hp": 5,
+            "guard": 0,
+            "hurt": false,
+            "mask": 15,
+            "last": 8,
+            "spent": false,
+            "omen": -1,
+            "lastId": 46,
+            "embalo": 0,
+            "damage": 0,
+            "block": 0,
+            "reflected": 0,
+            "attack": 5,
+            "heal": 0,
+            "transfer": 0,
+            "loss": 0,
+            "fatigue": 3,
+            "poupado": 0
+          }
+        ]
+      },
+      {
+        "rodada": 11,
+        "a": {
+          "now": 26,
+          "fore": -1,
+          "set": -1,
+          "swap": false
+        },
+        "b": {
+          "now": 9,
           "fore": -1,
           "set": -1,
           "swap": false
@@ -542,32 +655,38 @@
             "last": 2,
             "spent": false,
             "omen": -1,
-            "damage": 5,
+            "lastId": 26,
+            "embalo": 0,
+            "damage": 6,
             "block": 0,
             "reflected": 0,
             "attack": 2,
             "heal": 3,
             "transfer": 0,
             "loss": 0,
-            "fatigue": 3
+            "fatigue": 3,
+            "poupado": 0
           },
           {
             "reg": 1,
-            "hp": -1,
+            "hp": 0,
             "guard": 0,
             "hurt": true,
             "mask": 15,
             "last": 1,
             "spent": false,
             "omen": -1,
+            "lastId": 9,
+            "embalo": 0,
             "damage": 2,
             "block": 0,
             "reflected": 0,
-            "attack": 5,
+            "attack": 6,
             "heal": 0,
             "transfer": 0,
             "loss": 0,
-            "fatigue": 3
+            "fatigue": 3,
+            "poupado": 0
           }
         ]
       }
