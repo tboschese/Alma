@@ -129,6 +129,6 @@
 .cobranca svg{position:absolute;inset:0;width:100%;height:100%;color:#dd8760;filter:drop-shadow(0 0 3px #c65832)}
 .cobranca path:nth-child(even){stroke:#ffe1b8;stroke-width:3}
 #cena:has(.cobranca) .flutua.custo{color:#ffc199}
-@media(max-width:700px),(max-aspect-ratio:4/5){
+@media(max-width:700px) and (max-aspect-ratio:3/2),(max-aspect-ratio:4/5){
  .cobranca{--astro:clamp(76px,11svh,100px)}
 }
