@@ -7,3 +7,5 @@ arte/originais/
 arte/logo/*.png
 # Páginas de estudo usadas para escolher mesa, logo e pinturas.
 arte/estudos/
+# Diário de partidas: os duelos jogados nesta máquina (web/diario.js). É de quem joga, não do projeto.
+dados/

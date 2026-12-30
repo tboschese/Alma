@@ -11,6 +11,7 @@ import {som,somLigado,alternarSom} from './som.js'
 import {guia} from './guia.js'
 import {modos} from './modos.js'
 import {cenarios,cenario,sortearCenario} from './cenarios.js'
+import {diarioDaPagina,antesDaJogada} from './diario.js'
 // Tela da partida contra o agente. As regras ficam em duelo.js e motor.js.
 const $=id=>document.getElementById(id)
 const el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
@@ -33,6 +34,8 @@ const riscoPreparo='Guarda baixa: golpe do <span style="white-space:nowrap">riva
 const anunciar=texto=>{$('leitor').textContent=texto}
 const panel=$('panel'),inside=$('inside')
 let S=null,cfg=null,ui={sel:null,troca:null}
+// O diário guarda o que acontece em cada duelo, para estudar o jogo depois (web/diario.js). Fica só nesta máquina.
+const diario=diarioDaPagina(()=>S)
 function popup(title,html){
  $('titulo').textContent=title;inside.innerHTML=html
  if(!panel.open)panel.showModal()
@@ -120,6 +123,7 @@ function folhear(passo,de,quieto){
  if(!quieto)som('abrir')
  l.i=(l.i+passo+l.itens.length)%l.itens.length
  const item=l.itens[l.i],f=l.ficha(item)
+ if(passo&&l.mao)diario.abriu(item)
  const estampa=el('div','estampa'),leitura=el('div','leitura',
   '<small class="rot">'+f.sobre+'</small><h2 id="abertaNome">'+f.nome+'</h2>'+(f.poder?'<h3>'+f.poder+'</h3>':'')+
   '<p class="regra">'+cor(f.texto)+'</p><figure class="citacao"><blockquote>“'+f.frase+'”</blockquote>'+
@@ -434,7 +438,7 @@ function montarPreparo(){
  $('cenario').onchange=()=>{try{localStorage.setItem('alma-cenario',$('cenario').value)}catch{}}
  $('comecar').onclick=()=>{
   const monte=pre.modo==='comum',[plano,ruido]=$('plano').value.split(':').map(Number)
-  cfg={reg:pre.reg,rivalPedido:+$('regRival').value,meu:monte?'m:comum':$('meuBaralho').value,
+  cfg={modo:pre.modo,reg:pre.reg,rivalPedido:+$('regRival').value,meu:monte?'m:comum':$('meuBaralho').value,
    deles:$('baralhoRival').value,plano,ruido,mao:maoPedida(),eclipse:monte||$('eclipse').checked,monte,cenario:$('cenario').value}
   if(pre.modo==='livro'){
    const outros=doLivro.filter(i=>i!==pre.reg)
@@ -473,11 +477,17 @@ function iniciar(revanche){
  if(panel.open)panel.close()
  let visto=false
  try{visto=localStorage.getItem('alma-ajuda')==='1';localStorage.setItem('alma-ajuda','1')}catch{}
+ const registrar=()=>diario.inicio(cfg,S,cartas,{cenario:lugar.id,revanche:!!revanche,ritmo,som:somLigado(),
+  ...(visto?{}:{primeira:true}),...(pulo>1&&pulo<17||vida>=1&&vida<20?{atalho:true}:{})})
  if(!visto){
   desenhar()
   ajuda()
+  registrar()
   panel.addEventListener('close',abrirRodada,{once:true})
- }else abrirRodada()
+ }else{
+  registrar()
+  abrirRodada()
+ }
 }
 // O cenário que está atrás da mesa, o último que foi pedido e o do duelo anterior. A pintura só troca depois de carregada.
 let cenarioPosto=cenarios[0].id,cenarioPedido=cenarioPosto,cenarioDoDuelo=null
@@ -512,6 +522,7 @@ function vestirCenario(c){
  })
 }
 function preparo(){
+ diario.saiu('nova partida',S)
  // As telas de preparo ficam sempre no vale.
  vestirCenario(cenarios[0])
  clearTimeout(relogioRival)
@@ -611,9 +622,12 @@ function pilha(i,vistos){
  b.append(carta(lista[0].id,true),el('b',null,n))
  b.setAttribute('aria-haspopup','dialog')
  b.setAttribute('aria-label',titulo+', '+n+(n>1?' cartas':' carta')+(vistos.length?'. Naipes: '+vistos.join(', '):'')+'. Abrir as cartas.')
- b.onclick=()=>abrir(lista,0,c=>fichaMenor(c.id,titulo,c.v),
-  (l,c)=>l.append(el('p','estado',icone('history')+c.papel+' na rodada '+c.r+(c.extra?' extra':'')+' · '+(lista.indexOf(c)+1)+' de '+n)),
-  c=>c===lista[0]&&b.isConnected?b.firstChild:null)
+ b.onclick=()=>{
+  diario.usou(titulo)
+  abrir(lista,0,c=>fichaMenor(c.id,titulo,c.v),
+   (l,c)=>l.append(el('p','estado',icone('history')+c.papel+' na rodada '+c.r+(c.extra?' extra':'')+' · '+(lista.indexOf(c)+1)+' de '+n)),
+   c=>c===lista[0]&&b.isConnected?b.firstChild:null)
+ }
  return lugar('passado','Passado',b)
 }
 // A mão fechada do rival, sem a carta que ele já pôs no Presente, e o seu baralho.
@@ -650,6 +664,7 @@ function desenharMao(){
  if(!maoVisivel().length)box.append(el('p','vazio','Sem cartas na mão. '+(S.a.omen>=0?'Seu Presságio, '+nome(S.a.omen)+', resolve sozinho.':'Você passa esta rodada.')))
 }
 function abrirMao(id){
+ diario.abriu(id)
  const itens=maoVisivel()
  abrir(itens,itens.indexOf(id),i=>fichaMenor(i,null,parcela(S,lance(i),i)),momentos,lugarDe)
  lente.mao=true
@@ -694,6 +709,7 @@ function armar(id,acao,momento){
   return
  }
  fecharAberta(fechar)
+ diario.armou()
  som('armar')
  anunciar(nome(id)+(momento==='agora'?' no Presente.':' como Presságio.')+' Feche a jogada para revelar.')
 }
@@ -787,6 +803,7 @@ fechar.onclick=()=>{
   if(S.fim)iniciar(true)
   else abrirRodada()
  }else if(ui.acao){
+  diario.fechou(rivalPronto)
   if(rivalPronto){travar();return}
   // Você fechou antes do rival: ele decide em seguida, e a mesa espera sem aceitar mudança.
   aoRivalJogar=travar
@@ -801,7 +818,9 @@ function travar(){
  $('mesa').inert=$('turno').inert=false
  anunciar('Jogada travada. Revelação.')
  som('travar')
+ const antes=antesDaJogada(S)
  const entrada=jogar(S,ui.acao)
+ diario.rodada(antes,entrada)
  ui.acao=null
  apresentar(()=>encenar(entrada,palco(entrada)),()=>encerrarRodada(entrada))
 }
@@ -910,6 +929,7 @@ function cumprirDestino(){
  // A rodada que a mesa mostra: com o saldo aberto, é a que acabou de ser resolvida.
  const r=!$('saldo').hidden&&S.log.length?S.log.at(-1).r:S.r
  const fim=aceitarDestino(S)
+ diario.fim(S)
  ui.acao=null
  pintarSaldo({r,extra:S.extra,destino:true,fim,lados:[{reg:S.a.reg},{reg:S.b.reg}]})
  configurarBotao('Revanche')
@@ -918,6 +938,7 @@ function cumprirDestino(){
  fechar.focus({preventScroll:true})
 }
 function encerrarRodada(e){
+ diario.saldo(S)
  pintarSaldo(e)
  configurarBotao(e.fim?'Revanche':'Próxima rodada')
  const [a,b]=e.lados
@@ -981,7 +1002,7 @@ function pular(e){
  if(!sequencia)return
  e.preventDefault()
  e.stopImmediatePropagation()
- if(performance.now()-sequencia.inicio>400)terminar()
+ if(performance.now()-sequencia.inicio>400){diario.pulou();terminar()}
 }
 document.addEventListener('click',pular,true)
 document.addEventListener('keydown',e=>{
@@ -1015,6 +1036,7 @@ function origemDaCompra(){
 }
 function abrirRodada(){
  rivalPronto=!S.e.hand.length
+ diario.fase('abertura')
  desenhar()
  const nova=$('mao').querySelector('.nova')?.parentElement
  window.scrollTo(0,0)
@@ -1039,6 +1061,7 @@ function abrirRodada(){
   return antes+(nova?1560:1500)
  },()=>{
   fase(1)
+  diario.escolha()
   desenharEscolha()
   anunciar($('rodada').textContent+'. '+$('limiar').textContent+' '+$('aviso').textContent+' '+fechar.textContent+'.')
   rivalPensa()
@@ -1215,6 +1238,7 @@ function narrar(e){
  return '<ul class="narra">'+f.map(t=>'<li>'+t+'</li>').join('')+'</ul>'
 }
 function ajuda(){
+ diario.usou('Como jogar')
  popup('Como jogar','<div class="ajuda">'+
   '<p><b>Objetivo.</b> Levar a vida do Regente rival a 0. O Diabo começa com 18 de vida. Os demais Regentes começam com 20.</p>'+
   '<h3>Cada rodada</h3><ol>'+
@@ -1243,6 +1267,7 @@ function ajuda(){
  acoes(['Entendi',()=>panel.close()])
 }
 function revelar(e,conta=false){
+ diario.usou(conta?'A conta completa':'Revelação em texto')
  const [a,b]=e.lados
  const linhas=campos.map(([rotulo,f])=>{const u=f(a,b),v=f(b,a);return u||v?'<tr><th>'+rotulo+'</th><td>'+(u||'—')+'</td><td>'+(v||'—')+'</td></tr>':''}).join('')
  const caiu=l=>e.novaExtra?' · volta a 1':''
@@ -1279,6 +1304,7 @@ function resumo(l,o){
  return p.join(' · ')
 }
 function verPassado(){
+ diario.usou('Rodadas anteriores')
  const html=S.log.length?S.log.slice().reverse().map((e,i)=>'<div class="entry"><small>Rodada '+e.r+(e.extra?' · extra':'')+'</small>'+
   e.lados.map((l,k)=>'<p><b>'+(k?'Rival':'Você')+'</b> · '+descrever(l).replaceAll('<br>',' · ')+'<br><span class="num">'+resumo(l,e.lados[1-k])+'</span></p>').join('')+
   '<button class="action" data-i="'+(S.log.length-1-i)+'">Ver a revelação</button></div>').join(''):'<p>Nenhuma rodada resolvida ainda.</p>'
@@ -1286,6 +1312,7 @@ function verPassado(){
  for(const b of inside.querySelectorAll('[data-i]'))b.onclick=()=>revelar(S.log[+b.dataset.i])
 }
 function verBaralho(){
+ diario.usou('Baralho')
  const onde=new Map()
  const compra=!$('saldo').hidden&&!S.fim?S.compra[0]:-1
  S.d.hand.filter(i=>i!==compra).forEach(i=>onde.set(i,'Na mão'));S.d.past.forEach(i=>onde.set(i,'No Passado'))
