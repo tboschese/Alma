@@ -108,19 +108,32 @@ test('a condição acesa na revelação é a da carta e explica tudo o que ela s
  // Toda carta com condição traz a frase dela no texto impresso.
  for(const c of menores){
   const frase=condicao(c.texto)
-  assert.equal(/(?:^|\. )(?:(?:Se|Com|Como|Contra) |Sozinha,)/.test(c.texto),!!frase,c.nome)
+  assert.equal(/(?:^|\. )(?:(?:Se|Com|Como|Contra|Em) |Sozinha,)/.test(c.texto),!!frase,c.nome)
  }
- let acesas=0
+ let acesas=0,outras=0
  duelos(700,(e,atos)=>{
   e.lados.forEach((l,i)=>{
    const lista=atos[0].condicoes[i]
-   assert.deepEqual(lista,condicoes(l))
+   assert.deepEqual(lista,condicoes(l,e.r))
    for(const p of l.partes){
     const b=base(p.id),c=lista.find(x=>x.id===p.id)
     const mais=['a','p','b','r','h','gift','d','t'].filter(k=>(p[k]||0)!==(b[k]||0))
-    // Nenhuma condição tira nada: ou a carta faz o de sempre, ou faz mais. A exceção é a Moeda de Duas Faces,
-    // que troca de face: com outra carta, deixa de ser escudo e vira golpe.
-    if(p.id===29){assert.ok(p.a===4&&!p.b||p.b===6&&!p.a);continue}
+    // Nenhuma condição tira nada: ou a carta faz o de sempre, ou faz mais. As exceções trocam de face com a rodada:
+    // a Moeda de Duas Faces é escudo na ímpar e golpe na par, a Maré Lunar é golpe na ímpar e cura na par.
+    if(p.id===29||p.id===21){
+     const par=e.r%2===0
+     assert.ok(p.id===29?(par?p.a===4&&!p.b:p.b===6&&!p.a):(par?p.h===5&&!p.a:p.a===3&&!p.h),menores[p.id].nome)
+     assert.equal(c?.frase,par?'Em rodada par':undefined,menores[p.id].nome)
+     continue
+    }
+    // Memória das Águas e Espelho de Bronze valem como outra carta: a frase diz qual, e o ganho é o que veio a mais.
+    if(p.como!=null){
+     outras++
+     assert.equal(c.frase,(p.id===19?'Repete ':'Copia ')+menores[p.como].nome)
+     assert.ok([19,36].includes(p.id)&&p.como!==p.id)
+     for(const k of Object.keys(c.ganho))assert.equal(c.ganho[k],(p[k]||0)-(b[k]||0))
+     continue
+    }
     assert.ok(mais.every(k=>(p[k]||0)>(b[k]||0)),menores[p.id].nome)
     assert.equal(!!c,mais.length>0,menores[p.id].nome)
     if(!c)continue
@@ -132,4 +145,47 @@ test('a condição acesa na revelação é a da carta e explica tudo o que ela s
   })
  })
  assert.ok(acesas>100)
+ assert.ok(outras>20)
+})
+test('o Presságio adiado não entra na conta da rodada, fica à espera e a revelação diz qual foi',()=>{
+ let adiados=0,poupados=0
+ duelos(1500,(e,atos)=>{
+  e.lados.forEach((l,i)=>{
+   const o=e.lados[1-i]
+   assert.equal(atos[0].adiados[i],l.adiado)
+   if(l.adiado<0){assert.deepEqual(l.jogada,l.pedida);return}
+   adiados++
+   // A jogada pedida trazia o Presságio. A que valeu, não: ele não soma nada, nem o Presságio cumprido.
+   assert.equal(l.pedida.fore,l.adiado)
+   assert.equal(l.jogada.fore,-1)
+   assert.ok(!l.partes.some(p=>p.id===l.adiado))
+   assert.ok(!parcelas(l,o).some(p=>p.de==='pressagio'))
+   // Quem adiou jogou a Emboscada no Presente, ou a Memória das Águas que a repete.
+   const feita=o.partes.find(p=>p.id===o.jogada.now)
+   assert.equal(feita.como??feita.id,6)
+   // O Presságio segue sendo o do lado.
+   assert.equal(l.res.omen,l.adiado)
+  })
+  const g=atos.find(a=>a.tipo==='golpes')
+  for(const x of g?.golpes||[]){
+   assert.equal(x.passou,x.ataque-x.bloqueio-x.poupado)
+   if(x.poupado){poupados++;assert.equal(e.lados[1-x.de].reg,12);assert.equal(x.passou,8)}
+  }
+ })
+ assert.ok(adiados>10,'adiados '+adiados)
+ assert.ok(poupados>3,'poupados '+poupados)
+})
+test('a encenação não redeclara dentro de uma função um nome do módulo',async()=>{
+ // A encenação só roda no navegador. Um const local com o nome de uma função do módulo derruba a cena inteira
+ // quando a função é usada antes dele, e nenhum outro teste daqui veria.
+ const {readFileSync}=await import('node:fs')
+ const linhas=readFileSync(new URL('../web/coreografia.js',import.meta.url),'utf8').split('\n')
+ const nomes=d=>[...d.matchAll(/(?:^|,)\s*([A-Za-z_$][\w$]*)\s*=/g)].map(m=>m[1])
+ const topo=new Set(linhas.flatMap(l=>{
+  const f=l.match(/^(?:export )?(?:async )?function\*? ([A-Za-z_$][\w$]*)/),c=l.match(/^(?:export )?(?:const|let) (.+)/)
+  return f?[f[1]]:c?nomes(c[1]):[]
+ }))
+ assert.ok(topo.has('espera')&&topo.size>10)
+ const sombras=linhas.flatMap((l,i)=>/^\s/.test(l)?[...l.matchAll(/\b(?:const|let|var) ([A-Za-z_$][\w$]*)\s*=/g)].filter(m=>topo.has(m[1])).map(m=>i+1+': '+m[1]):[])
+ assert.deepEqual(sombras,[])
 })

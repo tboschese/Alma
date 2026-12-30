@@ -7,6 +7,10 @@ export const planos=['Imediato','Leitura','Sempre preparar','Sorteio']
 const AGORA=[[0,.35],[43,.2],[30,.25],[14,.2]],PREPARA=.25
 // Esperar custa: a carta fica à vista e duas cartas juntas desperdiçam escudo e cura.
 const ESPERA=1.5,GUARDA=.45,QUEDA=18
+// O Presságio de A Lua espera oculto. O agente não o consulta: imagina no lugar dele uma carta comum (Flecha Noturna),
+// e o Mestre sorteia uma entre as que ainda não viu.
+const VEU=18,COMUM=0
+const oculto=b=>b.reg===VEU&&b.omen>=0
 function hipoteses(b,extra){
  const h=AGORA.map(([id,w])=>[acao(id,b.omen),w])
  if(b.omen<0&&!extra){for(const k of h)k[1]*=1-PREPARA;h.push([acao(-1,-1,0),PREPARA])}
@@ -32,6 +36,7 @@ export function escolher(a,b,hand,p,round,extra,eclipse=false,sorteio=n=>Math.fl
  if(all.length===1)return all[0]
  if(p===3)return all[sorteio(all.length)]
  if(p===4)return mestre(a,b,hand,all,round,extra,eclipse,sorteio,ruido,publico)
+ if(oculto(b))b={...b,omen:COMUM}
  const can=all.some(k=>k.set>=0),hip=hipoteses(b,extra)
  const notas=[]
  for(const m of all){
@@ -93,8 +98,8 @@ function jeitos([pode,preparou]=[0,0]){
  return soma>0?p.map(([plano,w])=>[plano,w/soma]):JEITOS.map(([plano,peso])=>[plano,peso])
 }
 function mestre(a,b,hand,all,round,extra,eclipse,sorteio,ruido,publico={}){
- const fora=new Set(publico.vistas||[])
- if(b.omen>=0)fora.add(b.omen)
+ const fora=new Set(publico.vistas||[]),veu=oculto(b)
+ if(b.omen>=0&&!veu)fora.add(b.omen)
  const monte=[]
  for(let i=0;i<56;i++)if(!fora.has(i))monte.push(i)
  const n=Math.min(publico.mao??5,monte.length),pesos=jeitos(publico.habito).filter(([,w])=>w>=.02)
@@ -103,9 +108,11 @@ function mestre(a,b,hand,all,round,extra,eclipse,sorteio,ruido,publico={}){
   // Uma mão possível, sorteada entre as cartas que ainda não se viram do outro lado.
   const mao=[]
   for(let i=0;i<n;i++){const j=i+sorteio(monte.length-i);[monte[i],monte[j]]=[monte[j],monte[i]];mao.push(monte[i])}
+  // Presságio oculto: nesta mão imaginada, ele é mais uma carta das que ainda não se viram.
+  const ele=veu&&monte.length>n?{...b,omen:monte[n+sorteio(monte.length-n)]}:veu?{...b,omen:COMUM}:b
   for(const [plano,w] of pesos){
-   const o=n?escolher(b,a,mao,plano,round,extra,eclipse,sorteio):acao(-1,b.omen)
-   all.forEach((m,i)=>{soma[i]+=w*nota(a,b,hand,m,o,round,eclipse,extra)})
+   const o=n?escolher(ele,a,mao,plano,round,extra,eclipse,sorteio):acao(-1,ele.omen)
+   all.forEach((m,i)=>{soma[i]+=w*nota(a,ele,hand,m,o,round,eclipse,extra)})
   }
  }
  return decidir(all.map((m,i)=>[m,soma[i]/MAOS-(m.swap?.15:0)]),ruido,sorteio,publico)

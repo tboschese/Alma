@@ -64,7 +64,7 @@ export function resumir(duelos){
    if(r.eu.jogada.swap)dec.saltos++
    golpes.sofridos.push(r.eu.damage);golpes.causados.push(r.ele.damage)
    if(r.eu.damage>=12&&preparou)golpes.sofridos12Preparando++
-   if(!golpes.maior||r.eu.damage>golpes.maior.dano)golpes.maior={dano:r.eu.damage,r:r.r,quando:i.quando,preparando:preparou,cartas:[r.ele.jogada.fore,r.ele.jogada.now].filter(k=>k>=0)}
+   if(!golpes.maior||r.eu.damage>golpes.maior.dano)golpes.maior={dano:r.eu.damage,r:r.r,quando:i.quando,preparando:preparou,cartas:[r.ele.adiado>=0?-1:r.ele.jogada.fore,r.ele.jogada.now].filter(k=>k>=0)}
    for(const id of r.mao)carta(id).naMao++
    for(const id of r.abriu||[])carta(id).abriu++
    if(r.eu.jogada.now>=0&&!r.eu.jogada.swap){carta(r.eu.jogada.now).agora++;jogadas.add(r.eu.jogada.now)}
@@ -126,7 +126,7 @@ export function texto(r,{arquivo='dados/partidas.jsonl'}={}){
   if(outros.length)L.push('  Abriu: '+outros.join(' · '))
   const s=r.golpes.sofridos,c=r.golpes.causados,quantos=(v,n)=>v.filter(x=>x>=n).length
   L.push('','GOLPES (dano sofrido numa única rodada)',
-   '  Você sofreu 10 ou mais em '+quantos(s,10)+' rodadas ('+pct(quantos(s,10),s.length)+') e 12 ou mais em '+quantos(s,12)+' ('+pct(quantos(s,12),s.length)+'), '+r.golpes.sofridos12Preparando+' delas preparando',
+   '  Você sofreu 10 ou mais em '+quantos(s,10)+(quantos(s,10)===1?' rodada (':' rodadas (')+pct(quantos(s,10),s.length)+') e 12 ou mais em '+quantos(s,12)+' ('+pct(quantos(s,12),s.length)+'), '+r.golpes.sofridos12Preparando+' delas preparando',
    '  O rival sofreu 10 ou mais em '+quantos(c,10)+' ('+pct(quantos(c,10),c.length)+') e 12 ou mais em '+quantos(c,12)+' ('+pct(quantos(c,12),c.length)+')')
   const m=r.golpes.maior
   if(m?.dano>0)L.push('  Maior golpe que você sofreu: '+m.dano+', na rodada '+m.r+' do duelo de '+dia(m.quando)+(m.cartas.length?', de '+m.cartas.map(nome).join(' com '):'')+(m.preparando?' (você preparava)':''))

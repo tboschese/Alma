@@ -8,11 +8,13 @@ import {base} from '../web/motor.js'
 // O guia diz ao jogador com quais Menores cada Regente combina. Aqui o motor confirma que cada carta
 // indicada faz mesmo o que o guia promete, para o texto não envelhecer quando uma carta mudar.
 const neutro={hp:20,enemy:20,hurt:false,foeHurt:false,guard:0,enemyGuard:0,mask:0,last:0,suits:0,round:1,active:0,
- set:false,setByRival:false,omen:false,rival:false,pair:false,single:false,different:false,fore:false,other:-1,swap:false,contra:0}
+ set:false,setByRival:false,omen:false,rival:false,pair:false,single:false,different:false,fore:false,other:-1,swap:false,contra:0,
+ pain:0,calmo:false,par:null,soDois:false,agora:null,embalo:0}
 const dupla={pair:true,single:false}
 const situacoes={
  pressagio:{fore:true,omen:true},par:dupla,outroNaipe:{...dupla,different:true},contraPressagio:{rival:true},
- rivalPrepara:{setByRival:true},ferido:{hurt:true},rivalFerido:{foeHurt:true},poucaVida:{hp:10,enemy:10},
+ rivalPrepara:{setByRival:true},ferido:{hurt:true,pain:6},rivalFerido:{foeHurt:true},poucaVida:{hp:10,enemy:10},beira:{hp:5,enemy:10},
+ soDois:{single:true,soDois:true},comCura:{...dupla,other:1,par:{h:4}},pressagioComCura:{...dupla,fore:true,omen:true,other:1,par:{h:4}},
  atras:{hp:15,enemy:20},aFrente:{hp:20,enemy:15},quatroNaipes:{suits:4},comCopas:{...dupla,other:1},doisPressagios:{omen:true,rival:true},
  comEspadas:{...dupla,different:true,other:0},sozinha:{single:true},
  contraEspadas:{contra:1},contraCopas:{contra:2},contraOuros:{contra:4},contraPaus:{contra:8}
@@ -26,25 +28,25 @@ const B=id=>({a:0,p:0,b:0,r:0,h:0,d:0,...base(id)})
 const promessas=[
  c=>c.every(id=>sobe(id,'pressagio')),
  c=>c.every(id=>sobe(id,'outroNaipe','comEspadas','comCopas')&&!sobe(id,'par')),
- c=>c.every(id=>sobe(id,'rivalPrepara','contraEspadas','contraCopas','contraOuros','contraPaus')),
+ c=>c.every(id=>sobe(id,'rivalPrepara','soDois','contraEspadas','contraCopas','contraOuros','contraPaus')),
  c=>c.every(id=>naipe(id)===1&&B(id).a>0||sobe(id,'comCopas')&&!sobe(id,'par')),
  c=>c.every(id=>B(id).b>=3),
  c=>[[c[0],c[1]],[c[2],c[3]]].every(([x,y])=>naipe(x)===naipe(y))&&c.every(id=>B(id).a>=3),
- c=>[[c[0],c[1]],[c[2],c[3]]].every(([x,y])=>naipe(x)===naipe(y)&&sobe(x,'par')&&sobe(y,'pressagio')),
- c=>c.every(id=>B(id).p>0||em(id,'sozinha').p>0||sobe(id,'rivalFerido')),
- c=>c.every(id=>sobe(id,'poucaVida')),
- c=>c.every(id=>sobe(id,'contraPressagio')||B(id).r>0),
- c=>c.every(id=>sobe(id,'pressagio')),
+ c=>[[c[0],c[1]],[c[2],c[3]]].every(([x,y])=>naipe(x)===naipe(y))&&c.every(id=>sobe(id,'par','pressagio','comCura','pressagioComCura')),
+ c=>c.every(id=>B(id).p>0||em(id,'sozinha').p>0||B(id).a>=4),
+ c=>c.every(id=>sobe(id,'poucaVida','beira')),
+ c=>c.every(id=>sobe(id,'contraPressagio')||B(id).r>0||menores[id].espelho),
+ c=>c.every(id=>B(id).a>=5||B(id).h>=5||sobe(id,'sozinha')),
  c=>c.every(id=>sobe(id,'atras','ferido')),
  c=>c.every(id=>sobe(id,'pressagio')),
  c=>c.every(id=>B(id).a>=5||B(id).p>0||sobe(id,'aFrente')),
- c=>c.every(id=>B(id).h>0&&(B(id).a>0||B(id).b>0||em(id,'sozinha').a>0)),
- c=>c.every(id=>sobe(id,'atras','ferido','poucaVida')),
+ c=>c.every(id=>Object.keys(situacoes).some(sit=>em(id,sit).h>0)),
+ c=>c.every(id=>sobe(id,'atras','ferido','poucaVida','beira')),
  c=>c.every(id=>B(id).a>=4||B(id).p>0),
- c=>c.every(id=>sobe(id,'poucaVida')),
+ c=>c.every(id=>sobe(id,'poucaVida','beira')),
  c=>c.every(id=>sobe(id,'pressagio')&&em(id,'pressagio').a>0),
  c=>c.every(id=>Object.keys(situacoes).some(sit=>em(id,sit).a>0&&em(id,sit).h>0)),
- c=>c.every(id=>B(id).d>0||sobe(id,'poucaVida')),
+ c=>c.every(id=>B(id).d>0||sobe(id,'poucaVida','beira')),
  c=>c.every(id=>sobe(id,'quatroNaipes','outroNaipe'))
 ]
 test('o guia tem uma ficha completa para cada Regente, em textos que cabem na tela',()=>{
@@ -89,7 +91,19 @@ test('os modos do menu têm nome, textos curtos e os baralhos do livro apontam p
   assert.ok(m.resumo.length<=125&&m.resumo.endsWith('.'),m.id)
   assert.ok(m.detalhe.length<=80&&m.detalhe.endsWith('.'),m.id)
  }
- // O modo do livro depende de cada baralho inicial trazer o nome de um Regente.
- for(const [nome] of iniciais)assert.ok(regentes.some(g=>g.nome===nome),nome)
- assert.ok(modos[0].resumo.includes(iniciais.map(([n])=>n).slice(0,2).join(', ')))
+ assert.ok(modos[0].resumo.includes(regentes.length+' Regentes'))
+})
+test('cada Regente tem um baralho pronto do livro, com as cartas-chave do guia e uma dica curta',()=>{
+ // O modo do livro lê os baralhos pela ordem dos Regentes.
+ assert.deepEqual(iniciais.map(([nome])=>nome),regentes.map(g=>g.nome))
+ const usos=Array(56).fill(0)
+ iniciais.forEach(([nome,dica,ids],i)=>{
+  assert.ok(dica&&dica.length<=90&&dica.endsWith('.'),nome+': dica '+dica.length)
+  assert.equal(new Set(ids).size,16,nome)
+  assert.ok(guia[i].cartas.every(id=>ids.includes(id)),nome+': faltam cartas-chave')
+  assert.deepEqual(ids,[...ids].sort((a,b)=>a-b),nome+': fora de ordem')
+  for(const id of ids)usos[id]++
+ })
+ // Nenhuma carta fica de fora dos 22 baralhos, e nenhuma está em mais da metade deles.
+ assert.ok(usos.every(n=>n>=1&&n<=11),'usos '+usos.join(' '))
 })

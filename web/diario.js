@@ -13,9 +13,11 @@ export function eventoInicio(cfg,s,cartas,extra={}){
 // O que só existe antes de a jogada ser aplicada: as duas mãos e a carta que cada um comprou.
 export const antesDaJogada=s=>({mao:[...s.d.hand],maoRival:[...s.e.hand],compra:[...s.compra]})
 // entrada é o que jogar devolve (duelo.js). Os nomes dos números são os do motor.
+// A jogada guardada é a pedida, para o duelo poder ser repetido. adiado é o Presságio que a Emboscada do outro lado
+// segurou: ele estava na jogada, mas não resolveu.
 export function eventoRodada(antes,entrada,medidas={}){
- const lado=l=>({jogada:jogada(l.jogada),omen:l.pressagioAntes,hp0:l.hp0,hp1:l.hp1,
-  attack:l.res.attack,damage:l.res.damage,block:l.res.block,heal:l.res.heal,loss:l.res.loss})
+ const lado=l=>({jogada:jogada(l.pedida||l.jogada),omen:l.pressagioAntes,hp0:l.hp0,hp1:l.hp1,
+  attack:l.res.attack,damage:l.res.damage,block:l.res.block,heal:l.res.heal,loss:l.res.loss,...(l.adiado>=0?{adiado:l.adiado}:{})})
  const [a,b]=entrada.lados
  return {t:'rodada',r:entrada.r,extra:!!entrada.extra,...antes,eu:lado(a),ele:lado(b),eclipse:a.res.fatigue||0,
   ...(entrada.novaExtra?{novaExtra:true}:{}),...medidas}

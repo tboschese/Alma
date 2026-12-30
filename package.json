@@ -10,7 +10,8 @@
     "mesa": "node testes/mesa.js",
     "duelos": "node testes/duelos.js",
     "livro": "node livro.js",
-    "verificar": "npm test && npm run mesa && npm run duelos && npm run eclipse && npm run livro && npm run relatorio",
+    "prontos": "node testes/prontos.js",
+    "verificar": "npm test && npm run mesa && npm run duelos && npm run eclipse && npm run prontos && npm run livro && npm run relatorio",
     "eclipse": "node testes/duelos.js --eclipse",
     "relatorio": "node testes/relatorio.js"
   },

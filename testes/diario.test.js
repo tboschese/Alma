@@ -21,10 +21,11 @@ function jogarDuelo(n,parar){
  let agora=1_800_000_000_000+n*3_600_000
  const diario=criarDiario({enviar:e=>eventos.push(e),relogio:()=>agora,novoId:()=>'duelo-teste-'+String(n).padStart(4,'0')})
  const comum=n%3===2
- const cartas=comum?{monte:embaralhar(Array.from({length:56},(_,k)=>k),rand)}:{ids:embaralhar(iniciais[n%3][2],rand),jds:embaralhar(iniciais[(n+1)%3][2],rand)}
- const cfg={modo:comum?'comum':'livro',meu:comum?'m:comum':'i:'+n%3,deles:comum?'c:Misto':'i:'+(n+1)%3,mao:5}
- const regente=k=>regentes.find(g=>g.nome===iniciais[k%3][0]).id
- const s=novoDuelo({reg:regente(n),rival:regente(n+1),...cartas,plano:4,ruido:.6,eclipse:true,sorteio:k=>Math.floor(rand()*k)})
+ // No modo do livro, cada lado joga com o Regente e o baralho pronto dele. O rival vem sete Regentes adiante.
+ const eu=n%22,ele=(n+7)%22
+ const cartas=comum?{monte:embaralhar(Array.from({length:56},(_,k)=>k),rand)}:{ids:embaralhar([...iniciais[eu][2]],rand),jds:embaralhar([...iniciais[ele][2]],rand)}
+ const cfg={modo:comum?'comum':'livro',meu:comum?'m:comum':'l:'+eu,deles:comum?'c:Misto':'l:'+ele,mao:5}
+ const s=novoDuelo({reg:comum?n%22:eu,rival:comum?(n+1)%22:ele,...cartas,plano:4,ruido:.6,eclipse:true,sorteio:k=>Math.floor(rand()*k)})
  diario.inicio(cfg,s,cartas,{cenario:'vale',revanche:false})
  while(!s.fim){
   if(parar&&s.r===3){
@@ -79,7 +80,8 @@ test('o diário registra o duelo inteiro: início, uma linha por rodada e o fim'
 })
 
 test('com o que o diário guarda dá para repetir o duelo, rodada por rodada',()=>{
- for(let n=0;n<9;n++){
+ let adiados=0
+ for(let n=0;n<60;n++){
   const {eventos}=jogarDuelo(n)
   const [d]=montar(eventos),i=d.inicio
   const s=novoDuelo({reg:i.reg,rival:i.rival,...i.cartas,plano:i.plano,ruido:i.ruido,eclipse:i.eclipse,mao:i.mao})
@@ -88,9 +90,15 @@ test('com o que o diário guarda dá para repetir o duelo, rodada por rodada',()
    s.rival=r.ele.jogada
    const e=jogar(s,r.eu.jogada)
    assert.deepEqual([e.lados[0].hp1,e.lados[1].hp1],[r.eu.hp1,r.ele.hp1])
+   // O Presságio adiado pela Emboscada fica anotado, e a jogada guardada é a que foi pedida.
+   for(const [l,x] of [[e.lados[0],r.eu],[e.lados[1],r.ele]]){
+    assert.equal(x.adiado??-1,l.adiado)
+    if(l.adiado>=0){adiados++;assert.equal(x.jogada.fore,l.adiado)}
+   }
   }
   assert.deepEqual(s.fim.hp,d.fim.hp)
  }
+ assert.ok(adiados>0,'nenhum Presságio adiado nos duelos de teste')
 })
 
 test('entrega, saída pelo meio e evento repetido',()=>{

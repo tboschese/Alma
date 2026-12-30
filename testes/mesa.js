@@ -4,13 +4,14 @@ const ids=Array.from({length:56},(_,i)=>i), each=ids.map(k=>acao(k))
 const pairs=ids.flatMap(a=>ids.filter(b=>a!==b).map(b=>acao(a,b)))
 const csv=['grupo;estados;falhas;maiorAtaque;maiorDanoRecebido']
 function check(a,b){
- return a.hp===b.hp&&a.guard===b.guard&&a.hurt===b.hurt&&a.mask===b.mask&&a.spent===b.spent&&a.omen===b.omen&&a.last===b.last&&a.attack===b.attack&&a.damage===b.damage&&a.reflected===b.reflected&&a.heal===b.heal&&a.block===b.block&&a.transfer===b.transfer&&a.loss===b.loss&&a.hp<=20&&Number.isInteger(a.hp)&&a.damage>=0&&a.guard>=0&&a.guard<=2&&a.reflected<=a.block&&a.hurt===(a.damage>0)
+ return a.hp===b.hp&&a.guard===b.guard&&a.hurt===b.hurt&&a.mask===b.mask&&a.spent===b.spent&&a.omen===b.omen&&a.last===b.last&&a.attack===b.attack&&a.damage===b.damage&&a.reflected===b.reflected&&a.heal===b.heal&&a.block===b.block&&a.transfer===b.transfer&&a.loss===b.loss&&a.poupado===b.poupado&&a.lastId===b.lastId&&a.embalo===b.embalo&&a.poupado>=0&&a.hp<=20&&Number.isInteger(a.hp)&&a.damage>=0&&a.guard>=0&&a.guard<=2&&a.reflected<=a.block&&a.hurt===(a.damage>0)
 }
+// O ataque de um lado se divide entre o que o outro bloqueou, o que sofreu e o que a Entrega do Enforcado poupou.
 function grupo(name,f){
  let count=0,max=0,damage=0
  function run(x,y,m,n,round){
   const [a,b]=resolver(x,y,m,n,round),[c,d]=resolver(y,x,n,m,round)
-  if(!check(a,d)||!check(b,c)||a.transfer+b.transfer!==0||a.attack!==b.block+b.damage-a.reflected||b.attack!==a.block+a.damage-b.reflected)throw Error(JSON.stringify({x,y,m,n,a,b,c,d,round}))
+  if(!check(a,d)||!check(b,c)||a.transfer+b.transfer!==0||a.attack!==b.block+b.damage+b.poupado-a.reflected||b.attack!==a.block+a.damage+a.poupado-b.reflected)throw Error(JSON.stringify({x,y,m,n,a,b,c,d,round}))
   max=Math.max(max,a.attack,b.attack);damage=Math.max(damage,a.damage,b.damage);count++
  }
  f(run);csv.push([name,count,0,max,damage].join(';'));console.log(csv.at(-1))

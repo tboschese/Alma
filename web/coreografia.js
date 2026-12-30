@@ -9,7 +9,9 @@ import {DESPERTAR} from './motor.js'
 // célula parada, para a origem e o destino de cada voo não dependerem do que está em movimento.
 const PASSO=430
 const ENTRADA=620
-const rotulos={fore:'Presságio',now:'Presente',set:'Preparado'}
+const rotulos={fore:'Presságio',now:'Presente',set:'Preparado',adiado:'Adiado'}
+// As cartas que ficam à espera: não resolvem, não atacam e não vão para o Passado.
+const espera=p=>p.papel==='set'||p.papel==='adiado'
 export const escudoSvg='<svg class="forma" viewBox="0 0 44 52" aria-hidden="true"><path d="M22 2L42 9V22Q42 38 22 50Q2 38 2 22V9Z"/></svg>'
 const nomeDe=id=>'<b>'+menores[id].nome+'</b>'
 const ret=no=>no.getBoundingClientRect()
@@ -79,24 +81,29 @@ export function encenar(e,k){
  // Uma peça por carta em cena. A célula fica parada; o corpo voa, avança e sai.
  const pecas=L.map((l,i)=>{
   const m=l.jogada,jogo=alas[i].querySelector('.lance'),mapa=new Map()
-  const por=(id,papel,virar)=>{
+  // de diz de onde a carta sai: da mão ou do lugar do Presságio. fechada fica de verso para cima a rodada toda.
+  const por=(id,papel,virar,de,fechada)=>{
    const no=el('div','peca '+papel,'<div class="corpo"></div><small class="etiqueta">'+rotulos[papel]+'</small>')
    const corpo=no.firstChild
    let virada=null
-   if(virar){
+   if(fechada)corpo.append(el('span','back'))
+   else if(virar){
     virada=el('div','virada')
     virada.append(el('span','back'),carta(id))
     corpo.append(virada)
    }else corpo.append(carta(id))
    jogo.append(no)
-   mapa.set(id,{id,no,corpo,papel,virada})
+   mapa.set(id,{id,no,corpo,papel,virada,de,fechada})
   }
   // O Presságio já estava à vista. No Salto de fé do rival, a carta nova sai da mão, virada,
   // e o Presságio antigo, se for jogado agora, sai da mesa já aberto.
-  const salto=!!(i&&m.swap)
-  if(m.fore>=0)por(m.fore,'fore',salto)
-  if(m.now>=0)por(m.now,'now',!(salto&&m.now===l.pressagioAntes))
-  if(m.set>=0)por(m.set,'set',true)
+  // O Presságio de A Lua espera de verso para cima: do lado rival, ele só vira quando resolve.
+  const salto=!!(i&&m.swap),veu=!!l.velado,velho=salto&&m.now===l.pressagioAntes
+  if(m.fore>=0)por(m.fore,'fore',salto||veu,salto?'mao':'zona')
+  if(m.now>=0)por(m.now,'now',!velho,velho?'zona':'mao')
+  if(m.set>=0)por(m.set,'set',true,'mao',veu)
+  // O Presságio que a Emboscada do outro lado adiou continua no lugar dele.
+  if(l.adiado>=0)por(l.adiado,'adiado',false,'zona',veu)
   if(!mapa.size)jogo.append(el('p','passou',i?'O rival passou':'Você passou'))
   return mapa
  })
@@ -294,7 +301,7 @@ export function encenar(e,k){
    if(reg&&ret(reg).width)voarDe(retrato(i),reg,520,0)
    if(pecas[i].size)depois(i?90:0,()=>som('mesa'))
    for(const p of pecas[i].values()){
-    const fonte=k.fonte(i,p.virada?'mao':'zona')
+    const fonte=k.fonte(i,p.de)
     const atraso=(i?90:0)+(p.papel==='fore'?0:60)
     if(fonte&&ret(fonte).width){
      animar(fonte,[{opacity:0},{opacity:0}],1,0,'linear','both')
@@ -304,11 +311,13 @@ export function encenar(e,k){
   })
  }
  function linha(i){
-  const m=L[i].jogada,q=i?'Rival':'Você'
-  if(m.set>=0)return q+': prepara '+nomeDe(m.set)+' como Presságio'
+  const l=L[i],m=l.jogada,q=i?'Rival':'Você'
+  if(m.set>=0)return q+': prepara '+(l.velado?'um Presságio oculto':nomeDe(m.set)+' como Presságio')
   const r=[m.fore,m.now].filter(id=>id>=0).map(nomeDe)
-  if(!r.length)return q+': passa a rodada'
-  return q+': '+(m.swap?'Salto de fé · ':'')+(m.now<0?'Presságio ':'')+r.join(' + ')
+  // A Emboscada do outro lado segurou o Presságio: ele não resolve e espera mais uma rodada.
+  const adiado=l.adiado>=0?' · Presságio '+(l.velado?'oculto':nomeDe(l.adiado))+' adiado':''
+  if(!r.length)return q+': passa a rodada'+adiado
+  return q+': '+(m.swap?'Salto de fé · ':'')+(m.now<0?'Presságio ':'')+r.join(' + ')+adiado
  }
  const cenas={
   revelar(at){
@@ -321,6 +330,14 @@ export function encenar(e,k){
     if(p.virada)animar(p.virada,[{transform:'rotateY(0deg)'},{transform:'rotateY(180deg)'}],520,140,'ease-in-out','forwards')
     animar(p.no.lastChild,[{opacity:0},{opacity:1}],260,p.virada?560:120,'ease-out','both')
    }
+   // O Presságio adiado treme no lugar e avisa que fica.
+   at.adiados.forEach((id,i)=>{
+    const p=id>=0&&pecas[i].get(id)
+    if(p)depois(700,()=>{
+     tremer(p.corpo)
+     rotular(p.no,'Espera mais uma rodada',.52)
+    })
+   })
    // As condições leem o começo da rodada. A que se cumpriu acende na carta antes de qualquer número se mexer.
    const acesas=at.condicoes.flatMap((lista,i)=>lista.map(c=>[pecas[i].get(c.id),c.frase])).filter(([p])=>p)
    if(acesas.length)depois(820,()=>{
@@ -392,7 +409,9 @@ export function encenar(e,k){
     const alvo=quem(g.de,'o rival','você')
     return !g.escudo?alvo+', sem escudo, sofre '+g.passou+'.':
      (g.bloqueio?alvo+' bloqueia '+g.bloqueio+(g.passou?' e sofre '+g.passou+'.':' e não sofre dano.'):'o escudo não segura nada e '+alvo+' sofre '+g.passou+'.')+
-     (g.reflexo?' O escudo devolve '+g.reflexo+'.':'')
+     (g.reflexo?' O escudo devolve '+g.reflexo+'.':'')+
+     // O Enforcado, preparando um Presságio, sofre no máximo 8: o que passaria disso se perde.
+     (g.poupado?' <b>'+regentes[12].poder+'</b>: '+alvo+' deixa de sofrer '+g.poupado+'.':'')
    }
    legendar(3,G.map(g=>abre(g)+'.').join('<br>'))
    depois(NO_ESCUDO,()=>legendar(3,G.map(g=>abre(g)+': '+fecha(g)).join('<br>')))
@@ -405,7 +424,7 @@ export function encenar(e,k){
     const passo=ux*longe+'px '+uy*longe+'px',giro=(ux||(i?-1:1))*4+'deg'
     const donas=new Set(somas[i].filter(p=>p.de==='carta'&&p.a).map(p=>p.id))
     for(const p of pecas[i].values()){
-     if(p.papel==='set'||donas.size&&!donas.has(p.id))continue
+     if(espera(p)||donas.size&&!donas.has(p.id))continue
      animar(p.corpo,[{translate:'0 0',rotate:'0deg'},{translate:passo,rotate:giro,offset:.3},{translate:'0 0',rotate:'0deg'}],640,0,'ease-out','none')
     }
     // O número sai do selo e vira o golpe.
@@ -413,6 +432,7 @@ export function encenar(e,k){
     if(!g.escudo){
      lancar(golpe,retrato(j),'dano',bate-140,null,140)
      depois(bate,()=>acertar(j,estado[j].hp-g.passou,g.passou))
+     if(g.poupado)depois(bate,()=>rotularEm(vao(j),regentes[12].poder+' · '+g.poupado+' a menos'))
      continue
     }
     if(g.fura)depois(170,()=>{
@@ -431,6 +451,7 @@ export function encenar(e,k){
      if(g.reflexo)lancar(escudo,retrato(i),'escudo',DEVOLVE-NO_ESCUDO-140,icone('shield')+'<b>'+g.reflexo+'</b>',140)
     })
     if(g.passou)depois(bate,()=>acertar(j,estado[j].hp-g.passou,g.passou))
+    if(g.poupado)depois(bate,()=>rotularEm(vao(j),regentes[12].poder+' · '+g.poupado+' a menos'))
     if(g.reflexo)depois(DEVOLVE,()=>acertar(i,estado[i].hp-g.reflexo,g.reflexo,'escudo'))
    }
   },
@@ -508,7 +529,7 @@ export function encenar(e,k){
    for(const i of [0,1])if(estado[i].hp!==at.vida[i])mudar(i,at.vida[i])
    legendar('Fim da rodada',[0,1].map(i=>quem(i,'Você ','Rival ')+vida(L[i].hp0)+' → <b>'+vida(at.vida[i])+'</b>').join(' · '))
    k.pintar()
-   if(pecas.some(mapa=>[...mapa.values()].some(p=>p.papel!=='set')))som('passado')
+   if(pecas.some(mapa=>[...mapa.values()].some(p=>!espera(p))))som('passado')
    L.forEach((l,i)=>{
     for(const p of pecas[i].values()){
      const atraso=p.papel==='now'?80:0
@@ -516,14 +537,14 @@ export function encenar(e,k){
      const alvo=k.destino?.(i,p.papel),zr=alvo&&ret(alvo)
      if(!zr||!zr.width||zr.bottom<0||zr.top>cena.clientHeight){
       // Sem esse lugar, como no fim do duelo, as cartas resolvidas saem para o Passado.
-      if(p.papel!=='set')p.no.lastChild.textContent='Passado'
+      if(!espera(p))p.no.lastChild.textContent='Passado'
       animar(p.corpo,[{translate:'0 0',scale:1},{translate:'0 14px',scale:.9}],420,atraso,'ease-in','forwards')
       animar(p.no,[{opacity:1},{opacity:0}],420,atraso,'ease-in','forwards')
       continue
      }
      const copia=el('div','voo')
      Object.assign(copia.style,{left:zr.left+'px',top:zr.top+'px',width:zr.width+'px'})
-     copia.append(carta(p.id))
+     copia.append(p.fechada?el('span','back'):carta(p.id))
      cena.append(copia)
      // O lugar fica vazio até a carta chegar.
      animar(alvo,[{opacity:0},{opacity:0,offset:.94},{opacity:1}],760+atraso,0,'linear','backwards')
@@ -532,13 +553,13 @@ export function encenar(e,k){
      if(p.papel==='set')depois(640,()=>som('armar'))
     }
    })
-   const espera=e.fim?1650:430
-   depois(espera,()=>animar(arena,[{opacity:1},{opacity:0}],380,0,'ease-in','forwards'))
+   const pausa=e.fim?1650:430
+   depois(pausa,()=>animar(arena,[{opacity:1},{opacity:0}],380,0,'ease-in','forwards'))
    if(!e.fim)return
    const faixa=el('div','faixaRodada desfecho','<small class="rot">Fim do duelo</small><h2>'+k.veredito(e.fim)+'</h2><p>'+k.fimTexto(e.fim)+'</p>')
    cena.append(faixa)
    animar(faixa,[{opacity:0,scale:.94},{opacity:1,scale:1}],300,380,'ease-out','both')
-   depois(espera,()=>animar(faixa,[{opacity:1},{opacity:0}],380,0,'ease-in','forwards'))
+   depois(pausa,()=>animar(faixa,[{opacity:1},{opacity:0}],380,0,'ease-in','forwards'))
   }
  }
  cenas.fim=cenas.fecho

@@ -30,13 +30,18 @@ export function parcelas(l,o){
 const doRegente=p=>p.de==='regente'||p.de==='guarda'
 
 // A condição como está impressa na carta: o começo da frase que diz quando ela vale mais.
-export const condicao=texto=>texto.split('. ').map(f=>f.match(/^(?:(?:Se|Com|Como|Contra) [^,]+|Sozinha(?=,))/)).find(Boolean)?.[0]||''
+export const condicao=texto=>texto.split('. ').map(f=>f.match(/^(?:(?:Se|Com|Como|Contra|Em) [^,]+|Sozinha(?=,))/)).find(Boolean)?.[0]||''
+// Memória das Águas e Espelho de Bronze valem como outra carta: a frase diz qual.
+const comoOutra=p=>(menores[p.id].eco?'Repete ':'Copia ')+menores[p.como].nome
+// Em rodada par ou ímpar: a frase que vale é a da rodada em curso.
+const daRodada=(texto,r)=>texto.split('. ').map(f=>f.match(/^Em rodada (par|ímpar)/)).find(m=>m&&(m[1]==='par')===(r%2===0))?.[0]
 // As cartas que a situação da rodada deixou acima do que fazem sozinhas, e em quê.
-export function condicoes(l){
+export function condicoes(l,r=1){
  return l.partes.flatMap(p=>{
-  const b=base(p.id),ganho={}
+  const b=base(p.id),ganho={},texto=menores[p.id].texto
   for(const k of chaves)if((p[k]||0)>(b[k]||0))ganho[k]=(p[k]||0)-(b[k]||0)
-  return Object.keys(ganho).length?[{id:p.id,ganho,frase:condicao(menores[p.id].texto)}]:[]
+  if(p.como!=null)return [{id:p.id,ganho,frase:comoOutra(p)}]
+  return Object.keys(ganho).length?[{id:p.id,ganho,frase:daRodada(texto,r)||condicao(texto)}]:[]
  })
 }
 
@@ -45,7 +50,7 @@ export function roteiro(e){
  const L=e.lados,v=[L[0].hp0,L[1].hp0],atos=[]
  const ato=(tipo,dados)=>atos.push({tipo,...dados,vida:[...v]})
  // As condições leem o começo da rodada. Já estão decididas quando as cartas viram.
- ato('revelar',{condicoes:L.map(condicoes)})
+ ato('revelar',{condicoes:L.map(l=>condicoes(l,e.r)),adiados:L.map(l=>l.adiado??-1)})
  const somas=L.map((l,i)=>parcelas(l,L[1-i]))
  const poderes=somas.map(s=>s.filter(doRegente)),cartas=somas.map(s=>s.filter(p=>!doRegente(p)))
  if(poderes.some(s=>s.length))ato('regente',{parcelas:poderes})
@@ -62,9 +67,10 @@ export function roteiro(e){
   if(!l.res.attack)continue
   // A penetração tira primeiro do escudo. O que sobra bloqueia, e a parte refletora devolve.
   const escudo=o.ef.b,fura=Math.min(l.ef.p,escudo),bloqueio=o.res.block,reflexo=o.res.reflected
-  const passou=l.res.attack-bloqueio
+  // poupado: o que O Enforcado deixou de sofrer por estar preparando um Presságio.
+  const poupado=o.res.poupado||0,passou=l.res.attack-bloqueio-poupado
   v[1-i]-=passou;v[i]-=reflexo
-  golpes.push({de:i,ataque:l.res.attack,escudo,fura,bloqueio,passou,reflexo,sobra:escudo-fura-bloqueio})
+  golpes.push({de:i,ataque:l.res.attack,escudo,fura,bloqueio,passou,poupado,reflexo,sobra:escudo-fura-bloqueio})
  }
  // Os dois golpes partem juntos e as duas vidas caem juntas.
  if(golpes.length)ato('golpes',{golpes})

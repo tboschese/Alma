@@ -1,4 +1,4 @@
-import {jogador,baralho,aplicar,resolver,desfecho} from '../web/motor.js'
+import {jogador,baralho,aplicar,resolver,desfecho,assentar} from '../web/motor.js'
 import {escolher,planos as modos} from '../web/bot.js'
 import {regentes,menores} from '../web/cartas.js'
 import {writeFileSync} from 'node:fs'
@@ -46,6 +46,8 @@ function jogo(group,u,v,ids,jds,p,q,b1,b2){
   sw+=Number(m.swap)+Number(n.swap)
   antes=Math.abs(a.hp-b.hp)
   const [x,y]=resolver(a,b,m,n,r,eclipse)
+  // O Presságio adiado pela Emboscada sai do Passado e volta à espera.
+  assentar(d,m,x);assentar(e,n,y)
   verify(d,x);verify(e,y)
   const dif=x.hp-y.hp,sinal=Math.sign(dif)
   if(sinal&&lider&&sinal!==lider)viradas++
