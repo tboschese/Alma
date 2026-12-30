@@ -14,7 +14,10 @@
 [hidden]{display:none!important}
 body{margin:0;color:var(--marfim);background:#080b15;font:var(--corpo)/1.45 var(--texto);isolation:isolate}
 body:before,body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1}
-body:before{background:url(vale.png) center/cover no-repeat}
+/* O cenário da mesa é sorteado a cada duelo (web/cenarios.js). Sem sorteio, vale a pintura do vale. */
+body:before{background:var(--cenario,url(vale.png)) center/cover no-repeat}
+/* Na troca, o véu leva a pintura que sai e se desfaz sobre a que entra. Fica entre a pintura e o escurecido da página. */
+.veuCenario{position:fixed;inset:0;z-index:-1;pointer-events:none;background:center/cover no-repeat}
 body:after{background:linear-gradient(90deg,#04071326 0%,#090d1900 36%,#090d19bf 65%,#070a13f7 98%),linear-gradient(#08091187,transparent 38%,#08091340 56%,#060811fa 98%)}
 h1,h2,h3,p,ol,ul{margin:0}
 h1,h2,h3{font:600 1em/1.15 var(--serif);text-wrap:balance;letter-spacing:-.025em}
@@ -93,7 +96,7 @@ option,optgroup{background:#101521}
 body:has(dialog[open]){overflow:hidden}
 dialog{
  width:min(700px,94vw);max-width:none;max-height:91svh;padding:0;color:var(--marfim);background:
- linear-gradient(#101522ea,#090e19fa 56%),url(vale.png) center/cover;
+ linear-gradient(#101522ea,#090e19fa 56%),var(--cenario,url(vale.png)) center/cover;
  border:1px solid #be985e;border-radius:4px;box-shadow:0 22px 100px #000b;
  scrollbar-color:var(--linha) #0b101b;scrollbar-width:thin
 }
@@ -225,7 +228,7 @@ body.animando{overflow:hidden}
 .arena,.versus{position:absolute;inset:0;isolation:isolate;text-shadow:0 1px 3px #000}
 .arena:before,.versus:before{
  content:"";position:fixed;inset:0;z-index:-1;
- background:linear-gradient(#070b17f2,#0b0f1cd6 46%,#050914f5),url(vale.png) center/cover
+ background:linear-gradient(#070b17f2,#0b0f1cd6 46%,#050914f5),var(--cenario,url(vale.png)) center/cover
 }
 .arena{
  --altura:calc(100dvh - var(--base));
@@ -853,6 +856,15 @@ body:has(#escolha:not([hidden])):after{
  #opcoesDuelo .action{align-self:center}
  #opcoesDuelo #notaBaralho{grid-column:1/-1;margin-top:-6px}
  #composicao{grid-column:1/-1;display:flex}
+ /* Com mais de um cenário, a linha do rival leva três campos e a ficha não ganha altura. */
+ #opcoesDuelo.comCenario .ficha{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #opcoesDuelo.comCenario .ficha>*{grid-column:span 3}
+ #opcoesDuelo.comCenario .ficha>label:not(.caixa){grid-column:span 2}
+ #opcoesDuelo.comCenario #composicao{grid-column:1/-1}
+ #opcoesDuelo.comCenario select{font-size:14px;padding-left:8px}
+ /* Nos baralhos do livro só há o cenário e o Eclipse: meio a meio, com o botão embaixo, à direita. */
+ #opcoesDuelo.comCenario .ficha:has(label[hidden]>#regRival)>label:not(.caixa){grid-column:span 3}
+ #opcoesDuelo.comCenario .ficha:has(label[hidden]>#regRival)>.action{grid-column:4/-1}
 }
 @media(prefers-reduced-motion:reduce){
  .amostra,.modo:after,.retrato .painting{transition:none}

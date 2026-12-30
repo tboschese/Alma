@@ -141,7 +141,7 @@ body:has(#jogo:not([hidden])) .marca img{height:clamp(24px,calc(44*var(--u)),46p
 #controle{
  position:fixed;inset:auto 0 0;z-index:10;height:var(--base);padding:0 calc(70*var(--h)) env(safe-area-inset-bottom);
  display:grid;grid-template-columns:auto minmax(0,calc(1000*var(--u))) max(calc(364*var(--u)),196px);justify-content:space-between;align-items:center;
- gap:calc(40*var(--u));background:linear-gradient(#0c1120ed,#080d18fa),url(vale.png) bottom/cover;border-top:1px solid #dbb59873
+ gap:calc(40*var(--u));background:linear-gradient(#0c1120ed,#080d18fa),var(--cenario,url(vale.png)) bottom/cover;border-top:1px solid #dbb59873
 }
 #calendario{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:44px;text-align:left;color:var(--osso);border-radius:2px}
 #rodada{display:flex;align-items:baseline;gap:calc(12*var(--u));font:600 max(13px,calc(22*var(--u)))/1 var(--serif);letter-spacing:.06em;white-space:nowrap}

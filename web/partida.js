@@ -9,6 +9,7 @@ import {citacoesMenores,citacoesRegentes} from './citacoes.js'
 import {som,somLigado,alternarSom} from './som.js'
 import {guia} from './guia.js'
 import {modos} from './modos.js'
+import {cenarios,cenario,sortearCenario} from './cenarios.js'
 // Tela da partida contra o agente. As regras ficam em duelo.js e motor.js.
 const $=id=>document.getElementById(id)
 const el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
@@ -407,10 +408,19 @@ function montarPreparo(){
  $('regRival').innerHTML='<option value="-1">Sortear</option>'+regentes.map(g=>'<option value="'+g.id+'">'+g.valor+' · '+g.nome+'</option>').join('')
  $('plano').innerHTML=[1,0,2,3].map(i=>'<option value="'+i+'">'+planos[i]+' · '+estilos[i]+'</option>').join('')
  $('meuBaralho').onchange=notaBaralho
+ // O cenário é sorteado a cada duelo, a não ser que a pessoa fixe um. A escolha fica guardada neste navegador.
+ $('cenario').innerHTML='<option value="sorteio">Sortear a cada duelo</option>'+cenarios.map(c=>'<option value="'+c.id+'">'+c.nome+'</option>').join('')
+ $('cenario').parentElement.hidden=cenarios.length<2
+ opcoes.classList.toggle('comCenario',cenarios.length>1)
+ try{
+  const guardado=localStorage.getItem('alma-cenario')
+  if(cenario(guardado))$('cenario').value=guardado
+ }catch{}
+ $('cenario').onchange=()=>{try{localStorage.setItem('alma-cenario',$('cenario').value)}catch{}}
  $('comecar').onclick=()=>{
   const monte=pre.modo==='comum'
   cfg={reg:pre.reg,rivalPedido:+$('regRival').value,meu:monte?'m:comum':$('meuBaralho').value,
-   deles:$('baralhoRival').value,plano:+$('plano').value,eclipse:monte||$('eclipse').checked,monte}
+   deles:$('baralhoRival').value,plano:+$('plano').value,eclipse:monte||$('eclipse').checked,monte,cenario:$('cenario').value}
   if(pre.modo==='livro'){
    const outros=doLivro.filter(i=>i!==pre.reg)
    cfg.rivalPedido=outros[Math.floor(Math.random()*outros.length)]
@@ -429,6 +439,10 @@ function iniciar(revanche){
  }
  const cartas=cfg.monte?{monte:embaralhar(menores.map(k=>k.id))}:{ids:embaralhar([...cfg.ids]),jds:embaralhar([...cfg.jds])}
  S=novoDuelo({reg:cfg.reg,rival:cfg.rival,...cartas,plano:cfg.plano,eclipse:cfg.eclipse})
+ // Cada duelo tem o seu cenário: o escolhido nas opções ou um sorteado, diferente do duelo anterior.
+ const lugar=cenario(cfg.cenario)||sortearCenario(cenarioDoDuelo)
+ cenarioDoDuelo=lugar.id
+ vestirCenario(lugar)
  som('embaralhar')
  $('bAjuda').hidden=true
  ui={sel:null,troca:null}
@@ -443,8 +457,42 @@ function iniciar(revanche){
   panel.addEventListener('close',abrirRodada,{once:true})
  }else abrirRodada()
 }
+// O cenário que está atrás da mesa, o último que foi pedido e o do duelo anterior. A pintura só troca depois de carregada.
+let cenarioPosto=cenarios[0].id,cenarioPedido=cenarioPosto,cenarioDoDuelo=null
+// As pinturas já carregadas ficam guardadas: quem volta a um cenário não espera por ele de novo.
+const pinturas=new Map()
+function vestirCenario(c){
+ if(c.id===cenarioPedido)return
+ cenarioPedido=c.id
+ const raiz=document.documentElement
+ let pintura=pinturas.get(c.id)
+ if(!pintura){
+  pintura=new Image()
+  pintura.src=c.arquivo
+  pinturas.set(c.id,pintura)
+ }
+ pintura.decode().then(()=>{
+  // Outro pedido chegou enquanto esta pintura carregava.
+  if(cenarioPedido!==c.id)return
+  const sai=getComputedStyle(raiz).getPropertyValue('--cenario').trim()||'url("'+new URL(cenarios[0].arquivo,location.href).href+'")'
+  raiz.style.setProperty('--cenario','url("'+pintura.src+'")')
+  cenarioPosto=c.id
+  if(reduzido.matches||!document.body.animate)return
+  const veu=el('div','veuCenario')
+  veu.style.backgroundImage=sai
+  document.body.append(veu)
+  const tirar=()=>veu.remove()
+  veu.animate([{opacity:1},{opacity:0}],{duration:900,easing:'ease-in-out'}).finished.then(tirar,tirar)
+ },()=>{
+  // A pintura não carregou: fica a que está, e a próxima tentativa começa do zero.
+  pinturas.delete(c.id)
+  if(cenarioPedido===c.id)cenarioPedido=cenarioPosto
+ })
+}
 function preparo(){
  if(panel.open)panel.close()
+ // As telas de preparo ficam sempre no vale.
+ vestirCenario(cenarios[0])
  $('bAjuda').hidden=false;$('ferramentas').hidden=true;$('jogo').hidden=true;$('preparo').hidden=false
  mostrarEscolha()
 }
@@ -897,7 +945,7 @@ function abrirRodada(){
   // A carta comprada só aparece na mão quando chega do baralho.
   if(nova)animar(nova,[{opacity:0},{opacity:0}],1)
   depois(antes,()=>{
-   const faixa=el('div','faixaRodada','<small class="rot">'+(S.extra?'Rodada extra':'Duelo de Arcanos')+'</small><h2>Rodada '+S.r+'</h2><p>'+contexto()+'</p>')
+   const faixa=el('div','faixaRodada','<small class="rot">'+(S.extra?'Rodada extra':S.r===1&&cenarios.length>1?cenario(cenarioPedido).nome:'Duelo de Arcanos')+'</small><h2>Rodada '+S.r+'</h2><p>'+contexto()+'</p>')
    cena.append(faixa)
    animar(faixa,[{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'none',offset:.16},{opacity:1,transform:'none',offset:.84},{opacity:0,transform:'translateY(-8px)'}],1500)
    // A jogada do rival sai da mão dele, fechada, e pousa no Presente.
