@@ -16,7 +16,7 @@ export const citacoesMenores=[
  ['Todo juramento cobra adiantado.',exilio],
  ['Ferido, parei de errar.'],
  ['Enquanto faziam planos, eu contava as tendas.'],
- ['Não esperei o resto da tropa.'],
+ ['Segurei o cavalo um dia inteiro. Soltei de uma vez.'],
  ['Vesti preto no primeiro dia. No segundo, a armadura.'],
  ['Um rei não bate à porta.'],
  // Copas
