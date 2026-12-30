@@ -1,0 +1,19 @@
+Efeitos sonoros do ALMA
+
+Todos os arquivos .ogg desta pasta são de Kenney Vleugels (kenney.nl),
+dos pacotes "Casino Audio" (1.1) e "RPG Audio", e mantêm o nome original.
+
+Licença: Creative Commons Zero (CC0)
+http://creativecommons.org/publicdomain/zero/1.0/
+Uso livre em projetos pessoais e comerciais. O crédito não é obrigatório.
+
+Baixados em 30/12/2026 de:
+https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips
+https://opengameart.org/content/50-rpg-sound-effects
+
+Casino Audio: card-fan-1, card-place-1 a 4, card-shove-1 a 4, card-shuffle,
+card-slide-1, 2, 3, 5 e 6, chip-lay-1 a 3.
+RPG Audio: chop, cloth1, cloth2, dropLeather, knifeSlice, knifeSlice2,
+metalLatch, metalPot2, metalPot3.
+
+Quais sons tocam em cada momento da partida está em web/som.js.

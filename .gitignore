@@ -1,3 +1,9 @@
 .DS_Store
 .claude/
 node_modules/
+
+# Originais pesados das pinturas e placas do logo: ficam com quem pinta.
+arte/originais/
+arte/logo/*.png
+# Páginas de estudo usadas para escolher mesa, logo e pinturas.
+arte/estudos/

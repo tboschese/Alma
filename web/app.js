@@ -1,6 +1,6 @@
 import {regentes,menores,naipes} from './cartas.js'
 import {acao,jogador,resolver} from './motor.js'
-import {album,book} from './arte.js'
+import {album,book,pintura,quadro} from './arte.js'
 const $=id=>document.getElementById(id)
 const game=$('game'),panel=$('panel'),inside=$('inside'),viewer=$('viewer')
 const words=['Presente','Presságio']
@@ -17,7 +17,7 @@ const flash=t=>{$('tip').textContent=t;$('tip').className='show';clearTimeout(fl
 $('type').onclick=()=>{
  const clean=document.body.classList.toggle('plain')
  $('type').setAttribute('aria-pressed',String(clean))
- flash(clean?'DM Sans':'Cormorant Garamond + DM Sans')
+ flash(clean?'Alegreya':'Cinzel + Alegreya')
 }
 function popup(title,content,style=''){
  $('paneltitle').textContent=title;inside.innerHTML=content;panel.className=style
@@ -65,7 +65,7 @@ $('library').onclick=()=>{
   for(const k of list.filter(k=>!k.poder)){
     const row=document.createElement('div');row.className='minorRow'
     if(album.includes(k.id)){
-      const thumb=document.createElement('button');thumb.append(picture(k.id===5?'blade':'m'+k.id));thumb.setAttribute('aria-label','Ver '+identity(k))
+      const thumb=document.createElement('button');thumb.append(picture(k.id===5?'blade':'m'+k.id,'mini'));thumb.setAttribute('aria-label','Ver '+identity(k))
       thumb.onclick=()=>{if(k.id===5)show('pick');else inspect(k.id)}
       row.append(thumb)
     }
@@ -120,17 +120,31 @@ window.addEventListener('keydown',e=>{
 const styles=['Noite estelar','Ruínas','Dourado','Após a batalha']
 let theme=3
 function graphic(key){
- if(theme===3&&key==='blade')return {src:'silencio.png',slot:0,total:1,ratio:'941/1672',label:menores[5].nome,quiet:true}
- if(theme===3)return book(key)
+ if(theme===3)return pintura(key==='blade'?'m5':key)
  if(theme!==2&&[2,4,'blade'].includes(key))return {src:theme===1?'ruinas.png':'noite.png',slot:key===2?0:key===4?2:1,total:3,ratio:'1672/2823',label:key==='blade'?menores[5].nome:regentes[key].nome}
  if(key==='blade')return {src:'lamina.png',slot:0,total:1,ratio:'2/3',label:menores[5].nome}
  if(typeof key==='number'||theme!==0)return book(key)
  const k=Number(key.slice(1))
  return {src:[15,33].includes(k)?'escudo.png':'fogo.png',slot:[33,21].includes(k)?1:0,total:2,ratio:'1/2',label:menores[k].nome}
 }
-function paint(el,key){
+// Na direção principal a face é a mesma da partida e do Oráculo: a pintura dentro do passe-partout.
+// O modo 'mini' tira os letreiros e o modo 'mesa' deixa o Regente só com o número.
+function emoldurar(el,key,modo){
+ const maior=typeof key==='number',k=key==='blade'?'m5':key
+ const card=maior?regentes[key]:menores[+k.slice(1)]
+ const q=quadro(k,modo==='mini'?{}:maior?{alto:card.valor,rodape:modo==='mesa'?null:card.nome}:{alto:tarot(card),rodape:card.nome})
+ el.className=q.className+' emoldurada'
+ if(maior)delete el.dataset.naipe
+ else el.dataset.naipe=q.dataset.naipe
+ el.style.setProperty('--size','9/16')
+ el.replaceChildren(...q.childNodes)
+}
+// A arte ampliada e a pintura grande da Lâmina ficam sem moldura. Os estudos antigos também.
+function paint(el,key,modo){
+ if(theme===3&&el.id!=='zoomArt'&&el.id!=='feature')return emoldurar(el,key,modo)
  const g=graphic(key)
  el.className='painting'
+ delete el.dataset.naipe
  el.style.setProperty('--size',g.ratio)
  const strip=document.createElement('img')
  strip.loading=(key==='blade'||key===2||key===4||typeof key==='string'||el.id==='zoomArt')?'eager':'lazy';strip.src=g.src;strip.alt=g.label;strip.draggable=false
@@ -140,16 +154,16 @@ function paint(el,key){
  if(el.id==='zoomArt')return
  const minor=typeof key==='string'?menores[key==='blade'?5:+key.slice(1)]:null
  if(minor||g.number!=null){
-   const n=document.createElement('div');n.className=minor?'rank':'roman'
+   const n=document.createElement('div');n.className=minor?'e-rank':'e-roman'
    n.textContent=minor?tarot(minor):g.number;el.append(n)
  }
  if(g.local||g.quiet||minor){
   const text=document.createElement('span')
-  text.className='quiet';text.textContent=g.label;el.appendChild(text)
+  text.className='e-quiet';text.textContent=g.label;el.appendChild(text)
  }
 }
-function picture(key){
- const box=document.createElement('div');paint(box,key);return box
+function picture(key,modo){
+ const box=document.createElement('div');paint(box,key,modo);return box
 }
 function openArt(key){
  paint(art,key);viewer.setAttribute('aria-label',graphic(key).label)
@@ -169,7 +183,7 @@ function refreshArt(){
   const node=document.querySelector('.'+id)
   let card=node.querySelector('button')
   if(!card){card=document.createElement('button');card.className='reg';node.append(card)}
-  card.replaceChildren(picture(i));card.setAttribute('aria-label','Regente '+regentes[i].nome);card.onclick=()=>regent(i)
+  card.replaceChildren(picture(i,'mesa'));card.setAttribute('aria-label','Regente '+regentes[i].nome);card.onclick=()=>regent(i)
  }
  for(const [i,b] of Array.from($('hand').children).entries()){
   const id=album[i]

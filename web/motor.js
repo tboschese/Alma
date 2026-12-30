@@ -4,8 +4,14 @@ const bit=i=>i<0?0:1<<suit(i)
 const pop=Array.from({length:16},(_,i)=>i.toString(2).split('1').length-1)
 export const jogador=(reg=0,hp=reg===15?17:20)=>({reg,hp,guard:0,hurt:false,mask:0,last:0,spent:false,omen:-1})
 export const acao=(now=-1,fore=-1,set=-1)=>({now,fore,set})
+// O que a carta soma sem nenhuma condição cumprida. A tela compara com a rodada em curso
+// para acender o que a situação acrescentou.
+const neutro={hp:20,enemy:20,hurt:false,foeHurt:false,guard:0,enemyGuard:0,mask:0,last:0,suits:0,round:1,active:0,
+ set:false,setByRival:false,omen:false,rival:false,pair:false,single:true,different:false,fore:false,other:-1,swap:false}
+export const base=id=>menores[id].efeito(neutro)
 // Uma ação já normalizada só contém os IDs a resolver e o que vai esperar.
-export function efeito(me,foe,m,n,round){
+// partes, quando informado, recebe o que cada carta somou. A tela usa isso para mostrar a conta.
+export function efeito(me,foe,m,n,round,partes){
  const active=bit(m.now)|bit(m.fore)
  const s={hp:me.hp,enemy:foe.hp,hurt:me.hurt,foeHurt:foe.hurt,guard:me.guard,enemyGuard:foe.guard,
   mask:me.mask,last:me.last,suits:pop[me.mask],round,active,set:m.set>=0,setByRival:n.set>=0,
@@ -14,6 +20,7 @@ export function efeito(me,foe,m,n,round){
  const e={a:0,b:0,p:0,h:0,r:0,t:0,d:0,gift:0}
  function somar(id){
   const v=menores[id].efeito(s)
+  if(partes)partes.push({id,...v})
   e.a+=v.a||0;e.b+=v.b||0;e.h+=v.h||0;e.p+=v.p||0;e.r+=v.r||0;e.t+=v.t||0;e.d+=v.d||0;e.gift+=v.gift||0
  }
  if(m.now>=0)somar(m.now)

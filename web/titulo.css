@@ -1,0 +1,47 @@
+*{box-sizing:border-box}
+body{
+ margin:0;background:#0a0d18 url(vale.png) center 58%/cover no-repeat;
+ color:#ffedca;font-family:var(--serif)
+}
+main{
+ display:grid;justify-items:center;align-content:space-between;min-height:100svh;
+ padding:clamp(45px,11svh,150px) 20px clamp(32px,9svh,126px);gap:52px;
+ background:linear-gradient(#04061055,transparent 47%,#08091154 64%,#05060eed),radial-gradient(ellipse,#0b091100 20%,#05051180)
+}
+h1{margin:0;text-align:center;width:min(51vw,70svh,840px);mix-blend-mode:screen}
+img{display:block;width:100%;height:auto;aspect-ratio:3/1;object-fit:contain}
+span{display:flex;align-items:center;gap:5%;margin:1.5% 5% 0;white-space:nowrap;letter-spacing:.23em;font:550 clamp(16px,1.7vw,34px) var(--serif)}
+span:before,span:after,nav a:not(:first-child):after{
+ content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,#dab474)
+}
+span:after{transform:rotate(180deg)}
+nav{display:grid;justify-items:center;width:min(100%,330px);font-size:clamp(17px,1.3vw,24px);font-weight:600}
+nav a{
+ width:100%;position:relative;display:grid;place-items:center;text-decoration:none;color:inherit;
+ min-height:clamp(47px,6.1svh,75px);letter-spacing:.09em;text-shadow:0 1px 5px #000,0 0 14px #000;
+ transition:color .25s,filter .25s
+}
+nav a:not(:first-child):after{position:absolute;inset:auto 8% 0;background:linear-gradient(90deg,transparent,#dec18a85,transparent)}
+nav a:first-child{
+ margin-bottom:12px;background:linear-gradient(110deg,#421912,#933c21 48%,#4e1e16);
+ border:1px solid #daac67;box-shadow:inset 0 0 0 4px #401710,inset 0 0 0 5px #edc48680,0 5px 25px #020206c9;
+ min-height:clamp(58px,7.4svh,84px);font-size:var(--nome);letter-spacing:.16em
+}
+nav a:first-child:before,nav a:first-child:after{
+ content:"";position:absolute;left:8%;width:9px;height:9px;border:1px solid #eaba7c;
+ transform:rotate(45deg);background:#421811;box-shadow:inset 0 0 0 2px #421811,inset 0 0 0 5px #efc187
+}
+nav a:first-child:after{left:auto;right:8%}
+nav a:hover{color:#ffdb9d;filter:brightness(1.23)}
+nav a:focus-visible{outline:2px solid #ffdfa4;outline-offset:4px}
+nav a:active{filter:brightness(.86)}
+@media(max-width:760px){
+ h1{width:min(87vw,480px)}
+ span{letter-spacing:.16em;font-size:clamp(15px,4vw,20px)}
+ nav{width:min(78vw,300px)}
+}
+@media(prefers-reduced-motion:no-preference){
+ h1{animation:entrada 1s ease-out both}
+ nav{animation:entrada .8s .16s ease-out both}
+ @keyframes entrada{from{opacity:0;transform:translateY(9px)}}
+}

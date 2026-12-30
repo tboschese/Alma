@@ -30,14 +30,16 @@ cd Alma
 npm start
 ```
 
-Abra **http://127.0.0.1:4173/partida.html** para jogar, **http://127.0.0.1:4173/oraculo.html** para uma leitura de tarô, ou **http://127.0.0.1:4173/** para a vitrine. Encerre o servidor com Ctrl+C.
+Abra **http://127.0.0.1:4173/** para chegar ao título. Escolha **Jogar** para o duelo, **Oráculo** para uma leitura de tarô, **Como jogar** para a ajuda ou **Arcanos** para a vitrine. Encerre o servidor com Ctrl+C.
 
 | | |
 | --- | --- |
-| <img src="docs/preparo.jpg" alt="Tela de preparo, com a escolha do Regente e do baralho"> | <img src="docs/partida.jpg" alt="Mesa da partida, com a mão, os Presságios e a escolha da rodada"> |
-| **Preparo.** Escolha seu Regente, o baralho e como o rival joga. | **Mesa.** Sua mão, os Presságios à vista e a escolha entre jogar agora e preparar. |
-| <img src="docs/revelacao.jpg" alt="Revelação, com as cartas dos dois lados viradas e os escudos de cada um"> | <img src="docs/vitrine.jpg" alt="Vitrine, com a cena da rodada 4"> |
-| **Revelação.** As cartas viram juntas e os efeitos aparecem sobre a vida de cada lado. | **Vitrine.** Uma cena fixa da rodada 4, com o catálogo dos 78 arcanos. |
+| <img src="docs/preparo.jpg" alt="Tela de preparo, com a escolha do Regente e do baralho"> | <img src="docs/partida.jpg" alt="Mesa da partida, com a mão e os selos de cada carta, as pilhas do Passado e os lugares dos Presságios"> |
+| **Preparo.** Escolha seu Regente, o baralho e como o rival joga. | **Mesa.** Sua mão com os selos de cada carta, a pilha do Passado de cada lado e o lugar onde o Presságio espera. |
+| <img src="docs/carta.jpg" alt="Carta aberta, com a pintura grande, os selos, o efeito, uma frase da carta e os dois momentos da jogada"> | <img src="docs/revelacao.jpg" alt="Revelação, com as cartas dos dois lados viradas e os selos de ataque, escudo e cura de cada um"> |
+| **Carta aberta.** Um toque mostra a pintura, o efeito, uma frase da carta e os dois momentos, cada um com a previsão do que soma. | **Revelação.** As cartas viram juntas e cada lado soma ataque, escudo e cura à vista. |
+| <img src="docs/oraculo.jpg" alt="Oráculo, com uma tiragem de três cartas: O Sol, A Torre e A Lua"> | <img src="docs/vitrine.jpg" alt="Vitrine, com a cena da rodada 4"> |
+| **Oráculo.** Uma tiragem de três cartas, Passado, Presente e Futuro, com o texto de cada uma. | **Vitrine.** Uma cena fixa da rodada 4, com o catálogo dos 78 arcanos. |
 
 ## Como se joga
 
@@ -53,7 +55,7 @@ As regras completas, com os 78 textos e a ordem de cálculo, estão no [livro de
 
 ## O que há no protótipo
 
-- **Partida contra o rival automático.** Um duelo completo, com animação de cada rodada, trilho de fases, ajuda *Como jogar* e uma revelação que explica em frases por que a vida mudou. O rival decide antes de você, só com o que está à vista.
+- **Partida contra o rival automático.** Um duelo completo, com trilho de fases e ajuda *Como jogar*. Um toque abre a carta: a pintura grande, o efeito, uma frase dela e os dois momentos da jogada, cada um com a previsão do que soma. Por fora das cartas, selos mostram o ataque, o escudo, a cura e o custo daquela rodada. Cada lado da mesa tem a pilha do Passado, que abre para rever as cartas jogadas, e o lugar onde o Presságio espera. Ao fechar a jogada, a rodada é encenada passo a passo: as cartas vão à mesa, somam ataque, escudo e cura, golpeiam, e a vida de cada Regente muda à vista, com uma frase dizendo o que aconteceu. Dá para pular com um clique e para deixar as animações rápidas no Menu. Efeitos sonoros de carta, lâmina e metal acompanham cada passo, e o Menu desliga o som. O rival decide antes de você, só com o que está à vista.
 - **Os 22 Regentes ilustrados**, cada um com seu poder.
 - **Vitrine.** A escolha da rodada 4 entre usar a Lâmina da Vingança agora ou como Presságio, o catálogo pesquisável dos 78 arcanos e os estudos de direção de arte.
 - **Oráculo.** Uma leitura tradicional de tarô, à parte do duelo e sem vencedor. Tire uma carta ou três (Passado, Presente e Futuro), só com os 22 Maiores ou com os 78 arcanos. Cada carta traz palavras-chave e um texto curto. Com as três cartas abertas, uma IA pode escrever a leitura das três juntas, à luz da sua pergunta. Nada é guardado.
@@ -65,8 +67,9 @@ As regras completas, com os 78 textos e a ordem de cálculo, estão no [livro de
 ALMA é um protótipo em teste, e não um jogo pronto.
 
 - **Ainda não há duelo entre duas pessoas.** Não existe servidor de partidas nem fila. Hoje se joga contra o agente dos testes de mesa, que é limitado e não aprende.
-- **51 dos 56 Menores ainda não têm pintura própria.** Eles usam a pintura do naipe.
+- **As pinturas estão sendo refeitas, uma por carta.** Sete cartas já têm a pintura nova, em tamanho cheio. Os outros 20 Regentes e três Menores ainda vêm das pranchas antigas, e 48 dos 56 Menores usam a pintura do naipe.
 - **O balanceamento passou por duas revisões, só em simulação.** Os poderes dos Regentes foram reescritos para caber em uma frase, e a faixa de pontos entre eles, com o Eclipse, caiu de 38,5%–64,7% para 45,5%–57,7%. A segunda revisão trouxe o Presságio cumprido, porque preparar quase nunca compensava contra um rival mais atento. Os números estão no [relatório de testes](ALMA-Testes-v0.3.md), vêm de um agente limitado e ainda pedem partidas entre pessoas.
+- **Ainda não há música.** A partida tem efeitos sonoros, mas não tem trilha nem toques próprios de cura, vitória e derrota.
 - **O Oráculo é simples.** Não há cartas invertidas nem tiragens maiores.
 - **A leitura com IA depende do seu computador.** Ela não usa chave de API: o servidor local chama o [Claude Code](https://claude.com/claude-code) instalado e logado na sua máquina, e gasta o uso dessa conta. As três cartas e a pergunta são enviadas ao Claude. Sem o Claude Code, o resto do Oráculo funciona igual.
 - **Construtor de baralhos e tutorial** fazem parte do plano e ainda não foram feitos.
@@ -80,7 +83,7 @@ ALMA é um protótipo em teste, e não um jogo pronto.
 | [DIRECAO-DE-ARTE.md](DIRECAO-DE-ARTE.md) | A direção *Após a batalha*: pintura, leitura na mesa e como acrescentar uma carta. |
 
 ```bash
-npm test            # regras, partidas completas contra o agente e Oráculo
+npm test            # regras, partidas completas contra o agente, frases das cartas e Oráculo
 npm run verificar   # repete a bateria de mesa, os duelos, o livro e o relatório
 ```
 
@@ -95,13 +98,21 @@ Tudo é HTML, CSS e JavaScript puro, em módulos ES, na pasta `web/`.
 | `web/cartas.js` | Os 78 arcanos, com o texto impresso e o efeito de cada carta lado a lado. |
 | `web/motor.js` | Jogadas legais, resolução simultânea da rodada, vitória e empate. |
 | `web/duelo.js` | Uma partida completa contra o agente, sem tela. Serve à mesa e aos testes. |
+| `web/roteiro.js` | A rodada resolvida contada em atos, na ordem em que a vida muda. Sem tela e coberto por testes. |
+| `web/coreografia.js` | Encena esses atos na mesa: cartas, selos de ataque e escudo, golpes e barras de vida. |
 | `web/bot.js` | Os quatro agentes dos testes de mesa, usados também como rival. |
 | `web/baralhos.js` | Baralhos iniciais do livro e composições sorteadas. |
 | `web/partida.html`, `.css`, `.js` | A mesa jogável. |
+| `web/citacoes.js` | Uma frase para cada um dos 78 arcanos, mostrada na carta aberta. |
+| `web/som.js`, `web/sons/` | Os efeitos sonoros da partida e o momento em que cada um toca. |
+| `web/moldura.css` | A face das cartas com a moldura, igual na partida, no Oráculo e na vitrine. |
 | `web/leituras.js` | Os 78 significados de leitura e as tiragens do Oráculo. |
 | `web/oraculo.html`, `.css`, `.js` | A tela do Oráculo. |
-| `web/index.html`, `app.js`, `style.css` | A vitrine e o catálogo. |
-| `web/arte.js` | Posição de cada pintura nas pranchas de ilustração. |
+| `web/index.html`, `titulo.css` | Tela de título. |
+| `web/identidade.css` | Tipografia e controles compartilhados. |
+| `web/vitrine.html`, `app.js`, `style.css` | A vitrine e o catálogo. |
+| `web/arte.js`, `web/cartas/` | Qual pintura cada carta usa: a própria, em `web/cartas/`, ou o recorte das pranchas antigas. O verso das cartas também fica ali. |
+| `arte/` | Diários de produção das pinturas e do logo, com os pedidos usados. |
 | `livro.js` | Gera o livro de regras a partir do catálogo. Edite o gerador, e não o arquivo gerado. |
 | `testes/` | Casos de resultado esperado, partidas completas, varredura por simetria, duelos e relatório. |
 | `resultados/` | Planilhas e resumos da última bateria de testes. |
@@ -110,4 +121,6 @@ Tudo é HTML, CSS e JavaScript puro, em módulos ES, na pasta `web/`.
 
 ## Créditos
 
-As fontes Cormorant Garamond e DM Sans acompanham o projeto com as respectivas licenças em `web/fonts`.
+As fontes Cinzel e Alegreya acompanham o projeto com as respectivas licenças em `web/fonts`.
+
+Os efeitos sonoros são de Kenney Vleugels ([kenney.nl](https://kenney.nl)), dos pacotes Casino Audio e RPG Audio, em CC0. A lista dos arquivos está em `web/sons/licenca.txt`.

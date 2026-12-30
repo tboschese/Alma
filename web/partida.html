@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a101b"><title>ALMA · Partida</title>
-<link rel="icon" type="image/svg+xml" href="verso.svg"><link rel="preload" href="vale.png" as="image"><link rel="stylesheet" href="partida.css"></head>
+<link rel="icon" type="image/svg+xml" href="verso.svg"><link rel="preload" href="vale.png" as="image">
+<link rel="preload" href="fonts/Cinzel_Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Alegreya_Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="identidade.css"><link rel="stylesheet" href="moldura.css"><link rel="stylesheet" href="partida.css"></head>
 <body class="partida">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="moon" viewBox="0 0 48 48"><path d="M30 5A19.5 19.5 0 1 0 43 31 17.8 17.8 0 0 1 30 5Z"/><path d="M34 11l1.8 7L41 20l-5.2 1.6L34 29l-1.8-7.4L27 20l5.2-2Z" fill="currentColor" stroke="none"/><path d="M21 10q-17 14-1 30" opacity=".5"/></symbol>
@@ -14,16 +17,20 @@
 <symbol id="heart" viewBox="0 0 24 24"><path fill="currentColor" d="M12 21 3 12C-2 5 7 0 12 7 17 0 26 5 21 12Z"/></symbol>
 <symbol id="duel" viewBox="0 0 32 32"><path d="m5 3 4 1 15 17-2 2L6 7zm14 22 7-7m-3 4 6 6m-2 0 2-2M19 10l6-6 4-1-1 4-7 7M13 17l-6 6 2 2 6-6m-3 8-8-8m4 4-6 6"/></symbol>
 <symbol id="grid" viewBox="0 0 24 24"><path d="M2 3h5v17H2zm8 0h5v17h-5zm8 0h5v17h-5z"/></symbol>
+<symbol id="blade" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 1.5 14.2 5v10H9.8V5zM6.5 15h11v2h-11zM11 17h2v3.2h-2zM12 20a1.6 1.6 0 1 1 0 3.2 1.6 1.6 0 0 1 0-3.2z"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2 21 5.5V12q0 7-9 10.5Q3 19 3 12V5.5Z"/></symbol>
+<symbol id="chalice" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3h12q0 8-6 9-6-1-6-9z"/><path d="M12 12v6m-4 3h8"/></symbol>
+<symbol id="drop" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 3q6 8 6 12a6 6 0 0 1-12 0q0-4 6-12z"/></symbol>
+<symbol id="pierce" viewBox="0 0 24 24"><path d="M12 2.5 20.5 6v6q0 6.5-8.5 9.5Q3.5 18.500 3.500 12V6Z" stroke-width="1.8"/><path d="M2.500 21.500 21.500 2.500" stroke-width="2.600"/></symbol>
 <symbol id="star" viewBox="0 0 32 32"><path fill="currentColor" stroke="none" d="M16 0l2.5 12L26 6l-6 8 12 2-12 2.5 6 8-7.5-6L16 32l-2.5-11.5L6 26l6-7.5L0 16l12-2-6-8 7.5 6z"/></symbol>
 </defs></svg>
 <header class="topo">
-  <a class="marca" href="index.html" title="Voltar à vitrine"><img src="marca.png" alt="ALMA"><span>Duelo de Arcanos</span></a>
+  <a class="marca" href="index.html" title="Voltar ao título"><img src="marca.png" alt="ALMA"><span>Duelo de Arcanos</span></a>
   <nav aria-label="Partida">
     <button id="bAjuda"><svg><use href="#book"/></svg>Como jogar</button>
     <div id="ferramentas" hidden>
       <button id="bPassado"><svg><use href="#history"/></svg>Passado</button>
-      <button id="bBaralho"><svg><use href="#cards"/></svg><span>Seu baralho</span></button>
-      <button id="bNova"><svg><use href="#duel"/></svg>Nova partida</button>
+      <button id="bMenu" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>Menu</button>
     </div>
   </nav>
 </header>
@@ -31,17 +38,18 @@
 <main id="preparo">
   <section class="galeria" aria-labelledby="selecao">
     <h1 id="selecao">Escolha seu Regente</h1>
-    <div class="carrossel" role="group" aria-label="Escolha entre 22 Regentes">
-      <button id="anterior" class="seta" aria-label="Regente anterior"><svg><use href="#arrow"/></svg></button>
-      <div id="regentes"></div>
-      <button id="proximo" class="seta" aria-label="Próximo Regente"><svg><use href="#arrow"/></svg></button>
-    </div>
-    <div id="poder" aria-live="polite"></div>
-    <button id="todos"><svg><use href="#grid"/></svg>Ver os 22 Regentes</button>
+    <div id="regentes" role="group" aria-labelledby="selecao"></div>
   </section>
-  <section class="ficha" aria-labelledby="preparar">
-    <div class="rot ornamento"><svg><use href="#duel"/></svg>Rival automático</div>
-    <h2 id="preparar">Preparar duelo</h2>
+  <aside class="escolhido" aria-label="Seu Regente">
+    <button id="destaque" aria-haspopup="dialog"></button>
+    <div id="poder" aria-live="polite"></div>
+    <button id="ajustes" aria-haspopup="dialog">Opções do duelo <svg><use href="#arrow"/></svg></button>
+    <button class="action" id="comecar">Começar duelo<svg><use href="#arrow"/></svg></button>
+  </aside>
+</main>
+<dialog id="opcoesDuelo" aria-labelledby="preparar">
+  <header><h2 id="preparar">Opções do duelo</h2><button class="close" aria-label="Fechar"><svg><use href="#cross"/></svg></button></header>
+  <form method="dialog" class="ficha">
     <label>Seu baralho<select id="meuBaralho" aria-describedby="notaBaralho"></select></label>
     <p id="notaBaralho" class="nota"></p>
     <div class="dupla">
@@ -50,50 +58,45 @@
     </div>
     <label>Como o rival joga<select id="plano"></select></label>
     <label class="caixa"><input type="checkbox" id="eclipse"><span>Eclipse<small>A partir da rodada 9, os dois perdem 3 de vida por rodada.</small></span><svg><use href="#moon"/></svg></label>
-    <button class="action" id="comecar">Começar duelo<svg><use href="#arrow"/></svg></button>
-  </section>
-</main>
+    <button class="action">Pronto</button>
+  </form>
+</dialog>
 
 <main id="jogo" hidden>
   <section id="mesa" aria-label="Mesa de duelo">
     <div class="centro">
       <div class="versos" aria-hidden="true"></div>
-      <div id="contagem"></div>
       <div id="pronto"><span class="back"></span><strong>Rival pronto</strong></div>
-      <h1 id="rodada" tabindex="-1"></h1>
-      <div id="aviso" role="status"></div>
-      <button id="rever"><svg><use href="#history"/></svg>Rever rodada anterior</button>
+      <div id="aviso"></div>
     </div>
     <section class="lado" id="ladoRival" aria-label="Rival"></section>
     <section class="lado" id="ladoVoce" aria-label="Você"></section>
   </section>
-  <section id="saldo" aria-live="polite" hidden></section>
+  <section id="saldo" aria-label="Resultado da rodada" hidden></section>
   <section id="turno" aria-label="Sua jogada">
     <div class="banca">
       <div id="mao" role="group" aria-label="Sua mão"></div>
       <div class="rodape">
         <button id="voltarMao" aria-label="Ver cartas anteriores"><svg><use href="#arrow"/></svg></button>
-        <span id="quantidade"></span><span id="estoque"></span>
+        <button id="estoque" aria-haspopup="dialog"></button>
         <button id="avancarMao" aria-label="Ver próximas cartas"><svg><use href="#arrow"/></svg></button>
+        <p id="dica"></p>
       </div>
     </div>
-    <aside id="escolha" aria-live="polite"></aside>
   </section>
   <div id="cena" aria-hidden="true" hidden></div>
-  <footer id="controle">
-    <div class="trilhos">
-      <div id="calendario">
-        <strong id="atual"></strong>
-        <ol id="rodadas" aria-label="Rodadas do duelo"></ol>
-        <span id="limiar"></span>
-      </div>
+  <footer id="controle" aria-label="Andamento do duelo">
+    <button id="calendario" aria-haspopup="dialog">
+      <strong id="rodada"></strong><span id="limiar"></span>
+    </button>
       <ol id="fases" aria-label="Fases da rodada">
         <li>Compra</li><li>Escolha</li><li>Revelação</li><li>Efeitos</li><li>Fim da rodada</li>
       </ol>
-    </div>
-    <button id="fechar" class="action" aria-live="polite" disabled>Escolha uma carta</button>
+    <button id="fechar" class="action" disabled>Escolha uma carta</button>
   </footer>
+  <div class="sr" role="status" id="leitor" aria-atomic="true"></div>
 </main>
+<section id="aberta" role="dialog" aria-labelledby="abertaNome" hidden></section>
 <dialog id="panel" aria-labelledby="titulo">
   <header><h2 id="titulo"></h2><button class="close" aria-label="Fechar"><svg><use href="#cross"/></svg></button></header>
   <div id="inside"></div>

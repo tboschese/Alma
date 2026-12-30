@@ -1,47 +1,16 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#050d0e"><title>ALMA · Duelo de Arcanos</title>
-<link rel="icon" type="image/svg+xml" href="verso.svg"><link rel="preload" href="vale.png" as="image"><link rel="preload" href="fonts/DMSans_400Regular.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="style.css"></head>
+<link rel="icon" type="image/svg+xml" href="verso.svg"><link rel="preload" href="vale.png" as="image">
+<link rel="preload" href="fonts/Cinzel_Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="identidade.css"><link rel="stylesheet" href="titulo.css"></head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<symbol id="lupe" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M6 10h8m-4-4v8"/></symbol>
-<symbol id="moon" viewBox="0 0 48 48"><path d="M30 5A19.5 19.5 0 1 0 43 31 17.8 17.8 0 0 1 30 5Z"/><path d="M34 11l1.8 7L41 20l-5.2 1.6L34 29l-1.8-7.4L27 20l5.2-2Z" fill="currentColor" stroke="none"/><path d="M21 10q-17 14-1 30" opacity=".5"/></symbol>
-<symbol id="sun" viewBox="0 0 48 48"><circle cx="24" cy="24" r="11"/><circle cx="24" cy="24" r="8.5" stroke-width=".7"/><path d="M24 1V10M24 38V47M1 24H10M38 24H47M8 8l6 6m20 20 6 6M8 40l6-6M34 14l6-6M7 17l4 2m26 10 4 2M17 7l2 4m10 26 2 4M7 31l4-2m26-10 4-2M17 41l2-4m10-26 2-4"/></symbol>
-<symbol id="eye" viewBox="0 0 24 24"><path d="M1 12Q12-1 23 12Q12 25 1 12Z"/><circle cx="12" cy="12" r="3.6"/></symbol>
-<symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
-<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
-<symbol id="blade" viewBox="0 0 24 24"><path d="M12 1 10 5v10h4V5ZM7 16q5-2 10 0M12 16v6m-2-1h4"/></symbol>
-</defs></svg>
-<main id="game" data-screen="pick">
-<section id="board" aria-label="Mesa de duelo">
-<div class="table">
-<div class="word"><img src="marca.png" alt="ALMA"><span>Duelo de Arcanos</span></div>
-<div id="backs" aria-label="5 cartas na mão rival"></div>
-<div class="player p1"><small>Oponente</small><b>A Sacerdotisa</b><strong>14 / 20</strong><i></i></div>
-<div class="player p2"><small>Você</small><b>O Imperador</b><strong>16 / 20</strong><i></i></div>
-<button id="history">Passado <span>5</span></button>
-<button id="omen" data-info="43"><small>Presságio rival</small>Fogo Profano<span>Ativa nesta rodada</span></button>
-<span id="round">Rodada 4</span>
-<span class="choose">Escolha uma carta</span>
-<button id="deck" aria-label="Seu baralho tem 8 cartas" title="8 cartas no baralho"><span class="back"></span><strong>8</strong></button>
-<div id="hand"></div></div>
-<div class="boardnote">Rodada 4 · Selecione uma carta para ler o efeito.</div>
-</section>
-
-<section id="pick" aria-label="Detalhes da Lâmina da Vingança">
-<button id="art" aria-label="Ampliar a arte da Lâmina da Vingança, Seis de Espadas"><div id="feature"></div><span><svg><use href="#lupe"/></svg> Ampliar arte</span></button>
-<article id="details">
-<small class="suit"><svg><use href="#blade"/></svg> <span id="arcano">Seis de Espadas</span></small>
-<h1>Lâmina <em>da</em> Vingança</h1>
-<p class="family">Arcano Menor</p>
-<p class="effect">Causa <b>3 de dano</b>. Se você sofreu dano na rodada anterior, causa <b>5</b>.</p>
-<div class="choices">
-<button class="now" data-play="0"><svg><use href="#sun"/></svg><span>Jogar agora<small>3 de dano nesta rodada</small></span></button>
-<button class="later" data-play="1"><svg><use href="#moon"/></svg><span>Preparar Presságio<small>3 ou 5 de dano na próxima rodada, mais 1 de ataque e 1 de escudo</small></span></button>
-</div>
-<p class="hint"><svg><use href="#eye"/></svg>Seu Presságio ficará visível para a rival.</p></article></section>
-<nav><button id="play" aria-label="Jogar uma partida contra o rival automático">Jogar</button><button id="oracle" aria-label="Abrir o Oráculo, a leitura de tarô">Oráculo</button><button id="mode" title="Escolher arte" aria-label="Trocar direção de arte">Arte</button><button id="type" aria-label="Alternar tipografia" title="Alternar tipografia" aria-pressed="false">Aa</button><button id="library" aria-label="Consultar os 78 arcanos"><svg><use href="#book"/></svg> Arcanos</button><button id="leave" aria-label="Ver a mesa"><svg><use href="#cross"/></svg></button></nav>
+<main>
+ <h1><img src="marca.png" id="marca" alt="ALMA"><span>Duelo de Arcanos</span></h1>
+ <nav aria-label="Menu inicial">
+  <a href="partida.html" autofocus>Jogar</a>
+  <a href="oraculo.html">Oráculo</a>
+  <a href="partida.html#como-jogar">Como jogar</a>
+  <a href="vitrine.html">Arcanos</a>
+ </nav>
 </main>
-<dialog id="panel"><header><h2 id="paneltitle"></h2><button class="close" aria-label="Fechar"><svg><use href="#cross"/></svg></button></header><div id="inside"></div></dialog>
-<dialog id="viewer" aria-label="Arte original"><div id="glass"><div id="zoomArt"></div></div><div class="vtools"><button id="out" aria-label="Reduzir">−</button><button id="reset">Ajustar</button><button id="in" aria-label="Ampliar">+</button><button class="close" aria-label="Fechar arte"><svg><use href="#cross"/></svg></button></div></dialog>
-<div id="tip" role="status"></div><script type="module" src="app.js"></script>
 </body></html>

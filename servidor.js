@@ -2,7 +2,7 @@ import {createServer} from 'node:http'
 import {readFile} from 'node:fs/promises'
 import {extname} from 'node:path'
 import {validar,ler} from './oraculo-ia.js'
-const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.woff':'font/woff','.txt':'text/plain; charset=utf-8'}
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.woff':'font/woff','.woff2':'font/woff2','.txt':'text/plain; charset=utf-8','.ogg':'audio/ogg','.mp3':'audio/mpeg'}
 const port=Number(process.env.PORT||4173)
 const responder=(res,status,erro)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify({erro}))}
 async function corpo(req,limite=4096){
@@ -37,7 +37,7 @@ const server=createServer(async(req,res)=>{
  try{
  const path=req.url.split('?')[0]==='/'?'/index.html':req.url.split('?')[0]
  if(req.method==='POST'&&path==='/oraculo/leitura')return await leitura(req,res)
- if(!/^\/((fonts|maiores)\/)?[A-Za-z0-9_-]+\.(html|woff|js|css|png|svg|txt)$/.test(path))throw Error()
+ if(!/^\/((fonts|maiores|cartas|sons)\/)?[A-Za-z0-9_-]+\.(html|woff2?|js|css|png|webp|svg|txt|ogg|mp3)$/.test(path))throw Error()
  const body=await readFile(new URL('./web'+path,import.meta.url))
  res.writeHead(200,{'Content-Type':mime[extname(path)],'Cache-Control':'no-store'})
  res.end(body)

@@ -23,9 +23,22 @@ function abrirRodada(s){
 export const jogadas=s=>opcoes(s.a,s.d.hand,s.extra)
 // Soma das suas cartas e do seu Regente supondo que o rival só resolva o Presságio à vista.
 export const previsao=(s,m)=>efeito(s.a,s.b,m,acao(-1,s.b.omen),s.r)
+// O que uma carta soma por conta própria na jogada m, na mesma suposição da previsão.
+export function parcela(s,m,id){
+ const partes=[]
+ efeito(s.a,s.b,m,acao(-1,s.b.omen),s.r,partes)
+ return partes.find(p=>p.id===id)
+}
+// O mesmo para o Presságio à vista do rival, supondo que ele não jogue mais nada.
+export function parcelaRival(s){
+ const partes=[]
+ efeito(s.b,s.a,acao(-1,s.b.omen),acao(-1,s.a.omen),s.r,partes)
+ return partes[0]
+}
 function lado(me,foe,m,n,res,antes,round){
- const real=efeito(me,foe,m,n,round),base=efeito({...me,reg:4},foe,m,n,round)
- return {reg:me.reg,jogada:m,pressagioAntes:antes.omen,hp0:antes.hp,hp1:res.hp,res,ef:real,
+ const partes=[]
+ const real=efeito(me,foe,m,n,round,partes),base=efeito({...me,reg:4},foe,m,n,round)
+ return {reg:me.reg,jogada:m,pressagioAntes:antes.omen,hp0:antes.hp,hp1:res.hp,res,ef:real,partes,guarda0:antes.guard,
   bonus:{a:res.attack-base.a,b:real.b-base.b,h:real.h-base.h,p:real.p-base.p,r:real.r-base.r},
   despertar:me.reg===20&&res.spent&&!antes.spent}
 }
