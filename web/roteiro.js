@@ -1,5 +1,5 @@
 import {regentes,menores} from './cartas.js'
-import {base} from './motor.js'
+import {base,CUMPRIDO,GUARDA_BAIXA,DESPERTAR} from './motor.js'
 // Roteiro da rodada: põe a entrada de duelo.js na ordem em que a tela conta o que houve.
 // Sem DOM, para servir à tela e aos testes. O motor calcula tudo de uma vez. Aqui a conta vira
 // atos que somam o mesmo resultado, sempre na mesma ordem: poder do Regente, cartas, cura, golpes
@@ -9,14 +9,18 @@ const zero=()=>({a:0,p:0,b:0,r:0,h:0,gift:0,d:0,t:0})
 const chaves=Object.keys(zero())
 const soma=p=>chaves.some(k=>p[k])
 
-// O que cada fonte somou para um lado: cartas, Presságio cumprido, poder do Regente e escudo guardado.
-export function parcelas(l){
+// O que cada fonte somou para um lado: cartas, Presságio cumprido, guarda baixa do rival, poder do Regente
+// e escudo guardado. o é o outro lado: se ele preparou um Presságio nesta rodada, está de guarda baixa.
+export function parcelas(l,o){
  const m=l.jogada,lista=[]
  for(const id of [m.fore,m.now]){
   const v=l.partes.find(p=>p.id===id)
   if(v)lista.push({...zero(),...v,de:'carta'})
  }
- if(m.fore>=0)lista.push({...zero(),a:1,b:1,de:'pressagio',id:m.fore,nome:'Presságio cumprido'})
+ if(m.fore>=0)lista.push({...zero(),...CUMPRIDO,de:'pressagio',id:m.fore,nome:'Presságio cumprido'})
+ // A guarda baixa do rival soma ao golpe: a ficha sai da última carta deste lado que ataca.
+ const golpe=lista.findLast(p=>p.a)
+ if(o&&o.jogada.set>=0&&golpe)lista.push({...zero(),a:GUARDA_BAIXA,de:'guardaBaixa',id:golpe.id,nome:'Guarda baixa'})
  const b=l.bonus
  lista.push({...zero(),a:b.a,b:b.b,h:b.h,p:b.p,r:b.r,de:'regente',nome:regentes[l.reg].poder})
  lista.push({...zero(),b:l.guarda0,de:'guarda',nome:'Escudo guardado'})
@@ -26,7 +30,7 @@ export function parcelas(l){
 const doRegente=p=>p.de==='regente'||p.de==='guarda'
 
 // A condição como está impressa na carta: o começo da frase que diz quando ela vale mais.
-export const condicao=texto=>texto.split('. ').map(f=>f.match(/^(?:Se|Com|Como|Contra) [^,]+/)).find(Boolean)?.[0]||''
+export const condicao=texto=>texto.split('. ').map(f=>f.match(/^(?:(?:Se|Com|Como|Contra) [^,]+|Sozinha(?=,))/)).find(Boolean)?.[0]||''
 // As cartas que a situação da rodada deixou acima do que fazem sozinhas, e em quê.
 export function condicoes(l){
  return l.partes.flatMap(p=>{
@@ -42,7 +46,7 @@ export function roteiro(e){
  const ato=(tipo,dados)=>atos.push({tipo,...dados,vida:[...v]})
  // As condições leem o começo da rodada. Já estão decididas quando as cartas viram.
  ato('revelar',{condicoes:L.map(condicoes)})
- const somas=L.map(parcelas)
+ const somas=L.map((l,i)=>parcelas(l,L[1-i]))
  const poderes=somas.map(s=>s.filter(doRegente)),cartas=somas.map(s=>s.filter(p=>!doRegente(p)))
  if(poderes.some(s=>s.length))ato('regente',{parcelas:poderes})
  if(cartas.some(s=>s.length))ato('efeitos',{parcelas:cartas})
@@ -69,20 +73,21 @@ export function roteiro(e){
   custos.forEach((c,i)=>{v[i]-=c})
   ato('custo',{lados:custos})
  }
- const perda=L[0].res.fatigue
- if(perda){
-  v[0]-=perda;v[1]-=perda
-  ato('eclipse',{perda})
- }
  if(L[0].ef.t||L[1].ef.t){
   const t=L[0].res.transfer
   v[0]+=t;v[1]-=t
   ato('calice',{para:t>0?0:t<0?1:-1,n:Math.abs(t)})
  }
  v[0]=Math.min(20,v[0]);v[1]=Math.min(20,v[1])
+ // O Eclipse fecha a conta das cartas. Ele só cai se elas não derrubaram ninguém.
+ const perda=L[0].res.fatigue
+ if(perda){
+  v[0]-=perda;v[1]-=perda
+  ato('eclipse',{perda})
+ }
  L.forEach((l,i)=>{
   if(!l.despertar)return
-  v[i]=1
+  v[i]=DESPERTAR
   ato('despertar',{lado:i})
  })
  const guardas=L.map(l=>l.res.guard)

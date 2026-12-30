@@ -8,12 +8,14 @@ import {base} from '../web/motor.js'
 // O guia diz ao jogador com quais Menores cada Regente combina. Aqui o motor confirma que cada carta
 // indicada faz mesmo o que o guia promete, para o texto não envelhecer quando uma carta mudar.
 const neutro={hp:20,enemy:20,hurt:false,foeHurt:false,guard:0,enemyGuard:0,mask:0,last:0,suits:0,round:1,active:0,
- set:false,setByRival:false,omen:false,rival:false,pair:false,single:true,different:false,fore:false,other:-1,swap:false}
+ set:false,setByRival:false,omen:false,rival:false,pair:false,single:false,different:false,fore:false,other:-1,swap:false,contra:0}
 const dupla={pair:true,single:false}
 const situacoes={
  pressagio:{fore:true,omen:true},par:dupla,outroNaipe:{...dupla,different:true},contraPressagio:{rival:true},
  rivalPrepara:{setByRival:true},ferido:{hurt:true},rivalFerido:{foeHurt:true},poucaVida:{hp:10,enemy:10},
- atras:{hp:15,enemy:20},aFrente:{hp:20,enemy:15},quatroNaipes:{suits:4},comCopas:{...dupla,other:1},doisPressagios:{omen:true,rival:true}
+ atras:{hp:15,enemy:20},aFrente:{hp:20,enemy:15},quatroNaipes:{suits:4},comCopas:{...dupla,other:1},doisPressagios:{omen:true,rival:true},
+ comEspadas:{...dupla,different:true,other:0},sozinha:{single:true},
+ contraEspadas:{contra:1},contraCopas:{contra:2},contraOuros:{contra:4},contraPaus:{contra:8}
 }
 const chaves=['a','p','b','r','h','gift','d','t']
 const em=(id,sit)=>menores[id].efeito({...neutro,...situacoes[sit]})
@@ -23,24 +25,24 @@ const B=id=>({a:0,p:0,b:0,r:0,h:0,d:0,...base(id)})
 // O que as quatro cartas de cada Regente precisam ter em comum, na ordem dos Regentes.
 const promessas=[
  c=>c.every(id=>sobe(id,'pressagio')),
- c=>c.every(id=>sobe(id,'outroNaipe')&&!sobe(id,'par')),
- c=>c.every(id=>sobe(id,'rivalPrepara','contraPressagio')),
+ c=>c.every(id=>sobe(id,'outroNaipe','comEspadas','comCopas')&&!sobe(id,'par')),
+ c=>c.every(id=>sobe(id,'rivalPrepara','contraEspadas','contraCopas','contraOuros','contraPaus')),
  c=>c.every(id=>naipe(id)===1&&B(id).a>0||sobe(id,'comCopas')&&!sobe(id,'par')),
  c=>c.every(id=>B(id).b>=3),
  c=>[[c[0],c[1]],[c[2],c[3]]].every(([x,y])=>naipe(x)===naipe(y))&&c.every(id=>B(id).a>=3),
  c=>[[c[0],c[1]],[c[2],c[3]]].every(([x,y])=>naipe(x)===naipe(y)&&sobe(x,'par')&&sobe(y,'pressagio')),
- c=>c.every(id=>B(id).p>0||sobe(id,'rivalFerido')),
+ c=>c.every(id=>B(id).p>0||em(id,'sozinha').p>0||sobe(id,'rivalFerido')),
  c=>c.every(id=>sobe(id,'poucaVida')),
  c=>c.every(id=>sobe(id,'contraPressagio')||B(id).r>0),
  c=>c.every(id=>sobe(id,'pressagio')),
- c=>c.every(id=>sobe(id,'atras')),
- c=>c.every(id=>sobe(id,'pressagio','doisPressagios')),
+ c=>c.every(id=>sobe(id,'atras','ferido')),
+ c=>c.every(id=>sobe(id,'pressagio')),
  c=>c.every(id=>B(id).a>=5||B(id).p>0||sobe(id,'aFrente')),
- c=>c.every(id=>B(id).h>0&&(B(id).a>0||B(id).b>0)),
+ c=>c.every(id=>B(id).h>0&&(B(id).a>0||B(id).b>0||em(id,'sozinha').a>0)),
  c=>c.every(id=>sobe(id,'atras','ferido','poucaVida')),
  c=>c.every(id=>B(id).a>=4||B(id).p>0),
  c=>c.every(id=>sobe(id,'poucaVida')),
- c=>c.every(id=>B(id).a>0&&sobe(id,'pressagio','doisPressagios')),
+ c=>c.every(id=>sobe(id,'pressagio')&&em(id,'pressagio').a>0),
  c=>c.every(id=>Object.keys(situacoes).some(sit=>em(id,sit).a>0&&em(id,sit).h>0)),
  c=>c.every(id=>B(id).d>0||sobe(id,'poucaVida')),
  c=>c.every(id=>sobe(id,'quatroNaipes','outroNaipe'))

@@ -1,5 +1,5 @@
 import {regentes,menores,naipes} from './cartas.js'
-import {acao,jogador,resolver} from './motor.js'
+import {acao,jogador,resolver,CUMPRIDO,GUARDA_BAIXA} from './motor.js'
 import {album,book,pintura,quadro} from './arte.js'
 const $=id=>document.getElementById(id)
 const game=$('game'),panel=$('panel'),inside=$('inside'),viewer=$('viewer')
@@ -75,7 +75,7 @@ $('library').onclick=()=>{
  }
  $('search').oninput=$('filter').onchange=filter;filter()
 }
-const played=[[3,42,1,'2 de dano',143],[2,28,1,'Bloqueou 3 de dano',312],[2,2,2,'Ataque bloqueado',439],[1,13,1,'4 de dano',609],[1,0,2,'4 de dano',734]]
+const played=[[3,42,1,'3 de dano',143],[2,28,1,'Bloqueou 3 de dano',312],[2,2,2,'Ataque bloqueado',439],[1,13,1,'4 de dano',609],[1,0,2,'4 de dano',734]]
 $('history').onclick=()=>{
  popup('Passado','<div class="tabs">'+['Todos','Você','Oponente'].map(x=>'<button>'+x+'</button>').join('')+'</div><div id="list"></div>','past')
  const tabs=Array.from(document.querySelectorAll('.tabs button'))
@@ -87,10 +87,12 @@ $('history').onclick=()=>{
  tabs.forEach((b,k)=>b.onclick=()=>select(k));select(0)
 }
 function round(future){
- const x=Object.assign(jogador(4,16),{mask:13,last:8})
- const y=Object.assign(jogador(2,14),{mask:1,last:1,hurt:true,omen:43})
+ // A cena segue a tabela da seção 8 do livro: o Imperador guardou 2 do escudo que o Véu de Ouro deu sozinho na rodada 2,
+ // e a Brasa Viva da rodada 3 causou 1 a mais porque a Sacerdotisa preparava o Fogo Profano.
+ const x=Object.assign(jogador(4,16),{mask:13,last:8,guard:2})
+ const y=Object.assign(jogador(2,13),{mask:1,last:1,hurt:true,omen:43})
  const [a,b]=resolver(x,y,future?acao(-1,-1,5):acao(5),acao(28,43),4)
- const sentence=future?'Você sofreu '+a.damage+' de dano. Fogo Profano causou 3, o Presságio cumprido somou 1 e a Vigília da Sacerdotisa acrescentou 2 porque você preparou um Presságio. Na próxima rodada a Lâmina terá 5 de ataque, mais 1 do seu Presságio cumprido.':'O Véu de Ouro bloqueou os 3 de dano da Lâmina. Você sofreu '+a.damage+' de dano: 3 do Fogo Profano e 1 do Presságio cumprido.'
+ const sentence=future?'Você sofreu '+a.damage+' de dano. Fogo Profano causou 3 e ignorou os 2 de escudo que você guardava, o Presságio cumprido somou '+CUMPRIDO.a+', a sua guarda baixa somou '+GUARDA_BAIXA+' e a Vigília da Sacerdotisa acrescentou 2 porque você preparou um Presságio. Na próxima rodada a Lâmina terá 5 de ataque, mais '+CUMPRIDO.a+' do seu Presságio cumprido.':'O Véu de Ouro bloqueou os 3 de dano da Lâmina. Você sofreu '+a.damage+' de dano: 3 do Fogo Profano, que ignorou os 2 de escudo que você guardava, e '+CUMPRIDO.a+' do Presságio cumprido.'
  popup('Rodada 4','<small>Simulação · '+words[+future]+'</small><p>A Sacerdotisa revelou Véu de Ouro junto de Fogo Profano.</p><p>'+sentence+'</p><div class="life"><span>Você · '+a.hp+'/20</span><span>Rival · '+b.hp+'/20</span></div><button class="action" id="repeat">Rever a escolha</button><button class="action" id="compare">Comparar com '+words[+!future]+'</button>')
  $('repeat').onclick=()=>panel.close();$('compare').onclick=()=>round(!future)
 }

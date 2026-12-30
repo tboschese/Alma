@@ -349,11 +349,6 @@ body.animando{overflow:hidden}
 }
 .poder small{font:700 10px/1 var(--serif);letter-spacing:.16em;text-transform:uppercase;color:var(--ouro)}
 .poder b{font:600 clamp(19px,3.4vh,30px)/1.05 var(--serif);color:var(--marfim)}
-.eclipseLua{
- position:absolute;left:50%;top:40%;translate:-50% -50%;z-index:3;width:clamp(64px,15vh,124px);aspect-ratio:1;
- display:grid;place-items:center;border-radius:50%;background:#090c16f7;border:1px solid #c7693f
-}
-.eclipseLua svg{width:54%;height:54%;color:#e58a5c}
 .versus{z-index:5;display:flex;align-items:center;justify-content:center;gap:clamp(14px,5vw,84px);text-shadow:0 1px 4px #000}
 .duelista{display:grid;justify-items:center;text-align:center;gap:5px;width:min(34vw,calc((100dvh - var(--base))*.3),220px)}
 .duelista .painting{margin-bottom:8px}
@@ -377,8 +372,6 @@ body.animando{overflow:hidden}
  .ala.rival .frente{flex-direction:column}
  .ala.voce .frente{flex-direction:column-reverse}
  .legenda p{font-size:clamp(14px,3.9vw,16px);line-height:1.22}
- /* A lua do Eclipse nasce sobre a linha da legenda, entre os dois lados. */
- .eclipseLua{position:static;grid-area:legenda;align-self:start;justify-self:center;translate:0 -62%;width:clamp(34px,5.4vh,46px)}
 }
 /* Cartas pequenas: só as etiquetas que mudam a leitura (Presságio e Preparado) e rótulos menores. */
 @media(max-width:480px),(max-height:560px){
@@ -567,6 +560,11 @@ body:has(#jogo[hidden]) #aberta{--alt:100dvh;bottom:0}
 .valores .aceso{background:color-mix(in srgb,currentColor 30%,#0a0f1b);border-color:currentColor}
 .valores .aceso b{color:#fff}
 .valores .reflete{outline:1px solid;outline-offset:1px}
+/* A carta que atravessa o escudo inteiro traz a palavra no lugar do número: letra menor, para o selo não crescer. */
+.valores .tudo b{font-size:.8em}
+.selo.tudo .miolo b{font-size:calc(var(--selo)*.3)}
+/* Sozinha, Contra um naipe, Como Presságio: as palavras que se repetem nas cartas têm o peso das medidas, sem cor. */
+.pal{font-weight:700;color:var(--marfim)}
 
 .medidas{--selo:clamp(50px,8vh,78px);display:grid;gap:clamp(8px,1.8vh,18px);justify-items:center}
 .medidas .selo{display:grid;justify-items:center;gap:4px}

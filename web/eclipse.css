@@ -1,0 +1,134 @@
+/* O céu fica atrás da mesa e do saldo. A penumbra usa a mesma projeção
+   center/cover do vale, inclusive para apagar a lua original (540,248). */
+#ceu,.penumbra,.marcoEclipse{position:fixed;inset:0;pointer-events:none}
+#ceu{position:absolute;inset:calc(-1*var(--alto)) 0 calc(-1*var(--base))}
+#ceu .penumbra{z-index:-1}
+.penumbra{
+ --largura:max(100vw,calc(100svh * 1672 / 941));
+ background:
+  radial-gradient(circle at calc(50% - .177*var(--largura)) calc(50% - .133*var(--largura)),#090f20 calc(.02*var(--largura)),transparent calc(.06*var(--largura))),
+  linear-gradient(#0206129c,#07112780 39%,#12142740 54%,#03091a99 75%,#030512cf),
+  url(vale.png) center/cover;
+ filter:brightness(.64) saturate(.73) contrast(1.06)
+}
+.astro{
+ position:absolute;left:50%;top:50%;translate:-49% -49%;
+ width:var(--astro);aspect-ratio:1;background:url(eclipse.webp) center/contain no-repeat;
+ mask-image:radial-gradient(ellipse 50% 31%,black 40%,#000d 60%,transparent);
+ filter:brightness(1.4)
+}
+#ceu:not(.total) :is(.penumbra,.totalidade),#ceu.total .orbita{display:none}
+.orbita,.totalidade{
+ position:absolute;left:50%;top:calc(var(--alto)*.5);
+ --arco:max(116px,calc(213*var(--u)));
+ --astro:max(42px,calc(66*var(--u)))
+}
+.orbita{color:#dbceba}
+.orbita span{
+ position:absolute;left:calc(var(--astro)*.48);top:0;translate:0 -50%;white-space:nowrap;
+ font:500 max(13px,calc(20*var(--u)))/1.1 var(--texto)
+}
+.trajeto{position:absolute;right:0;width:var(--arco);height:calc(20*var(--u))}
+.trajeto svg{display:block;width:100%;height:100%;overflow:visible;color:inherit;opacity:.42}
+.trajeto path{vector-effect:non-scaling-stroke;stroke-width:1px}
+.trajeto .astro{left:100%;top:0}
+.trajeto i:not(.astro){
+ position:absolute;width:max(3px,calc(4*var(--u)));aspect-ratio:1;translate:-50% -50%;
+ background:currentColor;border-radius:50%;box-shadow:0 0 4px #fbddb766
+}
+.trajeto .passou{opacity:.48}
+.trajeto i.lua{
+ width:calc(var(--astro)*.30);background:url(vale.png) 31.51% 24.69% / 2810% auto;
+ filter:brightness(1.55);box-shadow:0 0 6px #f7d9b443
+}
+.perto .orbita{color:#ffc39d}
+.perto .orbita span{font-weight:650}
+.perto .trajeto svg{opacity:.75}
+.perto .trajeto .astro{filter:brightness(2)}
+.totalidade{--astro:calc(176*var(--u));--dist:calc(125*var(--u));top:calc(var(--alto)*.57)}
+.totalidade b{
+ position:absolute;top:calc(6*var(--u));left:var(--dist);translate:-50% -50%;
+ color:#f3ae8b;font:600 max(14px,calc(24*var(--u)))/1 var(--texto)
+}
+.totalidade b:before{
+ content:"";position:absolute;right:120%;top:50%;width:calc(var(--dist) - .2*var(--astro) - 1em);
+ height:1px;transform-origin:right;rotate:5deg;background:linear-gradient(90deg,transparent,#f1bc967d 40%,#b0705666)
+}
+.totalidade b:first-child{left:calc(-1*var(--dist))}
+.totalidade b:first-child:before{right:auto;left:120%;transform-origin:left;rotate:-5deg;background:linear-gradient(90deg,#b0705666,#f1bc967d 60%,transparent)}
+#jogo:has(#saldo:not([hidden])) :is(.orbita,.totalidade b){display:none}
+#jogo:has(#saldo.rodada:not([hidden])) .totalidade{
+ top:calc(50% + (var(--alto) - var(--base))*.5 - 319*var(--u));--astro:calc(140*var(--u))
+}
+#jogo:has(#saldo.final:not([hidden])) .totalidade{
+ top:calc(50% + (var(--alto) - var(--base))*.5 - 135*var(--u));--astro:calc(120*var(--u))
+}
+@media(aspect-ratio > 1/1){
+ /* Quando a largura limita --u, a mesa desce metade da sobra vertical. */
+ #ceu{--sobra:max(0px,calc((100svh - var(--alto) - var(--base) - 723*var(--u) - var(--dica)) / 2))}
+ .orbita{top:calc(var(--alto)*.5 + var(--sobra)*.8)}
+ .totalidade{
+  top:calc(var(--alto)*.57 + var(--sobra)*.8);
+  --astro:calc(176*var(--u) + min(58*var(--u),var(--sobra)))
+ }
+ #jogo:has(#saldo.rodada:not([hidden])>p) .totalidade{
+  top:calc(50% + (var(--alto) - var(--base))*.5 - 296*var(--u));--astro:calc(102*var(--u))
+ }
+}
+
+/* Um só marco no lugar do nome da rodada. */
+.marcoEclipse{
+ z-index:7;background:linear-gradient(#090d1b66,#07091788),url(vale.png) center/cover;
+ --astro:min(107vw,72svh)
+}
+.marcoEclipse .astro{top:calc((100svh - var(--base))*.35)}
+.nomeEclipse{
+ position:absolute;top:calc((100svh - var(--base))*.55);width:100%;
+ font:500 clamp(16px,2.7svh,25px)/1.3 var(--texto);color:var(--osso)
+}
+.nomeEclipse small{font:650 .75em var(--serif);color:var(--brasa);letter-spacing:.24em;text-transform:uppercase}
+.nomeEclipse h2{
+ margin:.06em 0 .1em;font:500 min(15vw,11svh)/1.15 var(--serif);letter-spacing:.08em;
+ padding-left:.08em;color:var(--marfim)
+}
+.nomeEclipse p{padding:0 6%;text-wrap:balance}
+
+@media(min-aspect-ratio:1/1) and (max-height:520px){
+ .orbita{left:calc(50% - 57px)}
+ /* Com o Eclipse, a conta ganha mais uma medida, e as duas cartas
+    resolvidas precisam dividir a pouca largura de um celular deitado. */
+ #ceu.total ~ #saldo .resolvida .rot{font-size:9.5px;letter-spacing:.015em}
+ #ceu.total ~ #saldo .resolvida .rot svg{display:none}
+ #ceu.total ~ #saldo .razao{gap:2px 6px}
+ #ceu.total ~ #saldo .razao .medida small{font-size:9.5px}
+}
+@media(max-aspect-ratio:1/1){
+ .orbita{
+  top:calc(var(--alto) + 18*var(--v));left:calc(50% - 54*var(--h));
+  --arco:calc(108*var(--h));--astro:calc(48*var(--u))
+ }
+ .trajeto{height:calc(6*var(--v));top:calc(-2*var(--v))}
+ .orbita span{font-size:max(12px,calc(14*var(--u)));left:calc(26*var(--h))}
+ .totalidade{top:calc(var(--alto) + 39*var(--v));--astro:calc(86*var(--u));--dist:calc(70*var(--h))}
+ .totalidade b{top:calc(-21*var(--v));font-size:max(14px,calc(17*var(--u)))}
+ .totalidade b:before{rotate:-22deg}
+ .totalidade b:first-child:before{rotate:22deg}
+ #jogo:has(#saldo:is(.rodada,.final):not([hidden])) .totalidade{top:calc(var(--alto)*.53);--astro:calc(96*var(--u))}
+ #jogo:has(#aviso:not(:empty)) :is(.orbita,.totalidade b){display:none}
+ #jogo:has(#aviso:not(:empty)) .totalidade{top:calc(var(--alto) + 49*var(--v))}
+}
+@media(prefers-reduced-motion:reduce){
+ #ceu.total .penumbra,#ceu.total .totalidade,
+ #ceu.total ~ #saldo .medida:has(use[href="#moon"]){animation:ocultarSol .18s ease-out}
+}
+@keyframes ocultarSol{from{opacity:0}}
+
+/* A arena cobre o fundo da página com outra cópia do vale. */
+#ceu.total ~ #cena .arena:before{filter:brightness(.65) saturate(.72)}
+.cobranca{position:absolute;inset:0;pointer-events:none;--astro:clamp(94px,21svh,266px)}
+.cobranca svg{position:absolute;inset:0;width:100%;height:100%;color:#dd8760;filter:drop-shadow(0 0 3px #c65832)}
+.cobranca path:nth-child(even){stroke:#ffe1b8;stroke-width:3}
+#cena:has(.cobranca) .flutua.custo{color:#ffc199}
+@media(max-width:700px),(max-aspect-ratio:4/5){
+ .cobranca{--astro:clamp(76px,11svh,100px)}
+}

@@ -56,6 +56,12 @@ body:has(#jogo:not([hidden])) .marca img{height:clamp(24px,calc(44*var(--u)),46p
 .nomeRegente{--dist:391;--y:425;font:600 max(13px,calc(25*var(--u)))/1.25 var(--serif);letter-spacing:.01em;white-space:nowrap}
 .versos{--dist:460;--y:-22;display:flex;justify-content:center;pointer-events:none}
 .versos .back{width:calc(50*var(--u));flex:none;margin:0 calc(-10*var(--u));transform-origin:center 105%;transform:rotate(calc(var(--i)*10deg))}
+/* O rival pensando: o lugar vazio dele respira e as cartas do leque sobem uma a uma, até a jogada pousar. */
+@keyframes respiro{50%{opacity:.4}}
+@keyframes folheio{0%,60%,100%{translate:0 0}30%{translate:0 calc(-7*var(--u))}}
+body.rivalPensa #ladoRival .presente .livre{animation:respiro 1.7s ease-in-out infinite}
+body.rivalPensa .versos .back{animation:folheio 2.4s ease-in-out infinite;animation-delay:calc(var(--i)*.3s + 1.2s)}
+@media(prefers-reduced-motion:reduce){body.rivalPensa #ladoRival .presente .livre,body.rivalPensa .versos .back{animation:none}}
 #aviso{--y:116;white-space:nowrap;font:500 max(13px,calc(19*var(--u)))/1.2 var(--texto);color:var(--brasa)}
 #aviso:empty{display:none}
 

@@ -3,7 +3,8 @@
 <link rel="icon" type="image/svg+xml" href="verso.svg"><link rel="preload" href="vale.png" as="image">
 <link rel="preload" href="fonts/Cinzel_Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Alegreya_Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="identidade.css"><link rel="stylesheet" href="moldura.css"><link rel="stylesheet" href="partida.css"><link rel="stylesheet" href="mesa.css"></head>
+<link rel="stylesheet" href="identidade.css"><link rel="stylesheet" href="moldura.css"><link rel="stylesheet" href="partida.css"><link rel="stylesheet" href="mesa.css">
+<link rel="stylesheet" href="eclipse.css"></head>
 <body class="partida">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="moon" viewBox="0 0 48 48"><path d="M30 5A19.5 19.5 0 1 0 43 31 17.8 17.8 0 0 1 30 5Z"/><path d="M34 11l1.8 7L41 20l-5.2 1.6L34 29l-1.8-7.4L27 20l5.2-2Z" fill="currentColor" stroke="none"/><path d="M21 10q-17 14-1 30" opacity=".5"/></symbol>
@@ -95,6 +96,19 @@
 </dialog>
 
 <main id="jogo" hidden>
+  <div id="ceu" hidden aria-hidden="true">
+    <div class="penumbra"></div>
+    <div class="orbita">
+      <div class="trajeto">
+        <svg viewBox="0 0 200 20" preserveAspectRatio="none"><path d="M0 20 Q100 0 200 0"/></svg>
+        <i class="astro"></i>
+      </div>
+      <span></span>
+    </div>
+    <div class="totalidade">
+      <b>−3</b><i class="astro"></i><b>−3</b>
+    </div>
+  </div>
   <section id="mesa" aria-label="Mesa de duelo">
     <div class="versos" role="img"></div>
     <section class="lado" id="ladoVoce" aria-label="Você"></section>

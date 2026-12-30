@@ -1,6 +1,8 @@
 import {regentes,menores} from './cartas.js'
 import {quadro} from './arte.js'
+import {cobrarEclipse,duracaoEclipse} from './eclipse.js'
 import {roteiro} from './roteiro.js'
+import {DESPERTAR} from './motor.js'
 // Coreografia da rodada: encena no palco, um ato de cada vez, o roteiro montado em roteiro.js.
 // Só desenha e anima. Tempo, cancelamento e pulo ficam com quem chama (depois e animar).
 // Cada ato cria as próprias animações quando começa. Quem se move é sempre o miolo de uma
@@ -32,7 +34,7 @@ const duracao={
  cura:()=>1250,
  golpes:a=>Math.max(...a.golpes.map(g=>g.reflexo?DEVOLVE:g.passou?chegada(a.golpes):NO_ESCUDO))+(a.golpes.length>1?1300:950),
  custo:()=>1150,
- eclipse:()=>1250,
+ eclipse:()=>duracaoEclipse,
  calice:a=>a.para<0?1000:1700,
  despertar:()=>1500,
  guarda:()=>1150,
@@ -220,7 +222,8 @@ export function encenar(e,k){
   const v=estado[i],mais=p.de==='carta'?'':'+',lote=[]
   if(p.a)lote.push(['dano',icone('blade')+mais+p.a,marca(i,'a'),()=>marcar(i,'a',v.a+p.a)])
   // A penetração pode chegar antes do ataque, quando vem do Regente: o selo aparece já com ela.
-  if(p.p)lote.push(['fura','ignora '+p.p,marca(i,'a'),()=>{v.p+=p.p;marcar(i,'a',v.a,'ignora '+v.p)}])
+  // Há cartas que atravessam o escudo inteiro: a ficha diz tudo em vez de um número.
+  if(p.p)lote.push(['fura','ignora '+(p.p>=90?'tudo':p.p),marca(i,'a'),()=>{v.p+=p.p;marcar(i,'a',v.a,'ignora '+(v.p>=90?'tudo':v.p))}])
   if(p.b||p.r)lote.push(['escudo',p.b?icone('shield')+mais+p.b:'reflete '+p.r,marca(i,'b'),()=>{
    v.r+=p.r
    marcar(i,'b',v.b+p.b,v.r?'reflete '+v.r:null)
@@ -352,7 +355,9 @@ export function encenar(e,k){
    legendar(0,frases.join('<br>'))
   },
   efeitos(at){
-   legendar(1,'Cada carta soma o que faz. Os dois lados contam ao mesmo tempo.')
+   // Quem preparou um Presságio nesta rodada está de guarda baixa: o golpe do outro lado vale mais.
+   const baixa=at.parcelas.map(lista=>lista.find(p=>p.de==='guardaBaixa'))
+   legendar(1,'Cada carta soma o que faz. Os dois lados contam ao mesmo tempo.'+baixa.map((p,i)=>p?'<br><b>Guarda baixa</b>: '+quem(i,'o rival preparou um Presságio e o seu golpe causa ','você preparou um Presságio e o golpe do rival causa ')+p.a+' a mais.':'').join(''))
    at.parcelas.forEach((lista,i)=>lista.forEach((p,n)=>{
     const t0=220+n*PASSO,peca=pecas[i].get(p.id)
     depois(t0,()=>{
@@ -445,10 +450,9 @@ export function encenar(e,k){
   },
   eclipse(at){
    legendar(4,'<b>Eclipse</b>: cada um perde '+at.perda+' de vida.')
-   const lua=el('div','eclipseLua',icone('moon'))
-   arena.append(lua)
-   animar(lua,[{opacity:0,scale:.7},{opacity:1,scale:1,offset:.25},{opacity:1,scale:1,offset:.75},{opacity:0,scale:1.1}],1050,0,'ease-out','both')
-   depois(380,()=>{for(const i of [0,1])acertar(i,at.vida[i],at.perda,'custo')})
+   cobrarEclipse(k,alas,()=>{
+    for(const i of [0,1])acertar(i,at.vida[i],at.perda,'custo')
+   })
   },
   calice(at){
    if(at.para<0){
@@ -471,12 +475,12 @@ export function encenar(e,k){
   },
   despertar(at){
    const i=at.lado
-   legendar('Despertar',regentes[L[i].reg].nome+' cai, mas volta com 1 de vida. Só acontece uma vez por duelo.')
+   legendar('Despertar',regentes[L[i].reg].nome+' cai, mas volta com '+DESPERTAR+' de vida. Só acontece uma vez por duelo.')
    pulsar(retrato(i))
    rotularEm(vao(i),'Despertar')
    depois(480,()=>{
-    mudar(i,1,'cura')
-    flutuar(retrato(i),icone('heart')+'1','fura',true)
+    mudar(i,DESPERTAR,'cura')
+    flutuar(retrato(i),icone('heart')+DESPERTAR,'fura',true)
    })
   },
   guarda(at){

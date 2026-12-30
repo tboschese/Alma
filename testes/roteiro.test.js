@@ -27,10 +27,10 @@ function duelos(n,cada){
 }
 test('as parcelas de cada lado somam o efeito que o motor calculou',()=>{
  duelos(700,e=>{
-  for(const l of e.lados){
-   const p=parcelas(l)
+  for(const [i,l] of e.lados.entries()){
+   const p=parcelas(l,e.lados[1-i])
    for(const k of ['a','p','b','r','h','gift','d','t'])assert.equal(p.reduce((n,x)=>n+x[k],0),l.ef[k],k)
-   assert.ok(p.every(x=>['carta','pressagio','regente','guarda'].includes(x.de)))
+   assert.ok(p.every(x=>['carta','pressagio','guardaBaixa','regente','guarda'].includes(x.de)))
    assert.equal(p.filter(x=>x.de==='carta').length,l.partes.length)
   }
  })
@@ -40,9 +40,16 @@ test('o roteiro abre na revelação, fecha a rodada e chega à mesma vida do mot
   assert.equal(atos[0].tipo,'revelar')
   assert.equal(atos.at(-1).tipo,e.fim?'fim':'fecho')
   const antesDaExtra=e.novaExtra?atos.at(-3):atos.at(-1)
-  // Até o Cálice, a vida mostrada nunca passa de 20: a tela não precisa esconder nada no meio da conta.
-  const calice=atos.findIndex(a=>a.tipo==='calice')
-  atos.forEach((a,n)=>{if(calice<0||n<calice)assert.ok(a.vida[0]<=20&&a.vida[1]<=20,a.tipo)})
+  // Fora do ato do Cálice, a vida mostrada nunca passa de 20: a tela não precisa esconder nada no meio da conta.
+  for(const a of atos)if(a.tipo!=='calice')assert.ok(a.vida[0]<=20&&a.vida[1]<=20,a.tipo)
+  // O Eclipse fecha a conta das cartas e só entra em cena se elas deixaram os dois de pé.
+  const ecl=atos.findIndex(a=>a.tipo==='eclipse')
+  assert.equal(ecl>=0,e.lados[0].res.fatigue>0)
+  assert.equal(e.lados[0].res.fatigue,e.lados[1].res.fatigue)
+  if(ecl>=0){
+   assert.ok(atos[ecl-1].vida.every(v=>v>0),'Eclipse sobre quem já tinha caído')
+   assert.ok(atos.slice(ecl+1).every(a=>!['cura','golpes','custo','calice'].includes(a.tipo)))
+  }
   e.lados.forEach((l,i)=>{
    assert.equal(Math.min(20,antesDaExtra.vida[i]),l.hp1)
    assert.equal(atos.at(-1).vida[i],e.novaExtra?1:l.hp1)
@@ -77,8 +84,8 @@ test('os golpes dos dois lados são um ato só, com escudo, bloqueio e reflexo c
  })
  assert.ok(juntos>0)
 })
-test('a conta segue sempre a mesma ordem: Regente, cartas, cura, golpes e custos',()=>{
- const ordem=['revelar','regente','efeitos','cura','golpes','custo','eclipse','calice','despertar','guarda','extra']
+test('a conta segue sempre a mesma ordem: Regente, cartas, cura, golpes, custos, Cálice e, por último, o Eclipse',()=>{
+ const ordem=['revelar','regente','efeitos','cura','golpes','custo','calice','eclipse','despertar','guarda','extra']
  duelos(700,(e,atos)=>{
   const meio=atos.slice(0,-1).map(a=>ordem.indexOf(a.tipo))
   // Só o Despertar pode se repetir: um ato para cada lado, quando os dois caem e voltam na mesma rodada.
@@ -87,9 +94,9 @@ test('a conta segue sempre a mesma ordem: Regente, cartas, cura, golpes e custos
   // O ato do Regente e o das cartas repartem as parcelas sem perder nem repetir nenhuma.
   const de=tipo=>atos.find(a=>a.tipo===tipo)?.parcelas||[[],[]]
   e.lados.forEach((l,i)=>{
-   const todas=parcelas(l)
+   const todas=parcelas(l,e.lados[1-i])
    assert.ok(de('regente')[i].every(p=>p.de==='regente'||p.de==='guarda'))
-   assert.ok(de('efeitos')[i].every(p=>p.de==='carta'||p.de==='pressagio'))
+   assert.ok(de('efeitos')[i].every(p=>p.de==='carta'||p.de==='pressagio'||p.de==='guardaBaixa'))
    assert.equal(de('regente')[i].length+de('efeitos')[i].length,todas.length)
   })
   // O poder do Regente não mexe na vida: ela só muda da cura em diante.
@@ -101,7 +108,7 @@ test('a condição acesa na revelação é a da carta e explica tudo o que ela s
  // Toda carta com condição traz a frase dela no texto impresso.
  for(const c of menores){
   const frase=condicao(c.texto)
-  assert.equal(/(?:^|\. )(?:Se|Com|Como|Contra) /.test(c.texto),!!frase,c.nome)
+  assert.equal(/(?:^|\. )(?:(?:Se|Com|Como|Contra) |Sozinha,)/.test(c.texto),!!frase,c.nome)
  }
  let acesas=0
  duelos(700,(e,atos)=>{
@@ -111,7 +118,9 @@ test('a condição acesa na revelação é a da carta e explica tudo o que ela s
    for(const p of l.partes){
     const b=base(p.id),c=lista.find(x=>x.id===p.id)
     const mais=['a','p','b','r','h','gift','d','t'].filter(k=>(p[k]||0)!==(b[k]||0))
-    // Nenhuma condição tira nada: ou a carta faz o de sempre, ou faz mais.
+    // Nenhuma condição tira nada: ou a carta faz o de sempre, ou faz mais. A exceção é a Moeda de Duas Faces,
+    // que troca de face: com outra carta, deixa de ser escudo e vira golpe.
+    if(p.id===29){assert.ok(p.a===4&&!p.b||p.b===6&&!p.a);continue}
     assert.ok(mais.every(k=>(p[k]||0)>(b[k]||0)),menores[p.id].nome)
     assert.equal(!!c,mais.length>0,menores[p.id].nome)
     if(!c)continue

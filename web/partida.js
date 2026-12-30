@@ -1,10 +1,11 @@
 import {regentes,menores,naipes} from './cartas.js'
-import {suit,acao,base} from './motor.js'
-import {planos} from './bot.js'
+import {suit,acao,base,CUMPRIDO,GUARDA_BAIXA,DESPERTAR} from './motor.js'
 import {quadro} from './arte.js'
 import {iniciais,composicoes,sortear,embaralhar} from './baralhos.js'
 import {novoDuelo,jogadas,jogar,previsao,parcela,parcelaRival,aceitarDestino} from './duelo.js'
 import {encenar,escudoSvg} from './coreografia.js'
+import {parcelas} from './roteiro.js'
+import {mostrarCeu,abrirEclipse} from './eclipse.js'
 import {citacoesMenores,citacoesRegentes} from './citacoes.js'
 import {som,somLigado,alternarSom} from './som.js'
 import {guia} from './guia.js'
@@ -17,12 +18,18 @@ const tarot=k=>k.valor+' de '+k.naipe
 const nome=id=>menores[id].nome
 const vida=n=>String(n).replace('-','−')
 // Destaca nos textos o que é dano, escudo, cura, escudo ignorado e custo de vida.
-const marca=/\b[Cc]aus(?:a|ou) \d+(?: de dano)?|\d+ de dano|\d+ de ataque|ignor[ae] (?:até )?\+?\d+ de escudo(?: adiciona(?:l|is))?|[Cc]oncede \d+(?: de escudo)?|\d+ de escudo|perde \d+ de vida|custa \d+ de vida|[Rr]ecuper[ae] \d+(?: de vida)?|\d+ de cura/g
-const cor=t=>t.replace(marca,m=>'<i class="k '+(/ignor/.test(m)?'fura':/perde|custa/.test(m)?'custo':/dano|ataque|[Cc]aus/.test(m)?'dano':/escudo|[Cc]oncede/.test(m)?'escudo':'cura')+'">'+m+'</i>')
+const marca=/\b[Cc]aus(?:a|ou) \d+(?: de dano)?|\d+ de dano|\d+ de ataque|ignor(?:am|a|e) (?:(?:até )?\+?\d+ de escudo(?: adiciona(?:l|is))?|todo o escudo)|[Cc]oncede \d+(?: de escudo)?|\d+ de escudo|perde \d+ de vida|custa \d+ de vida|[Rr]ecuper[ae] \d+(?: de vida)?|[Rr]ouba \d+ de vida|\d+ de cura/g
+// As três palavras que se repetem nas cartas ganham peso, para a condição saltar aos olhos.
+const palavra=/\bSozinha\b|\bContra (?:Espadas|Copas|Ouros|Paus|um Presságio em resolução)|\bComo Presságio\b/g
+const cor=t=>t.replace(marca,m=>'<i class="k '+(/ignor/.test(m)?'fura':/perde|custa/.test(m)?'custo':/dano|ataque|[Cc]aus/.test(m)?'dano':/escudo|[Cc]oncede/.test(m)?'escudo':'cura')+'">'+m+'</i>').replace(palavra,m=>'<b class="pal">'+m+'</b>')
+// Quanto escudo o ataque atravessa. Há cartas que atravessam tudo.
+const TUDO=90,furo=p=>p>=TUDO?'todo o escudo':p+' de escudo'
 const icone=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>'
 // Presságio cumprido: o que a rodada ganha quando o Presságio resolve.
-const bonus=cor('1 de ataque e 1 de escudo')
-const seloBonus='<span class="bonus"><span class="dano">+1 ataque</span> · <span class="escudo">+1 escudo</span></span>'
+const bonus=cor(CUMPRIDO.a+' de ataque e '+CUMPRIDO.b+' de escudo')
+const seloBonus='<span class="bonus"><span class="dano">+'+CUMPRIDO.a+' ataque</span> · <span class="escudo">+'+CUMPRIDO.b+' escudo</span></span>'
+// Guarda baixa: o risco de preparar. Se o rival atacar na mesma rodada, o golpe dele vale mais.
+const riscoPreparo='Guarda baixa: golpe do <span style="white-space:nowrap">rival <span class="dano">+'+GUARDA_BAIXA+'</span></span>'
 const anunciar=texto=>{$('leitor').textContent=texto}
 const panel=$('panel'),inside=$('inside')
 let S=null,cfg=null,ui={sel:null,troca:null}
@@ -60,9 +67,10 @@ function valores(id,v,grande){
  box.setAttribute('aria-hidden','true')
  for(const [k,simbolo,classe,rotulo] of medidas){
   if(!v?.[k])continue
-  const tom=classe+(v[k]>(b[k]||0)?' aceso':'')+(k==='b'&&v.r?' reflete':'')
-  box.append(grande?el('div','selo '+tom,'<span class="miolo">'+(k==='b'?escudoSvg:icone(simbolo))+'<b>'+v[k]+'</b></span><small>'+(k==='b'&&v.r?'escudo que reflete':rotulo)+'</small>'):
-   el('i',tom,icone(simbolo)+'<b>'+v[k]+'</b>'))
+  const tudo=k==='p'&&v.p>=TUDO,n=tudo?'tudo':v[k]
+  const tom=classe+(v[k]>(b[k]||0)?' aceso':'')+(k==='b'&&v.r?' reflete':'')+(tudo?' tudo':'')
+  box.append(grande?el('div','selo '+tom,'<span class="miolo">'+(k==='b'?escudoSvg:icone(simbolo))+'<b>'+n+'</b></span><small>'+(k==='b'&&v.r?'escudo que reflete':tudo?'ignora o escudo':rotulo)+'</small>'):
+   el('i',tom,icone(simbolo)+'<b>'+n+'</b>'))
  }
  return box
 }
@@ -202,7 +210,12 @@ function verRegente(i,marcas=[],papel='Regente',origem=null){
 const doLivro=iniciais.map(([nome])=>regentes.find(g=>g.nome===nome).id)
 const pre={reg:4,modo:null,ids:[]}
 const faixaRegentes=$('regentes')
-const estilos=['nunca prepara','compara as opções','se possível','ao acaso']
+// Como o rival joga, no valor "plano:ruído" (bot.js): três níveis do agente que imagina a sua mão e aprende com o seu jeito
+// de jogar, e os três estilos fixos, para treino. O Adepto vem escolhido.
+const rivais=[['4:1.5','Aprendiz · erra bastante'],['4:0.6','Adepto · às vezes hesita'],['4:0','Mestre · prevê sua jogada']]
+const treinos=[['0:0','Imediato · nunca prepara'],['2:0','Sempre preparar · se puder'],['3:0','Sorteio · ao acaso']]
+// Atalho de conferência: partida.html?mao=3 (ou 4) joga com a mão menor. A mesa é pensada para 5: quatro e a compra da rodada.
+const maoPedida=()=>{const n=+new URLSearchParams(location.search).get('mao');return n===3||n===4?n:5}
 
 function painelModo(modo){
  const b=el('button','modo '+modo.id)
@@ -228,7 +241,7 @@ function escolherModo(modo){
  pre.ids=livro?doLivro:regentes.map(g=>g.id)
  $('modoAtual').textContent=modo.nome
  $('composicao').hidden=$('notaBaralho').hidden=!sorteado
- $('regRival').parentElement.hidden=$('plano').parentElement.hidden=livro
+ $('regRival').parentElement.hidden=livro
  $('eclipse').parentElement.hidden=modo.id==='comum'
  $('eclipseComum').hidden=modo.id!=='comum'
  $('modos').hidden=true
@@ -406,7 +419,9 @@ function montarPreparo(){
  for(const id of ['meuBaralho','baralhoRival'])$(id).innerHTML=tipos
  $('eclipse').checked=true
  $('regRival').innerHTML='<option value="-1">Sortear</option>'+regentes.map(g=>'<option value="'+g.id+'">'+g.valor+' · '+g.nome+'</option>').join('')
- $('plano').innerHTML=[1,0,2,3].map(i=>'<option value="'+i+'">'+planos[i]+' · '+estilos[i]+'</option>').join('')
+ const opcao=([v,t])=>'<option value="'+v+'">'+t+'</option>'
+ $('plano').innerHTML=rivais.map(opcao).join('')+'<optgroup label="Para treinar">'+treinos.map(opcao).join('')+'</optgroup>'
+ $('plano').value='4:0.6'
  $('meuBaralho').onchange=notaBaralho
  // O cenário é sorteado a cada duelo, a não ser que a pessoa fixe um. A escolha fica guardada neste navegador.
  $('cenario').innerHTML='<option value="sorteio">Sortear a cada duelo</option>'+cenarios.map(c=>'<option value="'+c.id+'">'+c.nome+'</option>').join('')
@@ -418,15 +433,14 @@ function montarPreparo(){
  }catch{}
  $('cenario').onchange=()=>{try{localStorage.setItem('alma-cenario',$('cenario').value)}catch{}}
  $('comecar').onclick=()=>{
-  const monte=pre.modo==='comum'
+  const monte=pre.modo==='comum',[plano,ruido]=$('plano').value.split(':').map(Number)
   cfg={reg:pre.reg,rivalPedido:+$('regRival').value,meu:monte?'m:comum':$('meuBaralho').value,
-   deles:$('baralhoRival').value,plano:+$('plano').value,eclipse:monte||$('eclipse').checked,monte,cenario:$('cenario').value}
+   deles:$('baralhoRival').value,plano,ruido,mao:maoPedida(),eclipse:monte||$('eclipse').checked,monte,cenario:$('cenario').value}
   if(pre.modo==='livro'){
    const outros=doLivro.filter(i=>i!==pre.reg)
    cfg.rivalPedido=outros[Math.floor(Math.random()*outros.length)]
    cfg.meu='i:'+doLivro.indexOf(pre.reg)
    cfg.deles='i:'+doLivro.indexOf(cfg.rivalPedido)
-   cfg.plano=1
   }
   iniciar(false)
  }
@@ -438,11 +452,19 @@ function iniciar(revanche){
   if(!cfg.monte){cfg.ids=montar(cfg.meu);cfg.jds=montar(cfg.deles)}
  }
  const cartas=cfg.monte?{monte:embaralhar(menores.map(k=>k.id))}:{ids:embaralhar([...cfg.ids]),jds:embaralhar([...cfg.jds])}
- S=novoDuelo({reg:cfg.reg,rival:cfg.rival,...cartas,plano:cfg.plano,eclipse:cfg.eclipse})
+ clearTimeout(relogioRival)
+ aoRivalJogar=null
+ S=novoDuelo({reg:cfg.reg,rival:cfg.rival,...cartas,plano:cfg.plano,ruido:cfg.ruido,mao:cfg.mao,eclipse:cfg.eclipse})
  // Cada duelo tem o seu cenário: o escolhido nas opções ou um sorteado, diferente do duelo anterior.
  const lugar=cenario(cfg.cenario)||sortearCenario(cenarioDoDuelo)
  cenarioDoDuelo=lugar.id
  vestirCenario(lugar)
+ // Atalhos de conferência: partida.html?rodada=8 começa o duelo na rodada 8, para ver o Eclipse chegar sem jogar oito rodadas;
+ // partida.html?rodada=9&vida=3 começa com os dois em 3 de vida, para ver como o duelo termina.
+ const atalho=new URLSearchParams(location.search)
+ const pulo=+atalho.get('rodada'),vida=Math.floor(+atalho.get('vida'))
+ if(pulo>1&&pulo<17)S.r=pulo
+ if(vida>=1&&vida<20)for(const p of [S.a,S.b])p.hp=Math.min(p.hp,vida)
  som('embaralhar')
  $('bAjuda').hidden=true
  ui={sel:null,troca:null}
@@ -490,9 +512,12 @@ function vestirCenario(c){
  })
 }
 function preparo(){
- if(panel.open)panel.close()
  // As telas de preparo ficam sempre no vale.
  vestirCenario(cenarios[0])
+ clearTimeout(relogioRival)
+ aoRivalJogar=null
+ document.body.classList.remove('rivalPensa')
+ if(panel.open)panel.close()
  $('bAjuda').hidden=false;$('ferramentas').hidden=true;$('jogo').hidden=true;$('preparo').hidden=false
  mostrarEscolha()
 }
@@ -527,6 +552,8 @@ function posta(id,momento){
 function presente(rival){
  if(!rival)return lugar('presente','Presente',ui.sel!=null&&ui.momento==='agora'?posta(ui.sel,'agora'):livre('sun','Seu Presente, vazio'))
  if(!S.e.hand.length)return lugar('presente','Presente',livre('sun','Presente do rival, vazio'))
+ // Enquanto o rival pensa, o lugar dele fica vazio: a carta só pousa quando ele decide.
+ if(!rivalPronto)return lugar('presente','Pensando',livre('sun','O rival ainda está pensando'))
  const verso=el('span','back')
  verso.setAttribute('role','img')
  verso.setAttribute('aria-label','Jogada do rival, fechada até a revelação')
@@ -544,7 +571,7 @@ function pressagio(p,rival){
  b.dataset.id=omen
  b.append(carta(omen),valores(omen,v))
  b.setAttribute('aria-haspopup','dialog')
- b.setAttribute('aria-label',titulo+' · '+nome(omen)+'. '+menores[omen].texto+' '+quando+'. Mais 1 de ataque e 1 de escudo. Abrir a carta.')
+ b.setAttribute('aria-label',titulo+' · '+nome(omen)+'. '+menores[omen].texto+' '+quando+'. Mais '+CUMPRIDO.a+' de ataque e '+CUMPRIDO.b+' de escudo. Abrir a carta.')
  b.onclick=()=>verCarta(omen,titulo,icone('moon')+quando+' · '+seloBonus,b,v)
  return lugar('pressagio','Presságio',b)
 }
@@ -591,7 +618,7 @@ function pilha(i,vistos){
 }
 // A mão fechada do rival, sem a carta que ele já pôs no Presente, e o seu baralho.
 function desenharEstoques(){
- const v=document.querySelector('.versos'),n=Math.max(0,S.e.hand.length-1)
+ const v=document.querySelector('.versos'),n=Math.max(0,S.e.hand.length-(rivalPronto?1:0))
  v.replaceChildren()
  v.setAttribute('aria-label','Mão do rival, '+n+(n===1?' carta fechada':' cartas fechadas'))
  for(let i=0;i<n;i++){
@@ -646,7 +673,7 @@ function momentos(leitura,id){
  botao('agora','sun',agora.fore>=0?'Jogar agora com o Presságio':'Jogar agora',somas(previsao(S,agora))||'Sem efeito próprio nesta rodada',()=>armar(id,agora,'agora'))
  if(depois){
   const resto=somas(previsao(S,depois))
-  botao('depois','moon','Preparar Presságio','Resolve na próxima rodada<br>'+seloBonus+(resto?' · agora, '+resto:''),()=>armar(id,depois,'depois'))
+  botao('depois','moon','Preparar Presságio',seloBonus+' na próxima rodada'+(resto?' · agora, '+resto:'')+'<br>'+riscoPreparo,()=>armar(id,depois,'depois'))
  }
  if(!troca&&ops.some(o=>o.swap&&o.fore===id))botao('salto','star','Salto de fé','Troca de lugar com '+nome(S.a.omen)+', seu Presságio. Vale '+cor('1 de escudo')+'.',()=>{fecharAberta(null,true);trocar(id)})
  leitura.append(grupo,el('p','ressalva',(S.extra?'Na rodada extra só se joga no Presente. ':'')+
@@ -672,7 +699,7 @@ function armar(id,acao,momento){
 }
 function somas(e){
  const p=[]
- if(e.a)p.push(e.a+' de ataque'+(e.p?', ignora '+e.p+' de escudo':''))
+ if(e.a)p.push(e.a+' de ataque'+(e.p?', ignora '+furo(e.p):''))
  if(e.b)p.push(e.b+' de escudo'+(e.r?', '+e.r+' de reflexo':''))
  if(e.h)p.push(e.h+' de cura')
  if(e.gift)p.push('rival recupera '+e.gift+' de vida')
@@ -684,9 +711,43 @@ function somas(e){
 // o saldo usa a entrada da rodada encerrada, sem antecipar a próxima mão.
 const fechar=$('fechar'),cena=$('cena')
 let sequencia=null
+// O rival leva um tempo, diferente a cada rodada, para pôr a carta na mesa. A escolha em si já foi feita pelo
+// agente quando a rodada abriu (duelo.js), só com o que é público: demorar não dá a ele nenhuma informação.
+let rivalPronto=true,relogioRival=null,aoRivalJogar=null
 // Ritmo das animações, escolhido no Menu: calmas (1) ou rápidas (60% do tempo).
 let ritmo=1
 try{if(localStorage.getItem('alma-ritmo')==='rapidas')ritmo=.6}catch{}
+// Quase sempre de 1 a 5 segundos. Ele demora mais quando a escolha foi apertada (S.folga pequena) e responde depressa
+// quando era óbvia; de vez em quando demora além disso, como quem está em dúvida.
+const tempoDoRival=()=>{
+ const aperto=S.folga==null?.5:1/(1+S.folga)
+ return (900+aperto*2500+Math.random()**1.7*1900+(Math.random()<.12?1400+Math.random()*1900:0))*ritmo
+}
+function rivalPensa(){
+ clearTimeout(relogioRival)
+ if(rivalPronto)return
+ document.body.classList.add('rivalPensa')
+ relogioRival=setTimeout(rivalJoga,tempoDoRival())
+}
+function rivalJoga(){
+ clearTimeout(relogioRival)
+ relogioRival=null
+ document.body.classList.remove('rivalPensa')
+ if(rivalPronto)return
+ rivalPronto=true
+ // Uma das cartas fechadas sai do leque e pousa no Presente dele.
+ const leque=[...document.querySelectorAll('.versos .back')],de=leque.length?retangulo(leque[Math.floor(Math.random()*leque.length)]):null
+ $('ladoRival').querySelector('.lugar.presente')?.replaceWith(presente(true))
+ desenharEstoques()
+ const verso=$('ladoRival').querySelector('.presente .back')
+ const voa=verso&&de&&de.width&&!reduzido.matches&&verso.animate
+ if(voa)verso.animate([{transform:deslocamento(de,retangulo(verso))},{transform:'none'}],{duration:420*ritmo,easing:'ease-in-out'})
+ som('mesa')
+ const seguir=aoRivalJogar
+ aoRivalJogar=null
+ if(seguir)setTimeout(seguir,voa?480*ritmo:0)
+ else anunciar('O rival escolheu a jogada.')
+}
 function configurarBotao(texto,apagado=false){
  fechar.removeAttribute('aria-description')
  fechar.disabled=apagado
@@ -702,9 +763,10 @@ function fase(indice){
 }
 function trilho(r,extra){
  $('rodada').innerHTML=(extra?'Extra':'Rodada')+' <b>'+r+'</b>'
- const aviso=S.eclipse?(r>=9?'Eclipse · −3':'Eclipse na 9ª'):''
+ const aviso=mostrarCeu(r,S.eclipse)
+ $('limiar').hidden=true
  $('limiar').textContent=aviso
- $('calendario').setAttribute('aria-label',[$('rodada').textContent,aviso,'Ver trilho das rodadas'].filter(Boolean).join('. '))
+ $('calendario').setAttribute('aria-label',[$('rodada').textContent+'.',aviso,'Ver trilho das rodadas'].filter(Boolean).join(' '))
  $('calendario').onclick=()=>{
   popup('Rodadas do duelo','<ol id="rodadas" aria-label="Trilho das rodadas"></ol>'+
    (S.eclipse?'<p class="eclipse">'+icone('moon')+'Eclipse · −3 de vida por rodada a partir da 9ª.</p>':'<p>Duelo sem Eclipse.</p>'))
@@ -725,12 +787,23 @@ fechar.onclick=()=>{
   if(S.fim)iniciar(true)
   else abrirRodada()
  }else if(ui.acao){
-  anunciar('Jogada travada. Revelação.')
-  som('travar')
-  const entrada=jogar(S,ui.acao)
-  ui.acao=null
-  apresentar(()=>encenar(entrada,palco(entrada)),()=>encerrarRodada(entrada))
+  if(rivalPronto){travar();return}
+  // Você fechou antes do rival: ele decide em seguida, e a mesa espera sem aceitar mudança.
+  aoRivalJogar=travar
+  $('mesa').inert=$('turno').inert=true
+  configurarBotao('O rival está pensando',true)
+  anunciar('Jogada travada. O rival está pensando.')
+  clearTimeout(relogioRival)
+  relogioRival=setTimeout(rivalJoga,(350+Math.random()*650)*ritmo)
  }
+}
+function travar(){
+ $('mesa').inert=$('turno').inert=false
+ anunciar('Jogada travada. Revelação.')
+ som('travar')
+ const entrada=jogar(S,ui.acao)
+ ui.acao=null
+ apresentar(()=>encenar(entrada,palco(entrada)),()=>encerrarRodada(entrada))
 }
 // O saldo toma o lugar da mesa: os Regentes nas pontas, as cartas de cada um e o que a rodada tirou e devolveu.
 // É desenhado por baixo do palco antes de ele se desfazer. Pode rodar mais de uma vez.
@@ -765,7 +838,7 @@ function balanco(e,i){
  if(!cartas.childElementCount)cartas.append(el('p','passou',i?'O rival passou':'Você passou'))
  sec.append(arcano(l.reg,dono,i),mudanca,cartas)
  if(r.attack)sec.append(el('div','ofensiva',medida('dano','blade',r.attack,(i?'Ataque rival':'Seu ataque')+
-  (l.ef.p?'<i class="fura">ignora '+l.ef.p+' de escudo</i>':''))+'<span class="seta">'+icone('arrow')+'</span>'))
+  (l.ef.p?'<i class="fura">ignora '+furo(l.ef.p)+'</i>':''))+'<span class="seta">'+icone('arrow')+'</span>'))
  const conta=[]
  if(r.block)conta.push(medida('escudo','shield',r.block,'Bloqueado'))
  conta.push(medida(r.damage?'dano':'nulo','heart',r.damage?'−'+r.damage:0,'Dano sofrido'))
@@ -773,7 +846,7 @@ function balanco(e,i){
  if(r.transfer)conta.push(medida(r.transfer>0?'cura':'custo','chalice',(r.transfer>0?'+':'−')+Math.abs(r.transfer),'Cálice'))
  if(r.loss)conta.push(medida('custo','drop','−'+r.loss,'Custo'))
  if(r.fatigue)conta.push(medida('custo','moon','−'+r.fatigue,'Eclipse'))
- if(l.despertar)conta.push(medida('fura','star',1,'Despertar'))
+ if(l.despertar)conta.push(medida('fura','star',DESPERTAR,'Despertar'))
  if(r.guard)conta.push(medida('escudo','shield',r.guard,'Guardado'))
  sec.append(el('div','razao',conta.join('')))
  return sec
@@ -826,6 +899,12 @@ function pedirDestino(){
 function cumprirDestino(){
  if(panel.open)panel.close()
  if(!S||S.fim)return
+ // O rival para de pensar: nada mais vai ser revelado.
+ clearTimeout(relogioRival)
+ relogioRival=aoRivalJogar=null
+ rivalPronto=true
+ document.body.classList.remove('rivalPensa')
+ $('mesa').inert=$('turno').inert=false
  fecharAberta(fechar,true)
  terminar()
  // A rodada que a mesa mostra: com o saldo aberto, é a que acabou de ser resolvida.
@@ -935,22 +1014,24 @@ function origemDaCompra(){
  return {left:base.left+14,top:base.top-34,width:17,height:30}
 }
 function abrirRodada(){
+ rivalPronto=!S.e.hand.length
  desenhar()
  const nova=$('mao').querySelector('.nova')?.parentElement
  window.scrollTo(0,0)
  fase(0)
  apresentar(()=>{
   // No começo do duelo, os dois Regentes se apresentam antes da primeira rodada.
-  const antes=S.r===1&&!S.log.length?duelistas():0
+  const eclipse=S.eclipse&&S.r===9
+  if(eclipse)abrirEclipse({cena,el,animar,depois,som},S.extra)
+  const antes=eclipse?650:S.r===1&&!S.log.length?duelistas():0
   // A carta comprada só aparece na mão quando chega do baralho.
   if(nova)animar(nova,[{opacity:0},{opacity:0}],1)
   depois(antes,()=>{
-   const faixa=el('div','faixaRodada','<small class="rot">'+(S.extra?'Rodada extra':S.r===1&&cenarios.length>1?cenario(cenarioPedido).nome:'Duelo de Arcanos')+'</small><h2>Rodada '+S.r+'</h2><p>'+contexto()+'</p>')
-   cena.append(faixa)
-   animar(faixa,[{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'none',offset:.16},{opacity:1,transform:'none',offset:.84},{opacity:0,transform:'translateY(-8px)'}],1500)
-   // A jogada do rival sai da mão dele, fechada, e pousa no Presente.
-   const verso=$('ladoRival').querySelector('.presente .back'),leque=document.querySelector('.versos .back')
-   if(verso&&leque&&retangulo(leque).width)animar(verso,[{transform:deslocamento(retangulo(leque),retangulo(verso))},{transform:'none'}],420,980)
+   if(!eclipse){
+    const faixa=el('div','faixaRodada','<small class="rot">'+(S.extra?'Rodada extra':S.r===1&&cenarios.length>1?cenario(cenarioPedido).nome:'Duelo de Arcanos')+'</small><h2>Rodada '+S.r+'</h2><p>'+contexto()+'</p>')
+    cena.append(faixa)
+    animar(faixa,[{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'none',offset:.16},{opacity:1,transform:'none',offset:.84},{opacity:0,transform:'translateY(-8px)'}],1500)
+   }
    if(!nova)return
    transportar(origemDaCompra(),nova,S.compra[0],900,true,560)
    depois(900,()=>som('compra'))
@@ -959,16 +1040,17 @@ function abrirRodada(){
  },()=>{
   fase(1)
   desenharEscolha()
-  anunciar($('rodada').textContent+'. '+$('aviso').textContent+' Rival pronto. '+fechar.textContent+'.')
+  anunciar($('rodada').textContent+'. '+$('limiar').textContent+' '+$('aviso').textContent+' '+fechar.textContent+'.')
+  rivalPensa()
   const alvo=nova||$('mao').querySelector('button')||fechar
   alvo.focus({preventScroll:true})
  })
 }
-// A linha da faixa de rodada diz o que muda agora: Eclipse, rodada extra ou Presságios à espera.
+// A faixa comum anuncia a rodada extra ou os Presságios à espera.
 function contexto(){
  const meu=S.a.omen>=0,dele=S.b.omen>=0
  return $('aviso').textContent||(meu&&dele?'Os dois Presságios resolvem nesta rodada.':meu?'Seu Presságio resolve nesta rodada.':
-  dele?'O Presságio do rival resolve nesta rodada.':S.eclipse&&S.r===8?'O Eclipse começa na próxima rodada.':
+  dele?'O Presságio do rival resolve nesta rodada.':
   S.r===1?'Escolha uma carta. As duas jogadas são reveladas juntas.':'')
 }
 function duelistas(){
@@ -1008,8 +1090,11 @@ function trocar(id){
 function fimTexto(f){
  const [a,b]=f.hp.map(vida)
  return {
-  queda:f.res>0?'A vida do Regente rival chegou a '+b+'. Você terminou com '+a+'.':'A vida do seu Regente chegou a '+a+'. O rival terminou com '+b+'.',
-  dupla:'Os dois caíram na mesma rodada. Vale a vida final: '+a+' contra '+b+'.'+(f.res?' Quem cai menos vence.':' Vidas iguais e sem carta para a rodada extra: empate.'),
+  queda:f.eclipse?(f.res>0?'O Eclipse derrubou o Regente rival. Você ficou de pé, com '+a+' de vida.':'O Eclipse derrubou o seu Regente. O rival ficou de pé, com '+b+' de vida.'):
+   f.res>0?'Você zerou a vida do Regente rival primeiro. Você terminou com '+a+'.':'O rival zerou a vida do seu Regente primeiro. Ele terminou com '+b+'.',
+  // Quando é o Eclipse que derruba os dois, a conta é a da vida que cada um tinha antes dele, sem número negativo.
+  dupla:f.eclipse?'O Eclipse derrubou os dois na mesma rodada. '+(f.res?'Cai por último quem tinha mais vida: '+vida(f.hp[0]+f.eclipse)+' contra '+vida(f.hp[1]+f.eclipse)+'.':'Os dois tinham a mesma vida e não há carta para a rodada extra: empate.'):
+   'Os golpes derrubaram os dois na mesma rodada. Vale a vida final: '+a+' contra '+b+'.'+(f.res?' Quem cai menos vence.':' Vidas iguais e sem carta para a rodada extra: empate.'),
   estoque:'As cartas acabaram com os dois de pé. Vence a maior vida: '+a+' contra '+b+'.',
   extra:'Na rodada extra vale a vida final: '+a+' contra '+b+'.',
   destino:'Você aceitou o destino. O duelo fica com o rival.'
@@ -1045,8 +1130,7 @@ function desenhar(){
  $('mesa').hidden=$('turno').hidden=false
  trilho(S.r,S.extra)
  fase(1)
- const perda=S.eclipse&&S.r>=9?3:0
- $('aviso').textContent=S.extra?'Rodada extra: vence quem terminar com mais vida.':perda?'Eclipse: os dois perdem '+perda+' de vida nesta rodada.':''
+ $('aviso').textContent=S.extra?(S.eclipse?'Extra · vence quem tiver mais vida.':'Rodada extra: vence quem terminar com mais vida.'):''
  desenharLado($('ladoVoce'),S.a,false)
  desenharLado($('ladoRival'),S.b,true)
  desenharEstoques()
@@ -1080,15 +1164,18 @@ function poderTxt(l){
  if(b.h)p.push('+'+b.h+' de cura')
  if(b.p)p.push('ignora +'+b.p+' de escudo')
  if(l.jogada.swap)p.push('trocou o Presságio')
- if(l.despertar)p.push('voltou com 1 de vida')
+ if(l.despertar)p.push('voltou com '+DESPERTAR+' de vida')
  if(l.res.guard)p.push('guarda '+l.res.guard+' de escudo')
  return p.length?regentes[l.reg].poder+': '+p.join(', '):''
 }
+// O que o golpe ganhou porque o outro lado estava preparando um Presságio.
+const guardaBaixa=(l,o)=>parcelas(l,o).find(p=>p.de==='guardaBaixa')?.a||0
 const campos=[
  ['Jogada',descrever],
  ['Presságio cumprido',l=>l.jogada.fore>=0?'+'+bonus:''],
+ ['Guarda baixa',(l,o)=>guardaBaixa(l,o)?cor('+'+guardaBaixa(l,o)+' de ataque'):''],
  ['Regente',poderTxt],
- ['Ataque',l=>l.res.attack?l.res.attack+(l.ef.p?' · ignora '+l.ef.p+' de escudo':''):''],
+ ['Ataque',l=>l.res.attack?l.res.attack+(l.ef.p?' · ignora '+furo(l.ef.p):''):''],
  ['Escudo',l=>l.ef.b?l.ef.b+' · bloqueou '+l.res.block+(l.res.reflected?' · devolveu '+l.res.reflected:''):''],
  ['Dano sofrido',(l,o)=>l.res.damage?'<b>'+l.res.damage+'</b>'+(o.res.reflected?' ('+o.res.reflected+' por reflexo)':''):'0'],
  ['Cura',l=>l.res.heal?'+'+l.res.heal:''],
@@ -1105,12 +1192,13 @@ function narrar(e){
   const cartas=[m.fore,m.now].filter(i=>i>=0).map(i=>n(nome(i)))
   if(cartas.length)f.push(S1+' resolveu '+(m.fore>=0?'o Presságio ':'')+cartas.join(' junto com ')+'.'+(m.fore>=0?' O Presságio cumprido valeu '+bonus+'.':''))
   if(m.set>=0)f.push(S1+' preparou '+n(nome(m.set))+' como Presságio.'+(e.fim?' A carta ficou sem resolver.':' A carta fica à vista e resolve na próxima rodada.'))
+  if(guardaBaixa(l,o))f.push(O1+' preparou um Presságio e ficou de guarda baixa: '+(eu?'seu golpe':'o golpe do rival')+' causou '+cor(guardaBaixa(l,o)+' de dano')+' a mais.')
   if(!cartas.length&&m.set<0)f.push(S1+' passou a rodada.')
   const poder=poderTxt(l)
   if(poder&&!m.swap)f.push((eu?'Seu Regente':'O Regente rival')+' usou '+cor(poder)+'.')
   if(l.res.attack){
    const passou=o.res.damage-l.res.reflected
-   f.push('<i class="k dano">'+S1+' atacou com '+l.res.attack+'</i>'+(l.ef.p?', ignorando '+l.ef.p+' de escudo':'')+'. '+
+   f.push('<i class="k dano">'+S1+' atacou com '+l.res.attack+'</i>'+(l.ef.p?', ignorando '+furo(l.ef.p):'')+'. '+
     (o.res.block?O1+' <i class="k escudo">bloqueou '+o.res.block+'</i> e sofreu '+n(passou)+'.':O1+' não bloqueou nada e sofreu '+n(passou)+'.')+
     (o.res.reflected?' O escudo refletor devolveu '+n(o.res.reflected)+' de dano a quem atacou.':''))
   }
@@ -1120,14 +1208,15 @@ function narrar(e){
  }
  if(a.res.transfer)f.push('O Cálice do Destino passou '+n(Math.abs(a.res.transfer))+' de vida '+(a.res.transfer>0?'do rival para você':'de você para o rival')+'.')
  if(a.res.fatigue)f.push('<i class="k custo">O Eclipse tirou '+a.res.fatigue+' de vida de cada um</i>.')
+ else if(S.eclipse&&e.r>=9)f.push('As cartas derrubaram alguém antes do Eclipse: ele não caiu nesta rodada.')
  return '<ul class="narra">'+f.map(t=>'<li>'+t+'</li>').join('')+'</ul>'
 }
 function ajuda(){
  popup('Como jogar','<div class="ajuda">'+
-  '<p><b>Objetivo.</b> Levar a vida do Regente rival a 0. O Diabo começa com 17 de vida. Os demais Regentes começam com 20.</p>'+
+  '<p><b>Objetivo.</b> Levar a vida do Regente rival a 0. O Diabo começa com 18 de vida. Os demais Regentes começam com 20.</p>'+
   '<h3>Cada rodada</h3><ol>'+
   '<li>Você compra uma carta e <b>escolhe uma da mão</b>. O rival escolhe ao mesmo tempo, em segredo.</li>'+
-  '<li><b>Jogar agora</b> usa o efeito nesta rodada. Ao <b>Preparar Presságio</b>, você deixa a carta à vista do rival. Ela resolve na próxima rodada junto da carta que você jogar. Por ter esperado, você ganha '+bonus+' nessa rodada: é o <b>Presságio cumprido</b>.</li>'+
+  '<li><b>Jogar agora</b> usa o efeito nesta rodada. Ao <b>Preparar Presságio</b>, você deixa a carta à vista do rival. Ela resolve na próxima rodada junto da carta que você jogar. Por ter esperado, você ganha '+bonus+' nessa rodada: é o <b>Presságio cumprido</b>. Esperar tem um risco: na rodada em que você prepara, fica de <b>guarda baixa</b>, e o golpe do rival causa '+GUARDA_BAIXA+' a mais.</li>'+
   '<li>Use <b>Fechar jogada</b> para confirmar. A rodada é contada passo a passo. Para pular, clique ou pressione Enter ou Espaço. No Menu, dá para deixar as animações rápidas e desligar o som. Confira o saldo e avance em <b>Próxima rodada</b>.</li>'+
   '<li>As duas escolhas são <b>reveladas juntas</b>. A conta segue sempre a mesma ordem: <b>poder do Regente, cartas, cura, golpes e custos</b>. Ninguém ataca primeiro: os dois golpes saem juntos e as duas vidas caem ao mesmo tempo.</li></ol>'+
   '<h3>O que as cartas fazem</h3>'+
@@ -1138,6 +1227,7 @@ function ajuda(){
   '<li><i class="k fura">'+icone('pierce')+'Ignorar escudo</i> faz o ataque atravessar parte do escudo rival.</li>'+
   '<li><i class="k cura">'+icone('chalice')+'Roubo de vida</i> tira vida do rival e entrega a você.</li>'+
   '<li><i class="k custo">'+icone('drop')+'Custo</i> é vida que você mesmo paga para usar a carta.</li></ul>'+
+  '<p style="margin-top:.9em"><b>Palavras das cartas.</b> <b>Sozinha</b>: a carta resolve sem outra carta sua na rodada. <b>Contra Copas</b>, ou outro naipe: o rival resolve uma carta desse naipe na rodada. <b>Como Presságio</b>: a carta foi preparada antes e resolve agora.</p>'+
   '<details><summary>Onde olhar na mesa</summary><ul>'+
   '<li><b>Você</b> fica de um lado e o <b>rival</b> do outro, cada um com o Regente e a vida. Toque num Regente para abrir a carta dele, com o poder e o que ficou da rodada anterior.</li>'+
   '<li>No <b>centro</b> fica o Presente: a sua carta, depois que você escolhe, e a do rival, fechada até a revelação.</li>'+
@@ -1145,8 +1235,8 @@ function ajuda(){
   '<li>Na <b>sua mão</b>, toque numa carta para abri-la. Ali estão o efeito, a frase dela e os dois momentos, cada um com a previsão do que soma. Ao escolher o momento, a carta vai para a mesa. Toque nela para mudar de ideia, até fechar a jogada.</li>'+
   '<li>Leia o <b>poder do Regente rival</b> antes de decidir a jogada.</li></ul></details>'+
   '<details><summary>Como acaba o duelo</summary><ul>'+
-  '<li>Quem chegar a 0 de vida perde. Se os dois caírem na mesma rodada, vence quem ficou com mais vida.</li>'+
-  '<li>Com o <b>Eclipse</b>, a partir da rodada 9 os dois perdem 3 de vida por rodada.</li></ul></details></div>')
+  '<li>Quem chegar a 0 de vida primeiro perde. Se os golpes derrubarem os dois na mesma rodada, vence quem ficou com mais vida.</li>'+
+  '<li>Com o <b>Eclipse</b>, a partir da rodada 9 os dois perdem 3 de vida no fim de cada rodada. Ele só cai se os dois ainda estiverem de pé: se as cartas já derrubaram alguém, o duelo acaba ali.</li></ul></details></div>')
  acoes(['Entendi',()=>panel.close()])
 }
 function revelar(e,conta=false){

@@ -8,9 +8,9 @@
 
 Você e seu rival começam com **20 de vida**. Cada um escolhe um Regente e 16 cartas diferentes, com pelo menos três de cada naipe. Embaralhem e comprem quatro. No início de cada rodada, comprem mais uma se houver. Na primeira escolha, cada jogador tem cinco cartas na mão.
 
-Escolha **uma** carta em segredo. **Jogar agora** usa o efeito nesta rodada. **Preparar Presságio** abre mão do efeito agora e mostra a carta ao rival quando ambos revelarem as escolhas. Na próxima rodada o Presságio entra junto com a carta que você jogar. Nessa rodada você só pode jogar no Presente. A espera é recompensada: na rodada em que o seu Presságio resolve, você ganha 1 de ataque e 1 de escudo. É o **Presságio cumprido**.
+Escolha **uma** carta em segredo. **Jogar agora** usa o efeito nesta rodada. **Preparar Presságio** abre mão do efeito agora e mostra a carta ao rival quando ambos revelarem as escolhas. Na próxima rodada o Presságio entra junto com a carta que você jogar. Nessa rodada você só pode jogar no Presente. A espera é recompensada: na rodada em que o seu Presságio resolve, você ganha 2 de ataque e 1 de escudo. É o **Presságio cumprido**. E tem um preço: na rodada em que você prepara, fica de **guarda baixa**, e o golpe que receber causa 1 a mais.
 
-O jogo revela as decisões ao mesmo tempo e calcula os dois lados juntos. Se apenas um Regente chegar a zero ou menos, o outro vence. A partir da rodada 9 chega o **Eclipse**: os dois perdem 3 de vida por rodada, e o duelo se decide. Você pode reler o **Passado** a qualquer momento. A partida tem como meta durar até dez minutos.
+O jogo revela as decisões ao mesmo tempo e calcula os dois lados juntos. Se apenas um Regente chegar a zero ou menos, o outro vence. A partir da rodada 9 chega o **Eclipse**: se os dois chegarem de pé ao fim da rodada, cada um perde 3 de vida, e o duelo se decide. Você pode reler o **Passado** a qualquer momento. A partida tem como meta durar até dez minutos.
 
 **O que mudou nesta edição.** A v0.2 já fixava os 20 pontos, o Presságio público, quatro conceitos de cartas e os poderes do Louco, do Imperador e do Sol. Esta versão propõe os efeitos restantes, a associação entre nomes e valores do tarô, a fórmula do Cálice e decisões de resolução para testes. Os números ainda podem mudar. A ordem usada aqui põe A Força em VIII e A Justiça em XI.
 
@@ -19,6 +19,8 @@ O jogo revela as decisões ao mesmo tempo e calcula os dois lados juntos. Se ape
 **Segunda revisão.** Contra um rival de teste mais atento, preparar um Presságio quase nunca compensava. Entrou o **Presságio cumprido**, a única regra nova: 1 de ataque e 1 de escudo na rodada em que o Presságio resolve. O baralho passou a pedir três cartas de cada naipe, porque dois baralhos só de cura e escudo arrastavam o duelo até o fim das cartas. Quatro condições que eram verdadeiras quase sempre viraram escolhas: Festa das Lanternas, Colheita, Memória das Águas e Rei do Estuário agora dependem da carta que as acompanha ou dos quatro naipes no Passado. Cinco cartas fracas ganharam 1 ponto: Fogo Profano, Fio Duplo, Guarda da Alvorada, Água Parada e Cavaleiro da Rosa. Nove Regentes tiveram o poder ajustado: O Louco, O Hierofante, O Carro, A Força, O Eremita, O Diabo, A Torre, A Lua e O Mundo.
 
 **Terceira revisão.** Nove cartas nunca eram a melhor escolha: em qualquer situação, outra carta fazia o mesmo ou mais. Quinze cartas mudaram, quase sempre em 1 ponto no que a condição paga. Memória das Águas, Poço das Estrelas, Sete Miragens, Cofre Selado, Fortaleza Antiga, Sentinela, Rei de Pedra, Brasa Viva, Rei da Forja, Rainha do Luto, Aprendiz de Fogo e Água Parada ganharam 1, e a Tocha da Vitória ganhou 2 de escudo. Três Flechas e Círculo de Cinzas passaram a causar 4 de dano como Presságio. Três Regentes foram ajustados: o Giro da Roda da Fortuna dá 2 de escudo, o Pacto dos Enamorados traz também 1 de escudo e a Vigília da Sacerdotisa só vale quando ela ataca. Os três baralhos para começar foram refeitos e agora se enfrentam em igualdade.
+
+**Quarta revisão.** Preparar um Presságio era quase sempre a melhor jogada, e a escolha da rodada ficava óbvia. Agora os dois caminhos têm preço. O Presságio cumprido passou a valer 2 de ataque e 1 de escudo, e quem prepara fica de **guarda baixa**: o golpe que receber naquela rodada causa 1 a mais. Vinte cartas mudaram. Dez foram reescritas para pagar pelo momento em que são jogadas, com duas expressões novas: **Sozinha** paga quem joga sem Presságio e **Contra** um naipe paga quem lê o que o rival vai resolver. Elas se juntam a **Como Presságio**, que já pagava quem espera. As outras dez tiveram os números ajustados. Sete Regentes foram ajustados: Os Enamorados, A Força, A Roda da Fortuna, O Enforcado, O Diabo, que agora começa com 18 de vida, A Estrela e O Julgamento, que volta com 2. O Eclipse passou a fechar a rodada: se as cartas já derrubaram alguém, ele não cai, e vence quem derrubou o rival primeiro.
 
 ## 2. O que fica à vista
 
@@ -38,26 +40,27 @@ Uma ilustração pode mostrar uma criatura ou uma pessoa. A carta gera um efeito
 1. Compre uma carta, se houver. Registre a vida, o escudo guardado, os naipes no Passado e quem recebeu dano na rodada anterior.
 2. O Louco pode trocar seu próprio Presságio antes de escolher o Presente. A carta que saiu do Presságio volta à mão e já pode ser escolhida.
 3. Escolha uma carta e o momento. Um Presságio pendente obriga a escolher o Presente. Se a mão estiver vazia, passe e resolva o Presságio pendente sozinho.
-4. Revelem juntos. Um Presságio anunciado agora fica à vista e ainda não produz seu efeito. O poder de um Regente pode reagir ao anúncio. Uma carta preparada na rodada passada resolve agora e vale o Presságio cumprido. Nenhuma carta deste conjunto cancela a preparação rival.
+4. Revelem juntos. Um Presságio anunciado agora fica à vista e ainda não produz seu efeito. Quem o anuncia fica de guarda baixa nesta rodada. O poder de um Regente pode reagir ao anúncio. Uma carta preparada na rodada passada resolve agora e vale o Presságio cumprido. Nenhuma carta deste conjunto cancela a preparação rival.
 5. Resolva os efeitos conforme a seção 4. Aplique a vida dos dois lados simultaneamente.
 6. Coloque no Passado de cada jogador primeiro o Presságio resolvido, depois o Presente. Essa ordem serve apenas ao histórico e ao Hierofante. Uma preparação nova permanece fora do Passado.
 7. Confira a vitória. Em caso de continuidade, descarte o escudo temporário e retenha apenas o que o Imperador permitir.
 
 ## 4. Como calcular os efeitos
 
-**Linguagem das cartas.** Ataques sempre miram o Regente rival. Valores de escudo e cura valem para você, salvo indicação contrária. “Causa 5” substitui o ataque anterior. “Se vier com” considera só sua outra carta em resolução. “Se vier com outra carta” pede duas cartas suas em resolução, de qualquer naipe. “Como Presságio” vale exclusivamente para a carta que esperou. “Contra um Presságio em resolução” considera a preparação anterior do rival. “Se preparar agora” observa a escolha revelada nesta rodada. “Começou atrás” e “começou à frente” comparam a vida dos dois no início da rodada. “Com 10 de vida ou menos” olha a sua vida no início da rodada. “Ao atacar” vale em toda rodada em que o seu ataque for maior que zero, contando o do Presságio cumprido.
+**Linguagem das cartas.** Ataques sempre miram o Regente rival. Valores de escudo e cura valem para você, salvo indicação contrária. “Causa 5” substitui o ataque anterior. “Se vier com” considera só sua outra carta em resolução. “Se vier com outra carta” e “com outra carta” pedem duas cartas suas em resolução, de qualquer naipe. “Sozinha” pede que ela seja a sua única carta em resolução, no Presente ou como Presságio. “Contra Copas”, e o mesmo para os outros naipes, pede que o rival resolva nesta rodada pelo menos uma carta desse naipe, no Presente ou como Presságio. “Ignora todo o escudo” atravessa qualquer proteção, também a guardada e a que reflete. “Como Presságio” vale exclusivamente para a carta que esperou. “Contra um Presságio em resolução” considera a preparação anterior do rival. “Se preparar agora” observa a escolha revelada nesta rodada. “Começou atrás” e “começou à frente” comparam a vida dos dois no início da rodada. “Com 10 de vida ou menos” olha a sua vida no início da rodada. “Ao atacar” vale em toda rodada em que o seu ataque for maior que zero, contando o do Presságio cumprido.
 
 **Ordem de cálculo**
 
 1. Use a situação inicial para todas as condições de vida, dano anterior e Passado. Contabilize no máximo quatro naipes distintos por jogador. Avalie as duas cartas do mesmo lado de forma independente.
-2. Some ataque, escudo, cura, penetração e perda de vida. Se o seu Presságio resolveu nesta rodada, some o **Presságio cumprido**: 1 de ataque e 1 de escudo, mesmo que ele tenha resolvido sozinho. Depois aplique o poder do Regente uma vez na rodada. Os poderes do Imperador, do Louco e do Julgamento usam as janelas específicas indicadas neste livro. A Temperança e O Sol olham só a cura das próprias cartas, mesmo que ela exceda o limite.
+2. Some ataque, escudo, cura, penetração e perda de vida. Se o seu Presságio resolveu nesta rodada, some o **Presságio cumprido**: 2 de ataque e 1 de escudo, mesmo que ele tenha resolvido sozinho. Se o rival preparou um Presságio nesta rodada e você tem ataque, some 1: é a **guarda baixa** dele. Depois aplique o poder do Regente uma vez na rodada. Os poderes do Imperador, do Louco e do Julgamento usam as janelas específicas indicadas neste livro. A Temperança e O Sol olham só a cura das próprias cartas, mesmo que ela exceda o limite.
 3. Acrescente a cura recebida de Banquete. A cura útil é limitada ao que falta para 20 no início da rodada. O excesso se perde. Quem começa com 19, cura 4 e recebe 3 de dano acaba com 17.
-4. **Cálice do Destino** rouba vida: o rival perde e você ganha o mesmo valor. Se os dois jogarem o Cálice, os roubos se compensam. Com 9 contra 18, quem está com 9 rouba 2 e o outro rouba 1, e ficam 10 e 17 antes dos demais efeitos. É transferência direta: não passa por escudo, não conta como dano nem como cura.
+4. **Cálice do Destino** rouba vida: o rival perde e você ganha o mesmo valor. Se os dois jogarem o Cálice, os roubos se compensam. Com 9 contra 18, quem joga o Cálice fica com 11 e deixa o rival com 16 antes dos demais efeitos. É transferência direta: não passa por escudo, não conta como dano nem como cura.
 5. Some o escudo guardado. Subtraia a penetração do rival do escudo total até o mínimo de zero. A penetração gasta o escudo comum antes do refletor. O ataque restante encontra primeiro o escudo refletor. Cada ponto bloqueado por esse escudo volta uma vez ao atacante. O retorno atravessa escudo e encerra a cadeia. Penetração e escudo excedentes expiram, exceto o escudo que O Imperador guardar como proteção comum.
 6. Some cura útil e transferência líquida à vida inicial. Subtraia ataque que passou, reflexão recebida e custos de vida. A vida final pode ser negativa e tem teto 20. Ataque que passou e reflexão contam como dano mesmo se a cura o compensar. Transferência, custos de vida e Eclipse ficam fora dessa memória. Uma rodada sem dano desliga a condição de vingança.
-7. O Julgamento salva seu Regente uma vez por duelo: se a vida cair a zero ou menos, ele volta com 1. Depois verifique o resultado. Não há vantagem para quem clicou primeiro.
+7. Com o Eclipse, a partir da rodada 9: se os dois Regentes estiverem de pé depois dessa conta, cada um perde 3 de vida. Se as cartas já derrubaram alguém, o Eclipse não cai nesta rodada.
+8. O Julgamento salva seu Regente uma vez por duelo: se a vida cair a zero ou menos, pelas cartas ou pelo Eclipse, ele volta com 2. Depois verifique o resultado. Não há vantagem para quem clicou primeiro.
 
-**Exemplo de combate.** Você sofreu dano e agora resolve a Lâmina da Vingança, que estava preparada, junto com Fogo Profano. São 5 + 3 de ataque, mais 1 do Presságio cumprido, e 2 de escudo ignorados. Contra Muralha de Marfim, sobram 3 de escudo e passam 6. Contra Armadura de Espinhos sozinha, sobra 1 de escudo, passam 8 e você sofre 1 refletido. Nos dois casos você ainda conta com 1 de escudo do Presságio cumprido.
+**Exemplo de combate.** Você sofreu dano e agora resolve a Lâmina da Vingança, que estava preparada, junto com Fogo Profano. São 5 + 3 de ataque, mais 2 do Presságio cumprido, e 2 de escudo ignorados. Contra Muralha de Marfim, sobram 3 de escudo e passam 7. Contra Armadura de Espinhos sozinha, sobra 1 de escudo, passam 9 e você sofre 1 refletido. Nos dois casos você ainda conta com 1 de escudo do Presságio cumprido.
 
 ## 5. Os 56 Arcanos Menores
 
@@ -77,12 +80,12 @@ Ataque, pressão e resposta a ferimentos.
 | Quatro de Espadas | Guarda da Alvorada | Concede 3 de escudo. Se vier com outra carta, causa 3 de dano. |
 | Cinco de Espadas | Corte do Exílio | Causa 3 de dano. Se você começou atrás em vida, causa 5. |
 | Seis de Espadas | Lâmina da Vingança | Causa 3 de dano. Se você sofreu dano na rodada anterior, causa 5. |
-| Sete de Espadas | Emboscada | Causa 3 de dano. Contra um Presságio em resolução, causa 5. |
-| Oito de Espadas | Cerco | Causa 3 de dano. Como Presságio, ignora 3 de escudo. |
+| Sete de Espadas | Emboscada | Causa 3 de dano. Contra Copas, causa 6. |
+| Oito de Espadas | Cerco | Causa 2 de dano. Contra Ouros, ignora todo o escudo. |
 | Nove de Espadas | Juramento de Sangue | Causa 6 de dano. Você perde 2 de vida. |
 | Dez de Espadas | Último Suspiro | Causa 3 de dano. Com 10 de vida ou menos, causa 5. |
-| Valete de Espadas | Batedor | Causa 3 de dano. Se o rival preparar um Presságio agora, causa 5. |
-| Cavaleiro de Espadas | Investida | Causa 3 de dano. Se vier com outro naipe, causa 5. |
+| Valete de Espadas | Batedor | Causa 3 de dano. Se o rival preparar um Presságio agora, causa 6. |
+| Cavaleiro de Espadas | Investida | Causa 3 de dano. Sozinha, causa 5. |
 | Rainha de Espadas | Rainha do Luto | Causa 3 de dano. Se o rival sofreu dano na rodada anterior, recupera 2 de vida. |
 | Rei de Espadas | Golpe Real | Causa 4 de dano. Se você começou à frente em vida, ignora 2 de escudo. |
 
@@ -93,8 +96,8 @@ Cura, troca de vida e recuperação.
 | Arcano Menor | Nome de combate | Efeito |
 |---|---|---|
 | Ás de Copas | Fonte Serena | Recupera 4 de vida. |
-| Dois de Copas | Cálice do Destino | Rouba 1 de vida do rival. Se você começou atrás em vida, rouba 2. |
-| Três de Copas | Brinde dos Três | Recupera 3 de vida. Se vier com outro naipe, concede 2 de escudo. |
+| Dois de Copas | Cálice do Destino | Rouba 2 de vida do rival. |
+| Três de Copas | Brinde dos Três | Recupera 3 de vida. Se vier com outro naipe, concede 4 de escudo. |
 | Quatro de Copas | Água Parada | Recupera 2 de vida e concede 4 de escudo. |
 | Cinco de Copas | Taça Partida | Causa 2 de dano. Se você sofreu dano na rodada anterior, recupera 3 de vida. |
 | Seis de Copas | Memória das Águas | Recupera 2 de vida. Se vier com outra carta, recupera 5. |
@@ -102,10 +105,10 @@ Cura, troca de vida e recuperação.
 | Oito de Copas | Maré Lunar | Recupera 3 de vida. Como Presságio, recupera 5. |
 | Nove de Copas | Poço das Estrelas | Recupera 2 de vida. Com 10 de vida ou menos, recupera 5. |
 | Dez de Copas | Banquete | Recupera 5 de vida. O rival recupera 1. |
-| Valete de Copas | Mensageiro da Chuva | Recupera 3 de vida. Se o rival preparar um Presságio agora, causa 2 de dano. |
+| Valete de Copas | Mensageiro da Chuva | Recupera 3 de vida. Sozinha, causa 2 de dano. |
 | Cavaleiro de Copas | Cavaleiro da Bruma | Causa 2 de dano e recupera 2 de vida. |
 | Rainha de Copas | Rainha das Marés | Recupera 3 de vida. Se você começou atrás em vida, causa 2 de dano. |
-| Rei de Copas | Rei do Estuário | Recupera 3 de vida. Se vier com Espadas, causa 2 de dano. |
+| Rei de Copas | Rei do Estuário | Recupera 3 de vida. Se vier com Espadas, causa 3 de dano. |
 
 ### Ouros
 
@@ -113,20 +116,20 @@ Defesa, conservação e reflexão.
 
 | Arcano Menor | Nome de combate | Efeito |
 |---|---|---|
-| Ás de Ouros | Véu de Ouro | Concede 4 de escudo. Se você começou atrás em vida, concede 6. |
-| Dois de Ouros | Moeda de Duas Faces | Concede 2 de escudo e recupera 1 de vida. Se vier com outro naipe, causa 2 de dano. |
+| Ás de Ouros | Véu de Ouro | Concede 4 de escudo. Sozinha, concede 7. |
+| Dois de Ouros | Moeda de Duas Faces | Com outra carta, causa 4 de dano. Sozinha, concede 6 de escudo. |
 | Três de Ouros | Muralha de Marfim | Concede 5 de escudo. |
 | Quatro de Ouros | Cofre Selado | Concede 3 de escudo. Como Presságio, recupera 3 de vida. |
-| Cinco de Ouros | Abrigo dos Exilados | Concede 2 de escudo. Com 10 de vida ou menos, recupera 3 de vida. |
+| Cinco de Ouros | Abrigo dos Exilados | Concede 3 de escudo. Com 10 de vida ou menos, recupera 3 de vida. |
 | Seis de Ouros | Armadura de Espinhos | Concede 3 de escudo e devolve o dano que essa proteção bloquear. |
-| Sete de Ouros | Colheita | Concede 2 de escudo. Com os quatro naipes no seu Passado, recupera 3 de vida. |
+| Sete de Ouros | Colheita | Concede 2 de escudo. Com os quatro naipes no seu Passado, recupera 4 de vida. |
 | Oito de Ouros | Bastião | Concede 3 de escudo. Contra um Presságio em resolução, concede 6. |
 | Nove de Ouros | Espelho de Bronze | Concede 2 de escudo que reflete o dano bloqueado. Recupera 1 de vida. |
 | Dez de Ouros | Fortaleza Antiga | Concede 4 de escudo. Como Presságio, causa 3 de dano. |
-| Valete de Ouros | Sentinela | Concede 3 de escudo. Se o rival sofreu dano na rodada anterior, causa 3 de dano. |
-| Cavaleiro de Ouros | Cavaleiro da Rosa | Concede 3 de escudo e causa 2 de dano. |
-| Rainha de Ouros | Rainha do Jardim | Concede 3 de escudo. Se vier com Copas, recupera 3 de vida. |
-| Rei de Ouros | Rei de Pedra | Concede 4 de escudo. Se você sofreu dano na rodada anterior, causa 3 de dano. |
+| Valete de Ouros | Sentinela | Concede 4 de escudo. Contra Paus, concede 7. |
+| Cavaleiro de Ouros | Cavaleiro da Rosa | Concede 3 de escudo e causa 2 de dano. Contra Espadas, concede 6. |
+| Rainha de Ouros | Rainha do Jardim | Concede 3 de escudo. Se vier com Copas, recupera 4 de vida. |
+| Rei de Ouros | Rei de Pedra | Concede 4 de escudo. Se você sofreu dano na rodada anterior, causa 4 de dano. |
 
 ### Paus
 
@@ -137,15 +140,15 @@ Amplificação, ruptura e combinações de naipes.
 | Ás de Paus | Brasa Viva | Causa 2 de dano. Se vier com outra carta, causa 5. |
 | Dois de Paus | Fogo Profano | Causa 3 de dano e ignora 2 de escudo. |
 | Três de Paus | Fornalha | Causa 3 de dano. Se vier com outro naipe, ignora 3 de escudo. |
-| Quatro de Paus | Festa das Lanternas | Causa 2 de dano. Se vier com Copas, recupera 3 de vida. |
-| Cinco de Paus | Duelo de Faíscas | Causa 3 de dano. Se ambos resolverem Presságios, causa 6. |
+| Quatro de Paus | Festa das Lanternas | Causa 2 de dano. Se vier com Copas, recupera 4 de vida. |
+| Cinco de Paus | Duelo de Faíscas | Causa 3 de dano. Contra Paus, causa 6. |
 | Seis de Paus | Tocha da Vitória | Causa 3 de dano. Se você começou à frente em vida, concede 4 de escudo. |
 | Sete de Paus | Círculo de Cinzas | Concede 2 de escudo e causa 2 de dano. Como Presságio, causa 4. |
 | Oito de Paus | Cometa | Causa 3 de dano. Como Presságio, causa 5. |
 | Nove de Paus | Fênix | Causa 3 de dano. Com 10 de vida ou menos, recupera 2 de vida. |
 | Dez de Paus | Pira | Causa 5 de dano. Você perde 1 de vida. |
-| Valete de Paus | Aprendiz de Fogo | Causa 3 de dano. Se vier com Espadas, causa 5. |
-| Cavaleiro de Paus | Cavaleiro do Vento | Causa 3 de dano. Se o rival preparar um Presságio agora, causa 5. |
+| Valete de Paus | Aprendiz de Fogo | Causa 3 de dano. Se vier com Espadas, causa 6. |
+| Cavaleiro de Paus | Cavaleiro do Vento | Causa 3 de dano. Sozinha, causa 4 e ignora todo o escudo. |
 | Rainha de Paus | Rainha das Cinzas | Causa 3 de dano. Com os quatro naipes no seu Passado, causa 5. |
 | Rei de Paus | Rei da Forja | Causa 3 de dano. Se vier com Ouros, causa 6. |
 
@@ -161,31 +164,31 @@ Cada jogador escolhe uma **carta de Regente ilustrada** entre os 22 Arcanos Maio
 | III | A Imperatriz | Abundância | Ao resolver Copas, recupere 1 de vida. |
 | IV | O Imperador | Legado de ferro | Guarde até 2 de escudo intacto para a rodada seguinte. |
 | V | O Hierofante | Rito | Ao resolver uma carta do mesmo naipe que a última do seu Passado, ganhe 1 de ataque e 1 de escudo. |
-| VI | Os Enamorados | Pacto | Se resolver duas cartas do mesmo naipe, recupere 2 de vida e ganhe 1 de escudo. |
+| VI | Os Enamorados | Pacto | Se resolver duas cartas do mesmo naipe, recupere 2 de vida e ganhe 2 de escudo. |
 | VII | O Carro | Conquista | Ao atacar, se o rival sofreu dano na rodada anterior, ganhe 1 de ataque e 1 de escudo. |
-| VIII | A Força | Coragem | Ao atacar com 10 de vida ou menos, ganhe 1 de ataque e 1 de escudo. |
+| VIII | A Força | Coragem | Com 10 de vida ou menos, ganhe 1 de ataque ao resolver uma carta. |
 | IX | O Eremita | Vigília solitária | Ao resolver uma única carta contra um Presságio em resolução, ganhe 4 de escudo. |
-| X | A Roda da Fortuna | Giro | A cada três rodadas (3, 6, 9…), ganhe 1 de ataque e 2 de escudo ao resolver uma carta. |
+| X | A Roda da Fortuna | Giro | A cada três rodadas (3, 6, 9…), ganhe 1 de ataque e 1 de escudo ao resolver uma carta. |
 | XI | A Justiça | Reparação | Se começou a rodada atrás em vida e resolver uma carta, recupere 1 de vida. |
-| XII | O Enforcado | Entrega | Ao preparar um Presságio, recupere 1 de vida. |
+| XII | O Enforcado | Entrega | Ao preparar um Presságio, ganhe 2 de escudo. |
 | XIII | A Morte | Ceifa | Ao atacar um rival com 10 de vida ou menos, ganhe 2 de ataque. |
 | XIV | A Temperança | Alquimia | Ao resolver uma carta que recupera vida, ganhe 2 de escudo. |
-| XV | O Diabo | Preço do poder | Você começa o duelo com 17 de vida. Ao atacar, ganhe 1 de ataque. |
+| XV | O Diabo | Preço do poder | Você começa o duelo com 18 de vida. Ao atacar, ganhe 1 de ataque. |
 | XVI | A Torre | Ruína | Seus ataques ignoram 2 de escudo. |
-| XVII | A Estrela | Esperança | Com 10 de vida ou menos, recupere 1 de vida ao resolver uma carta. |
+| XVII | A Estrela | Esperança | Com 10 de vida ou menos, recupere 1 de vida ao resolver uma única carta. |
 | XVIII | A Lua | Reflexo | Ao resolver seu Presságio, ganhe 1 de ataque. |
 | XIX | O Sol | Zênite | Ao resolver uma carta que recupera vida, ganhe 1 de ataque. |
-| XX | O Julgamento | Despertar | Uma vez por duelo, se sua vida cair a 0 ou menos, volte com 1 de vida. |
+| XX | O Julgamento | Despertar | Uma vez por duelo, se sua vida cair a 0 ou menos, volte com 2 de vida. |
 | XXI | O Mundo | Ciclo completo | Com os quatro naipes no seu Passado, ganhe 1 de ataque ao resolver uma carta. |
 
-**Limites.** O Louco só pode trocar com a própria mão quando o Presságio estiver prestes a resolver. A troca é revelada com as escolhas e pode se repetir em toda rodada em que houver um Presságio em resolução. O Diabo começa com 17 de vida e pode se curar até 20. Na estreia do Hierofante não há última carta para comparar. Um Presságio sem carta do Presente conta como uma única carta em resolução e também vale o Presságio cumprido. O Eremita só ganha o escudo quando resolve uma carta sozinha na mesma rodada em que o rival resolve um Presságio. O Enforcado e a Sacerdotisa podem ativar na preparação, sem que o Presságio recém-anunciado produza seu próprio efeito.
+**Limites.** O Louco só pode trocar com a própria mão quando o Presságio estiver prestes a resolver. A troca é revelada com as escolhas e pode se repetir em toda rodada em que houver um Presságio em resolução. O Diabo começa com 18 de vida e pode se curar até 20. Na estreia do Hierofante não há última carta para comparar. Um Presságio sem carta do Presente conta como uma única carta em resolução e também vale o Presságio cumprido. O Eremita só ganha o escudo quando resolve uma carta sozinha na mesma rodada em que o rival resolve um Presságio. A Estrela só se cura na rodada em que resolve uma única carta. O Enforcado e a Sacerdotisa podem ativar na preparação, sem que o Presságio recém-anunciado produza seu próprio efeito.
 
 ## 7. Vitória, empate e fim do baralho
 
 - Se apenas um Regente mantiver vida positiva, ele vence. Se ambos caírem, compare os valores finais com sinal. Quem acabou em −1 vence quem acabou em −3.
 - Se ambos caírem com a mesma vida e ambos puderem jogar uma carta da mão ou comprar, restaure ambos a 1 e dispute **uma** rodada extra. Preserve escudo guardado, memória de dano, Passado, poderes já gastos e Presságios pendentes. Só se joga no Presente. Compare a vida ao final, mesmo se ambos sobreviverem. Igualdade é empate.
 - Sem carta disponível para a rodada extra em qualquer dos lados, a queda igual dá empate. Um Presságio pendente não conta como carta de mão.
-- **Eclipse.** A partir da rodada 9, os dois perdem 3 de vida ao fim de cada rodada. Aplique junto dos custos de vida, antes do Julgamento. Não conta como dano, não ativa a Lâmina e não passa por escudo.
+- **Eclipse.** A partir da rodada 9, o Eclipse fecha cada rodada: se os dois Regentes ainda estiverem de pé depois das cartas, cada um perde 3 de vida. Se as cartas já derrubaram alguém, ele não cai nessa rodada e vence quem derrubou o rival primeiro. Não conta como dano, não ativa a Lâmina e não passa por escudo. O Julgamento desperta tanto da queda pelas cartas quanto da queda pelo Eclipse.
 - Com a pilha de compra vazia, continue jogando da mão. Se ambas as mãos e pilhas estiverem vazias e os dois sobreviverem, resolva antes qualquer Presságio remanescente. Depois vence a maior vida. Igualdade é empate. Assim, a 16ª escolha pode deixar um último Presságio para a rodada 17.
 - A prévia não usa cronômetro. A meta experimental é 20 segundos por escolha simultânea. Tempo de leitura, animações, acessibilidade e reconexão precisam de teste com pessoas antes de fixar penalidades.
 
@@ -196,43 +199,43 @@ O Imperador e a Sacerdotisa começam com 20. A tabela segue a mesa da demonstra�
 | Rodada | Imperador | Sacerdotisa | Vida ao fim |
 |---|---|---|---|
 | 1 | Golpe Real | Flecha Noturna | 16 e 16 |
-| 2 | Véu de Ouro | Três Flechas | 16 e 16. Dos 4 de escudo, 1 foi ignorado e 3 bloquearam o ataque. |
-| 3 | Brasa Viva | Prepara Fogo Profano | 16 e 14 |
-| 4, caminho A | Lâmina agora | Véu de Ouro e Fogo Profano | 12 e 14. O Véu bloqueou os 3 da Lâmina. O Fogo causou 3, mais 1 do Presságio cumprido. |
-| 4, caminho B | Prepara a Lâmina | Véu de Ouro e Fogo Profano | 10 e 14. A Vigília somou 2 aos 4 do Fogo. Na rodada 5 a Lâmina valerá 5, mais 1 do Presságio cumprido. |
+| 2 | Véu de Ouro | Três Flechas | 16 e 16. Sozinho, o Véu concedeu 7 de escudo: 1 foi ignorado, 3 bloquearam o ataque e o Imperador guardou 2 dos 3 que sobraram. |
+| 3 | Brasa Viva | Prepara Fogo Profano | 16 e 13. A Brasa causou 2, mais 1 pela guarda baixa de quem prepara. |
+| 4, caminho A | Lâmina agora | Véu de Ouro e Fogo Profano | 11 e 13. O Véu, que desta vez veio acompanhado, bloqueou os 3 da Lâmina. O Fogo causou 3, mais 2 do Presságio cumprido, e ignorou os 2 de escudo guardados. |
+| 4, caminho B | Prepara a Lâmina | Véu de Ouro e Fogo Profano | 8 e 13. Aos 5 do caminho A somaram-se 1 da guarda baixa e 2 da Vigília. Na rodada 5 a Lâmina valerá 5, mais 2 do Presságio cumprido. |
 
-A informação pública na escolha da rodada 4 é o Fogo Profano e o poder da Sacerdotisa. O Véu ainda está escondido. Os dois caminhos permitem comparar o resultado depois da revelação. Preparar expõe a Lâmina ao rival e abre a chance de combiná-la com outra carta.
+A informação pública na escolha da rodada 4 é o Fogo Profano e o poder da Sacerdotisa. O Véu ainda está escondido. Os dois caminhos permitem comparar o resultado depois da revelação. Preparar expõe a Lâmina ao rival, baixa a guarda nesta rodada e abre a chance de combiná-la com outra carta na próxima.
 
 ## 9. Baralhos para começar
 
 **O Mago** · Experimente resolver naipes diferentes juntos.
 
-- Espadas (4) — Flecha Noturna, Lâmina da Vingança, Juramento de Sangue, Investida.
+- Espadas (4) — Flecha Noturna, Guarda da Alvorada, Lâmina da Vingança, Juramento de Sangue.
 - Copas (4) — Brinde dos Três, Taça Partida, Maré Lunar, Cavaleiro da Bruma.
-- Ouros (4) — Moeda de Duas Faces, Armadura de Espinhos, Bastião, Fortaleza Antiga.
+- Ouros (4) — Moeda de Duas Faces, Armadura de Espinhos, Fortaleza Antiga, Rainha do Jardim.
 - Paus (4) — Brasa Viva, Fornalha, Cometa, Aprendiz de Fogo.
 
 **O Imperador** · Segure o ataque do rival e devolva o dano que bloquear.
 
-- Espadas (4) — Flecha Noturna, Guarda da Alvorada, Corte do Exílio, Lâmina da Vingança.
+- Espadas (4) — Flecha Noturna, Guarda da Alvorada, Lâmina da Vingança, Investida.
 - Copas (3) — Taça Partida, Memória das Águas, Maré Lunar.
-- Ouros (6) — Muralha de Marfim, Armadura de Espinhos, Bastião, Espelho de Bronze, Fortaleza Antiga, Rei de Pedra.
+- Ouros (6) — Muralha de Marfim, Armadura de Espinhos, Bastião, Fortaleza Antiga, Rainha do Jardim, Rei de Pedra.
 - Paus (3) — Fogo Profano, Cometa, Rei da Forja.
 
 **O Sol** · Cada cura vem com 1 de ataque. Recupere vida e pressione ao mesmo tempo.
 
-- Espadas (3) — Fio Duplo, Lâmina da Vingança, Cerco.
+- Espadas (3) — Flecha Noturna, Fio Duplo, Lâmina da Vingança.
 - Copas (7) — Fonte Serena, Brinde dos Três, Taça Partida, Memória das Águas, Maré Lunar, Cavaleiro da Bruma, Rainha das Marés.
 - Ouros (3) — Véu de Ouro, Armadura de Espinhos, Rainha do Jardim.
 - Paus (3) — Fogo Profano, Festa das Lanternas, Fênix.
 
 ## 10. Laboratório e escopo digital
 
-**Sem Eclipse.** Para uma partida longa, joguem sem o Eclipse. Nas simulações, quase metade dos duelos sem ele chegou ao fim do baralho com os dois Regentes vivos, por isso ele entrou na regra.
+**Sem Eclipse.** Para uma partida longa, joguem sem o Eclipse. Nas simulações, um em cada quatro duelos sem ele chegou ao fim do baralho com os dois Regentes vivos, por isso ele entrou na regra.
 
 **Dois modos em teste.** No **Baralho montado**, cada jogador escolhe 16 cartas diferentes antes do duelo, como na regra base. No **Monte comum**, ninguém monta baralho. Embaralhem os 56 Menores em uma única pilha. Cada um compra quatro e, no início de cada rodada, os dois compram uma carta dessa mesma pilha. A ordem da compra não importa, porque a pilha está embaralhada. Cada carta aparece uma única vez no duelo: o que já está no Passado ou à vista como Presságio não volta para ninguém. O Monte comum usa sempre o Eclipse, para o duelo terminar por queda. O restante da rodada não muda.
 
-Nas simulações com baralhos sorteados, os dois modos têm o mesmo ritmo, com 11 rodadas em média, e quase nenhum duelo chega ao fim das cartas. As três cartas de cada naipe existem por isso: sem esse mínimo, dois baralhos só de cura e escudo chegavam ao fim das cartas em três de cada quatro duelos. Uma terceira ideia, escolher a cada rodada qualquer uma das 56 cartas, foi simulada e descartada: dez cartas concentraram 52% das jogadas e os empates passaram de 3% para 11%. Nenhum dos modos foi jogado por pessoas ainda.
+Nas simulações com baralhos sorteados, os dois modos têm o mesmo ritmo, com 9 a 10 rodadas em média, e quase nenhum duelo chega ao fim das cartas. As três cartas de cada naipe existem por isso: sem esse mínimo, dois baralhos só de cura e escudo chegavam ao fim das cartas em três de cada quatro duelos. Uma terceira ideia, escolher a cada rodada qualquer uma das 56 cartas, foi simulada e descartada: dez cartas concentraram 52% das jogadas e os empates passaram de 3% para 11%. Nenhum dos modos foi jogado por pessoas ainda.
 
 A interface deve preservar a pintura original ampliável, o título na mão e os efeitos ao selecionar. O Passado mostra o efeito efetivo por rodada. A leitura final do duelo poderá destacar três eventos reais, sem alterar o vencedor. O catálogo, o construtor de baralhos, o tutorial e o modo independente de leitura tradicional de tarô são partes do plano de produto. A leitura independente não usa vitória, derrota ou efeitos de combate.
 

@@ -2,21 +2,27 @@ import {menores,regentes} from './cartas.js'
 export const suit=i=>i<0?-1:Math.floor(i/14)
 const bit=i=>i<0?0:1<<suit(i)
 const pop=Array.from({length:16},(_,i)=>i.toString(2).split('1').length-1)
-export const jogador=(reg=0,hp=reg===15?17:20)=>({reg,hp,guard:0,hurt:false,mask:0,last:0,spent:false,omen:-1})
+export const jogador=(reg=0,hp=reg===15?18:20)=>({reg,hp,guard:0,hurt:false,mask:0,last:0,spent:false,omen:-1})
 export const acao=(now=-1,fore=-1,set=-1)=>({now,fore,set})
 // O que a carta soma sem nenhuma condição cumprida. A tela compara com a rodada em curso
 // para acender o que a situação acrescentou.
 const neutro={hp:20,enemy:20,hurt:false,foeHurt:false,guard:0,enemyGuard:0,mask:0,last:0,suits:0,round:1,active:0,
- set:false,setByRival:false,omen:false,rival:false,pair:false,single:true,different:false,fore:false,other:-1,swap:false}
+ set:false,setByRival:false,omen:false,rival:false,pair:false,single:false,different:false,fore:false,other:-1,swap:false,contra:0}
 export const base=id=>menores[id].efeito(neutro)
 // Uma ação já normalizada só contém os IDs a resolver e o que vai esperar.
+// Presságio cumprido: a rodada em que o Presságio resolve vale isto a mais.
+export const CUMPRIDO={a:2,b:1}
+// Guarda baixa: quem prepara um Presságio não se defende nesta rodada. O golpe que receber causa isto a mais.
+export const GUARDA_BAIXA=1
+// Despertar: a vida com que O Julgamento se levanta, uma vez por duelo.
+export const DESPERTAR=2
 // partes, quando informado, recebe o que cada carta somou. A tela usa isso para mostrar a conta.
 export function efeito(me,foe,m,n,round,partes){
  const active=bit(m.now)|bit(m.fore)
  const s={hp:me.hp,enemy:foe.hp,hurt:me.hurt,foeHurt:foe.hurt,guard:me.guard,enemyGuard:foe.guard,
   mask:me.mask,last:me.last,suits:pop[me.mask],round,active,set:m.set>=0,setByRival:n.set>=0,
   omen:m.fore>=0,rival:n.fore>=0,pair:m.now>=0&&m.fore>=0,single:(m.now>=0)!=(m.fore>=0),
-  different:pop[active]>1,fore:false,other:suit(m.fore),swap:!!m.swap}
+  different:pop[active]>1,fore:false,other:suit(m.fore),swap:!!m.swap,contra:bit(n.now)|bit(n.fore)}
  const e={a:0,b:0,p:0,h:0,r:0,t:0,d:0,gift:0}
  function somar(id){
   const v=menores[id].efeito(s)
@@ -26,8 +32,9 @@ export function efeito(me,foe,m,n,round,partes){
  if(m.now>=0)somar(m.now)
  s.fore=true;s.other=suit(m.now)
  if(m.fore>=0)somar(m.fore)
- // Presságio cumprido: a rodada em que o Presságio resolve vale 1 de ataque e 1 de escudo a mais.
- if(m.fore>=0){e.a++;e.b++}
+ if(m.fore>=0){e.a+=CUMPRIDO.a;e.b+=CUMPRIDO.b}
+ // Só há guarda baixa para quem ataca: cura e escudo não ganham nada com ela.
+ if(n.set>=0&&e.a>0)e.a+=GUARDA_BAIXA
  regentes[me.reg].passiva(s,e)
  e.b+=me.guard
  return e
@@ -41,21 +48,24 @@ export function impacto(at,def){
  const useful=Math.max(0,def.b-at.p),block=Math.min(at.a,useful)
  return {block,received:at.a-block,reflect:Math.min(def.r,block),left:useful-block}
 }
+// Vida depois das cartas da rodada: cura, Cálice, dano sofrido e custo próprio. Ela não passa de 20.
+const depois=(me,e,i,j,t)=>Math.min(20,me.hp+e.h+t-i.received-j.reflect-e.d)
 function finalizar(me,m,e,i,j,t,fatigue){
  const damage=i.received+j.reflect
- let hp=me.hp+e.h+t-damage-e.d-fatigue
+ let hp=depois(me,e,i,j,t)-fatigue
  const revive=me.reg===20&&!me.spent&&hp<=0
- if(revive) hp=1
- return {reg:me.reg,hp:Math.min(20,hp),guard:me.reg===4?Math.min(i.left,2):0,hurt:damage>0,
+ if(revive) hp=DESPERTAR
+ return {reg:me.reg,hp,guard:me.reg===4?Math.min(i.left,2):0,hurt:damage>0,
   mask:me.mask|bit(m.now)|bit(m.fore),last:bit(m.now)||bit(m.fore)||me.last,spent:me.spent||revive,omen:m.set,
   damage,block:i.block,reflected:i.reflect,attack:e.a,heal:e.h,transfer:t,loss:e.d,fatigue}
 }
 export function resolver(x,y,m,n,round=1,eclipse=false){
- const fatigue=eclipse&&round>=9?3:0
  const e=efeito(x,y,m,n,round),f=efeito(y,x,n,m,round)
  preparar(x,e,f);preparar(y,f,e)
  const i=impacto(f,e),j=impacto(e,f)
  const tr=e.t-f.t
+ // O Eclipse fecha a rodada e só cai se as cartas não derrubaram ninguém: quem zera o rival primeiro vence ali.
+ const fatigue=eclipse&&round>=9&&depois(x,e,i,j,tr)>0&&depois(y,f,j,i,-tr)>0?3:0
  return [finalizar(x,m,e,i,j,tr,fatigue),finalizar(y,n,f,j,i,-tr,fatigue)]
 }
 export function baralho(ids){
