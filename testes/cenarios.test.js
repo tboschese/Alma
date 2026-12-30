@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {existsSync} from 'node:fs'
+import {existsSync,readFileSync} from 'node:fs'
 import {cenarios,cenario,sortearCenario} from '../web/cenarios.js'
 test('cada cenário tem nome, identificador único e a pintura gravada em web/',()=>{
  assert.equal(cenarios[0].id,'vale')
@@ -27,4 +27,17 @@ test('o sorteio passa por todos os cenários e não repete o do duelo anterior',
   anterior=c.id
  }
  assert.equal(vistos.size,cenarios.length)
+})
+test('a tela de título sorteia o cenário e não fixa o vale no fundo',()=>{
+ const ler=nome=>readFileSync(new URL('../web/'+nome,import.meta.url),'utf8')
+ const pagina=ler('index.html'),estilo=ler('titulo.css'),codigo=ler('titulo.js')
+ assert.match(pagina,/<script type="module" src="titulo\.js">/)
+ // Sem JavaScript, a página ainda mostra o vale.
+ assert.match(pagina,/<noscript><style>[^<]*--cenario:url\(vale\.png\)/)
+ assert.ok(!/rel="preload" href="vale\.png"/.test(pagina))
+ assert.match(estilo,/var\(--cenario,none\)/)
+ assert.ok(!estilo.includes('url(vale.png)'))
+ assert.match(codigo,/sortearCenario\(/)
+ // Quem fixou um cenário em Opções do duelo vê o mesmo na tela de título.
+ assert.match(codigo,/localStorage\.getItem\('alma-cenario'\)/)
 })

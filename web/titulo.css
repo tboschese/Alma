@@ -1,8 +1,15 @@
 *{box-sizing:border-box}
 body{
- margin:0;background:#0a0d18 url(vale.png) center 58%/cover no-repeat;
+ margin:0;background:#0a0d18;isolation:isolate;
  color:#ffedca;font-family:var(--serif)
 }
+/* O fundo é um dos cenários da mesa, sorteado a cada visita (titulo.js). A pintura entra quando termina de carregar. */
+body:before{
+ content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:var(--cenario,none) center 58%/cover no-repeat;opacity:0;transition:opacity .7s ease-out
+}
+.comCenario body:before{opacity:1}
+@media(prefers-reduced-motion:reduce){body:before{transition:none}}
 main{
  display:grid;justify-items:center;align-content:space-between;min-height:100svh;
  padding:clamp(45px,11svh,150px) 20px clamp(32px,9svh,126px);gap:52px;
@@ -39,6 +46,15 @@ nav a:active{filter:brightness(.86)}
  h1{width:min(87vw,480px)}
  span{letter-spacing:.16em;font-size:clamp(15px,4vw,20px)}
  nav{width:min(78vw,300px)}
+}
+/* Celular deitado: título e menu mais juntos, para a tela caber sem rolar. */
+@media(max-height:425px) and (min-aspect-ratio:3/2){
+ main{padding:max(10px,4svh) 20px max(10px,3svh);gap:12px}
+ h1{width:min(51vw,58svh)}
+ span{font-size:clamp(11px,3.6svh,16px);letter-spacing:.2em}
+ nav{width:min(60vw,300px)}
+ nav a{min-height:42px}
+ nav a:first-child{min-height:50px;margin-bottom:6px}
 }
 @media(prefers-reduced-motion:no-preference){
  h1{animation:entrada 1s ease-out both}
