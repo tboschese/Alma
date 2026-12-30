@@ -59,3 +59,8 @@ export function jogar(s,m){
  if(!s.fim)abrirRodada(s)
  return entrada
 }
+// Aceitar destino: você entrega o duelo, a qualquer momento antes do fim. As vidas ficam como estavam e o rival vence.
+export function aceitarDestino(s){
+ if(s.fim)throw Error('O duelo já terminou')
+ return s.fim={res:-1,tipo:'destino',hp:[s.a.hp,s.b.hp],rodadas:s.r}
+}

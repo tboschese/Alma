@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {novoDuelo,jogadas,jogar,previsao} from '../web/duelo.js'
+import {novoDuelo,jogadas,jogar,previsao,aceitarDestino} from '../web/duelo.js'
 import {composicoes,iniciais,sortear,valido} from '../web/baralhos.js'
 import {acao} from '../web/motor.js'
 let seed=20261229
@@ -59,6 +59,18 @@ test('monte comum com Eclipse: 56 cartas únicas na mesa e nenhum fim por falta 
  }
  assert.ok(maior<=24,'rodadas: '+maior)
  assert.throws(()=>novoDuelo({reg:0,rival:1,monte:[0,1,2]}))
+})
+test('aceitar destino entrega o duelo ao rival, sem mexer nas vidas, e só vale uma vez',()=>{
+ const s=novoDuelo({reg:4,rival:2,ids:sortear('Misto',rand),jds:sortear('Misto',rand)})
+ jogar(s,jogadas(s)[0])
+ const vidas=[s.a.hp,s.b.hp],rodada=s.r,rodadas=s.log.length
+ const fim=aceitarDestino(s)
+ assert.deepEqual(fim,{res:-1,tipo:'destino',hp:vidas,rodadas:rodada})
+ assert.equal(s.fim,fim)
+ // Nada mais se joga depois, e o que já foi jogado continua no histórico.
+ assert.equal(s.log.length,rodadas)
+ assert.throws(()=>jogar(s,jogadas(s)[0]))
+ assert.throws(()=>aceitarDestino(s))
 })
 test('o agente escolhe antes de você e não muda com a sua jogada',()=>{
  const s=novoDuelo({reg:4,rival:2,ids:sortear('Misto',rand),jds:sortear('Misto',rand)})

@@ -39,6 +39,8 @@ svg{width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:1.5;stro
 .marca span{border-left:1px solid var(--linha);padding:5px 0 5px 20px;text-transform:uppercase;font:14px var(--serif);letter-spacing:.18em}
 nav,#ferramentas{gap:clamp(16px,2.25vw,42px)}
 nav button{gap:9px;min-height:44px;font-size:15px;color:#efe3ce}
+/* Aceitar destino some do alto quando não cabe ao lado da mão do rival. No Menu ele está sempre. */
+#bDestino.semLugar{display:none}
 nav button:hover{color:var(--ouro)}
 nav button svg{width:21px;height:21px}
 

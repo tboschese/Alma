@@ -3,7 +3,7 @@ import {suit,acao,base} from './motor.js'
 import {planos} from './bot.js'
 import {quadro} from './arte.js'
 import {iniciais,composicoes,sortear,embaralhar} from './baralhos.js'
-import {novoDuelo,jogadas,jogar,previsao,parcela,parcelaRival} from './duelo.js'
+import {novoDuelo,jogadas,jogar,previsao,parcela,parcelaRival,aceitarDestino} from './duelo.js'
 import {encenar,escudoSvg} from './coreografia.js'
 import {citacoesMenores,citacoesRegentes} from './citacoes.js'
 import {som,somLigado,alternarSom} from './som.js'
@@ -433,6 +433,7 @@ function iniciar(revanche){
  $('bAjuda').hidden=true
  ui={sel:null,troca:null}
  $('ferramentas').hidden=false;$('preparo').hidden=true;$('jogo').hidden=false
+ $('bDestino').hidden=false
  if(panel.open)panel.close()
  let visto=false
  try{visto=localStorage.getItem('alma-ajuda')==='1';localStorage.setItem('alma-ajuda','1')}catch{}
@@ -737,8 +738,10 @@ function pintarSaldo(e){
  saldo.hidden=false
  saldo.className=f?'final':'rodada'
  saldo.replaceChildren()
- const consultas=el('div','consultas','<button id="narracao">'+icone('eye')+'Ver revelação</button><button id="conta">'+icone('book')+'Conta completa</button>')
+ // Quem aceita o destino encerra o duelo fora de uma rodada: não há revelação nem conta para rever.
+ const consultas=el('div','consultas',e.destino?'':'<button id="narracao">'+icone('eye')+'Ver revelação</button><button id="conta">'+icone('book')+'Conta completa</button>')
  if(f){
+  $('bDestino').hidden=true
   saldo.append(el('div','sentenca','<small class="rot">Fim do duelo · Rodada '+e.r+(e.extra?' extra':'')+'</small><h2>'+veredito(f)+'</h2><p>'+fimTexto(f)+'</p>'))
   e.lados.forEach((l,i)=>{
    const dono=i?'Rival':'Você',caiu=i?f.res>0:f.res<0
@@ -747,6 +750,11 @@ function pintarSaldo(e){
    sec.append(arcano(l.reg,dono,i),el('div','titular','<small class="rot">'+dono+'</small><b>'+regentes[l.reg].nome+'</b><strong>'+icone('heart')+vida(f.hp[i])+'</strong>'))
    saldo.append(sec)
   })
+  if(e.destino&&S.log.length){
+   const rodadas=el('button',null,icone('history')+'Rodadas anteriores')
+   rodadas.onclick=verPassado
+   consultas.append(rodadas)
+  }
   const nova=el('button',null,icone('duel')+'Nova partida')
   nova.onclick=preparo
   consultas.append(nova)
@@ -757,8 +765,30 @@ function pintarSaldo(e){
   if(e.lados.every(l=>l.res.attack))saldo.append(el('i','fiel'))
  }
  saldo.append(consultas)
+ if(e.destino)return
  $('narracao').onclick=()=>revelar(e)
  $('conta').onclick=()=>revelar(e,true)
+}
+// Aceitar destino: você entrega o duelo. Pede confirmação, porque não tem volta.
+function pedirDestino(){
+ if(!S||S.fim)return
+ popup('Aceitar destino','<p>O duelo termina agora, com a sua derrota. Não dá para voltar atrás.</p>')
+ acoes(['Aceitar destino',cumprirDestino],['Seguir no duelo',()=>panel.close()])
+}
+function cumprirDestino(){
+ if(panel.open)panel.close()
+ if(!S||S.fim)return
+ fecharAberta(fechar,true)
+ terminar()
+ // A rodada que a mesa mostra: com o saldo aberto, é a que acabou de ser resolvida.
+ const r=!$('saldo').hidden&&S.log.length?S.log.at(-1).r:S.r
+ const fim=aceitarDestino(S)
+ ui.acao=null
+ pintarSaldo({r,extra:S.extra,destino:true,fim,lados:[{reg:S.a.reg},{reg:S.b.reg}]})
+ configurarBotao('Revanche')
+ som('baque')
+ anunciar(veredito(fim)+'. '+fimTexto(fim))
+ fechar.focus({preventScroll:true})
 }
 function encerrarRodada(e){
  pintarSaldo(e)
@@ -933,7 +963,8 @@ function fimTexto(f){
   queda:f.res>0?'A vida do Regente rival chegou a '+b+'. Você terminou com '+a+'.':'A vida do seu Regente chegou a '+a+'. O rival terminou com '+b+'.',
   dupla:'Os dois caíram na mesma rodada. Vale a vida final: '+a+' contra '+b+'.'+(f.res?' Quem cai menos vence.':' Vidas iguais e sem carta para a rodada extra: empate.'),
   estoque:'As cartas acabaram com os dois de pé. Vence a maior vida: '+a+' contra '+b+'.',
-  extra:'Na rodada extra vale a vida final: '+a+' contra '+b+'.'
+  extra:'Na rodada extra vale a vida final: '+a+' contra '+b+'.',
+  destino:'Você aceitou o destino. O duelo fica com o rival.'
  }[f.tipo]
 }
 const veredito=f=>f.res>0?'Vitória':f.res<0?'Derrota':'Empate'
@@ -972,7 +1003,18 @@ function desenhar(){
  desenharLado($('ladoRival'),S.b,true)
  desenharEstoques()
  desenharMao();desenharEscolha()
+ lugarDoDestino()
 }
+// O botão Aceitar destino divide a faixa do alto com a mão do rival. Onde os dois não cabem, ele fica só no Menu.
+// Sem a mão do rival à vista, vale a última medida.
+function lugarDoDestino(){
+ const b=$('bDestino'),v=document.querySelector('.versos')
+ if(!v?.getClientRects().length)return
+ b.classList.remove('semLugar')
+ const r=b.getBoundingClientRect(),m=v.getBoundingClientRect(),folga=28
+ b.classList.toggle('semLugar',r.left<m.right+folga&&r.right>m.left-folga&&r.top<m.bottom&&r.bottom>m.top)
+}
+window.addEventListener('resize',()=>{if(S&&!$('jogo').hidden)lugarDoDestino()})
 
 // Revelação e Passado
 function descrever(l){
@@ -1117,6 +1159,7 @@ function verBaralho(){
 }
 $('estoque').onclick=verBaralho
 $('bAjuda').onclick=ajuda
+$('bDestino').onclick=pedirDestino
 $('bMenu').onclick=()=>{
  popup('Menu da partida','<div class="opcoes"></div>')
  const opcoes=[['Como jogar',ajuda],[S.comum?'Suas cartas':'Seu baralho',verBaralho]]
@@ -1145,6 +1188,11 @@ $('bMenu').onclick=()=>{
  }
  dizer()
  inside.firstChild.lastChild.before(audio)
+ if(!S.fim){
+  const destino=el('button',null,'Aceitar destino')
+  destino.onclick=pedirDestino
+  inside.firstChild.lastChild.before(destino)
+ }
 }
 montarPreparo()
 if(location.hash==='#como-jogar')ajuda()
