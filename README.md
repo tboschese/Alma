@@ -30,7 +30,7 @@ cd Alma
 npm start
 ```
 
-Abra **http://127.0.0.1:4173/** para chegar ao título. Escolha **Jogar** para o duelo, **Oráculo** para uma leitura de tarô, **Como jogar** para a ajuda ou **Arcanos** para a vitrine. Encerre o servidor com Ctrl+C.
+Abra **http://127.0.0.1:4173/** para chegar ao título. Escolha **Jogar** para o duelo, **Oráculo** para uma leitura de tarô ou **Como jogar** para a ajuda. Encerre o servidor com Ctrl+C.
 
 | | |
 | --- | --- |
@@ -69,7 +69,7 @@ As regras completas, com os 78 textos e a ordem de cálculo, estão no [livro de
 ALMA é um protótipo em teste, e não um jogo pronto.
 
 - **Ainda não há duelo entre duas pessoas.** Não existe servidor de partidas nem fila. Hoje se joga contra o agente dos testes de mesa, que é limitado e não aprende.
-- **As pinturas estão sendo refeitas, uma por carta.** Sete cartas já têm a pintura nova, em tamanho cheio. Os outros 20 Regentes e três Menores ainda vêm das pranchas antigas, e 48 dos 56 Menores usam a pintura do naipe.
+- **As pinturas estão sendo refeitas, uma por carta.** Quinze cartas já têm a pintura nova, em tamanho cheio: seis Regentes e nove Menores. Os outros 16 Regentes e três Menores ainda vêm das pranchas antigas, e 44 dos 56 Menores usam a pintura do naipe.
 - **O balanceamento passou por duas revisões, só em simulação.** Os poderes dos Regentes foram reescritos para caber em uma frase, e a faixa de pontos entre eles, com o Eclipse, caiu de 38,5%–64,7% para 45,5%–57,7%. A segunda revisão trouxe o Presságio cumprido, porque preparar quase nunca compensava contra um rival mais atento. Os números estão no [relatório de testes](ALMA-Testes-v0.3.md), vêm de um agente limitado e ainda pedem partidas entre pessoas.
 - **Ainda não há música.** A partida tem efeitos sonoros, mas não tem trilha nem toques próprios de cura, vitória e derrota.
 - **O Oráculo é simples.** Não há cartas invertidas nem tiragens maiores.

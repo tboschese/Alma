@@ -104,12 +104,17 @@ body:has(#jogo:not([hidden])) .marca img{height:clamp(24px,calc(44*var(--u)),46p
  position:absolute;left:50%;bottom:var(--dica);translate:-50% 0;
  display:flex;align-items:flex-end;justify-content:center;gap:calc(40*var(--u))
 }
+/* O selo fica por cima da carta e encosta no fim da mesa, logo abaixo do nome do Regente. Por isso a carta
+   em destaque sobe a partir de onde está no leque, e em janela baixa, onde o selo não encolhe além de 20px,
+   é a carta que cede essa diferença. */
 .carta{
- --leque:translateY(calc(var(--i)*var(--i)*2px)) rotate(calc(var(--i)*1.7deg));
- position:relative;flex:none;width:calc(134*var(--u));border-radius:3px;transform:var(--leque)
+ --queda:calc(var(--i)*var(--i)*2px);
+ --leque:translateY(var(--queda)) rotate(calc(var(--i)*1.7deg));
+ --destaque:translateY(calc(var(--queda) - 10*var(--u)));
+ position:relative;flex:none;width:calc(134*var(--u) - max(0px,20px - 36*var(--u))*.5628);border-radius:3px;transform:var(--leque)
 }
-.carta:focus-visible{transform:translateY(calc(-12*var(--u)));z-index:1}
-@media(hover:hover){.carta:enabled:hover{transform:translateY(calc(-12*var(--u)));z-index:1}}
+.carta:focus-visible{transform:var(--destaque);z-index:1}
+@media(hover:hover){.carta:enabled:hover{transform:var(--destaque);z-index:1}}
 .carta>.valores{position:absolute;left:50%;bottom:calc(100% + 7*var(--u));translate:-50% 0}
 .nova{
  position:absolute;top:11%;right:calc(-7*var(--u));z-index:1;padding:2px 7px;background:#7d3424;border:1px solid #e5aa85;color:#fff1d8;
@@ -272,7 +277,7 @@ body:has(#jogo:not([hidden])) .marca img{height:clamp(24px,calc(44*var(--u)),46p
  #jogo .valores i{gap:0;height:max(20px,calc(25*var(--u)));min-width:max(28px,calc(32*var(--u)));padding:0 4px 0 2px;font-size:max(13px,calc(17*var(--u)))}
  #jogo .lugar .valores{top:auto;right:auto;bottom:calc(100% + 4*var(--u));left:50%;translate:-50% 0;flex-direction:row}
  #mao{gap:6px}
- .carta{--leque:translateY(calc(var(--i)*var(--i)*1.8px)) rotate(calc(var(--i)*1.15deg));width:var(--mao)}
+ .carta{--queda:calc(var(--i)*var(--i)*1.8px);--leque:translateY(var(--queda)) rotate(calc(var(--i)*1.15deg));width:var(--mao)}
  .carta>.valores{bottom:calc(100% + 4px)}
  .nova{right:-3px;padding:1px 4px}
  #dica{font-size:13px}
