@@ -1,7 +1,9 @@
 /* A face das cartas, igual na partida, no Oráculo e na vitrine: a pintura ou a gravura do naipe
-   dentro do passe-partout de meia-noite. Quem monta a face é quadro(), em arte.js.
+   dentro do passe-partout. O do Regente é de meia-noite; o dos Menores vem tingido pelo naipe:
+   aço para Espadas, vinho para Copas, bronze para Ouros e musgo para Paus.
+   Quem monta a face é quadro(), em arte.js.
    A carta com letreiro e pelo menos 100 px de largura recebe o passe-partout pintado.
-   A miniatura (.mini) e a carta estreita ficam só com um fio em volta. */
+   A miniatura (.mini) e a carta estreita ficam só com um fio em volta, na cor do naipe. */
 :root{--papel:#efdec1;--fio-carta:#988b78}
 .painting,.face{
  display:block;position:relative;width:100%;aspect-ratio:9/16;overflow:hidden;isolation:isolate;
@@ -17,6 +19,11 @@
 }
 /* O Regente não traz o nome na carta: a faixa de baixo é fina e o alto leva as constelações. */
 .painting.maior::after{background-image:url(moldura-regente.png)}
+/* Nos Menores o pano é o do naipe. O Regente com o nome no rodapé continua no pano de meia-noite. */
+:is(.painting,.face)[data-naipe="0"]::after{background-image:url(moldura-naipe-0.webp)}
+:is(.painting,.face)[data-naipe="1"]::after{background-image:url(moldura-naipe-1.webp)}
+:is(.painting,.face)[data-naipe="2"]::after{background-image:url(moldura-naipe-2.webp)}
+:is(.painting,.face)[data-naipe="3"]::after{background-image:url(moldura-naipe-3.webp)}
 
 /* Letreiros, centrados nas faixas do passe-partout. */
 .rank,.roman,.quiet{position:absolute;z-index:1;left:7%;width:86%;translate:0 -50%;text-align:center;text-wrap:balance}
@@ -26,10 +33,11 @@
 .quiet{top:93.5%;font:650 8.1cqw/1.03 var(--serif);letter-spacing:-.02em;color:var(--papel)}
 @container (min-width:260px){.quiet{font-size:7.45cqw;line-height:1.08}}
 @container (max-width:119px){.quiet{font-size:9.1cqw;line-height:.98}}
-[data-naipe="0"]{--acento:#ced9e3}
-[data-naipe="1"]{--acento:#e3aca0}
-[data-naipe="2"]{--acento:#eac588}
-[data-naipe="3"]{--acento:#c5caa5}
+/* Por naipe: a cor do letreiro, a do pano e a do fio (estas duas para a carta que não leva a moldura pintada). */
+[data-naipe="0"]{--acento:#ced9e3;--pano-naipe:#1a2330;--fio-naipe:#93a5b8}
+[data-naipe="1"]{--acento:#e3aca0;--pano-naipe:#2c1119;--fio-naipe:#c98b80}
+[data-naipe="2"]{--acento:#eac588;--pano-naipe:#2b1c0b;--fio-naipe:#cfa663}
+[data-naipe="3"]{--acento:#c5caa5;--pano-naipe:#15240f;--fio-naipe:#a3b37c}
 
 /* Menor sem pintura própria: a gravura do naipe. */
 .face{background:linear-gradient(165deg,#2b2630,#0f1322 85%)}
@@ -44,7 +52,7 @@
 
 /* Miniatura: sem letreiro e sem passe-partout. */
 .mini .tela{inset:0}
-.painting.mini::after,.face.mini::after{background:none;border:1px solid var(--fio-carta)}
+.painting.mini::after,.face.mini::after{background:none;border:1px solid var(--fio-naipe,var(--fio-carta))}
 .mini .reliquia{top:20%}
 
 /* Carta estreita com letreiro: o passe-partout não se lê nesse tamanho. Fica o fio, e o letreiro vai sobre a pintura. */
@@ -58,6 +66,11 @@
  .quiet{top:auto;bottom:0;padding:19% 5% 9%;font:600 max(10px,9.6cqw)/1.08 var(--serif);letter-spacing:0;background:linear-gradient(transparent,#070912eb 47%,#070913)}
  .face .quiet{padding-top:10%;min-height:30%;display:grid;place-items:center}
  .reliquia{top:16%}
+ /* Menor estreito: o fio e as faixas do letreiro tomam a cor do naipe. */
+ :is(.painting,.face)[data-naipe]::after{background-image:none;border-color:var(--fio-naipe)}
+ :is(.painting,.face)[data-naipe]:not(.mini)::after{border-width:1.5px}
+ [data-naipe]>.rank{background:linear-gradient(var(--pano-naipe),color-mix(in srgb,var(--pano-naipe) 72%,transparent) 48%,transparent)}
+ [data-naipe]>.quiet{background:linear-gradient(transparent,color-mix(in srgb,var(--pano-naipe) 92%,transparent) 47%,var(--pano-naipe))}
 }
 /* Abaixo disso nenhum letreiro se lê: fica só a pintura com o fio. */
 @container (max-width:44px){.rank,.roman,.quiet{display:none}}
