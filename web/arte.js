@@ -21,7 +21,7 @@ export function book(key){
  const card=major?regentes[key]:menores[+key.slice(1)]
  return {src:'livro'+index+'.png',ratio:'9/16',label:card.nome,slot:(cx[col]+.0015)/dx,total:1/dx,top:-(cy[line]+.002)/dy,height:1/dy,quiet:true,number:major?card.valor:null}
 }
-const proprias=new Set([0,1,2,3,4,5,6,7,8,9,'m0','m1','m2','m3','m4','m5','m6','m7','m8','m9','m10','m11','m12','m13','m14','m15','m16','m17','m18','m19','m20','m21','m22','m23','m24','m25','m26','m27','m28','m29','m30','m31','m32','m33','m34','m35','m36','m37','m38','m39','m40','m41','m42','m43','m44','m45','m46','m47','m48','m49','m50','m51','m52','m53','m54','m55'])
+const proprias=new Set([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,'m0','m1','m2','m3','m4','m5','m6','m7','m8','m9','m10','m11','m12','m13','m14','m15','m16','m17','m18','m19','m20','m21','m22','m23','m24','m25','m26','m27','m28','m29','m30','m31','m32','m33','m34','m35','m36','m37','m38','m39','m40','m41','m42','m43','m44','m45','m46','m47','m48','m49','m50','m51','m52','m53','m54','m55'])
 export function pintura(key){
  if(proprias.has(key)){
   const major=typeof key==='number',n=major?key:+key.slice(1)
