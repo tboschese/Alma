@@ -17,13 +17,13 @@
 Este repositório traz o livro de regras, o motor do jogo, uma partida jogável contra um rival automático e os testes de mesa que sustentam os números.
 
 <p align="center">
-  <img src="docs/regentes.jpg" alt="Os oito Regentes que já têm a pintura nova: O Louco, O Mago, A Sacerdotisa, A Imperatriz, O Imperador, O Hierofante, Os Enamorados e O Carro" width="100%">
+  <img src="docs/regentes.jpg" alt="Os dez Regentes que já têm a pintura nova: O Louco, O Mago, A Sacerdotisa, A Imperatriz, O Imperador, O Hierofante, Os Enamorados, O Carro, A Força e O Eremita" width="100%">
 </p>
 <p align="center">
-  <img src="docs/menores.jpg" alt="Dez Arcanos Menores com a pintura nova: Flecha Noturna, Lâmina da Vingança, Juramento de Sangue, Fonte Serena, Cálice do Destino, Muralha de Marfim, Armadura de Espinhos, Rei de Pedra, Brasa Viva e Festa das Lanternas" width="100%">
+  <img src="docs/menores.jpg" alt="Os 56 Arcanos Menores, todos com a pintura nova: Flecha Noturna, Fio Duplo, Três Flechas, Guarda da Alvorada, Corte do Exílio, Lâmina da Vingança, Emboscada, Cerco, Juramento de Sangue, Último Suspiro, Batedor, Investida, Rainha do Luto, Golpe Real, Fonte Serena, Cálice do Destino, Brinde dos Três, Água Parada, Taça Partida, Memória das Águas, Sete Miragens, Maré Lunar, Poço das Estrelas, Banquete, Mensageiro da Chuva, Cavaleiro da Bruma, Rainha das Marés, Rei do Estuário, Véu de Ouro, Moeda de Duas Faces, Muralha de Marfim, Cofre Selado, Abrigo dos Exilados, Armadura de Espinhos, Colheita, Bastião, Espelho de Bronze, Fortaleza Antiga, Sentinela, Cavaleiro da Rosa, Rainha do Jardim, Rei de Pedra, Brasa Viva, Fogo Profano, Fornalha, Festa das Lanternas, Duelo de Faíscas, Tocha da Vitória, Círculo de Cinzas, Cometa, Fênix, Pira, Aprendiz de Fogo, Cavaleiro do Vento, Rainha das Cinzas e Rei da Forja" width="100%">
 </p>
 <p align="center">
-  <sub>As dezoito pinturas novas, uma por carta: oito Regentes e dez Arcanos Menores.</sub>
+  <sub>As sessenta e seis pinturas novas, uma por carta: dez Regentes e os 56 Arcanos Menores.</sub>
 </p>
 
 ## Jogar
@@ -85,7 +85,7 @@ As regras completas, com os 78 textos e a ordem de cálculo, estão no [livro de
 ALMA é um protótipo em teste, e não um jogo pronto.
 
 - **Ainda não há duelo entre duas pessoas.** Não existe servidor de partidas nem fila. Hoje se joga contra um rival automático. O Mestre repara no seu jeito de jogar ao longo do duelo, mas nenhum nível aprende de uma partida para a outra.
-- **As pinturas estão sendo refeitas, uma por carta.** Dezoito cartas já têm a pintura nova, em tamanho cheio: oito Regentes e dez Menores. Os outros 14 Regentes e dois Menores ainda vêm das pranchas antigas, e 44 dos 56 Menores usam a pintura do naipe.
+- **As pinturas estão sendo refeitas, uma por carta.** Sessenta e seis cartas já têm a pintura nova, em tamanho cheio: dez Regentes e os 56 Arcanos Menores, que estão completos. Os outros 12 Regentes ainda vêm das pranchas antigas. A moldura dos Menores leva a cor do naipe: aço, vinho, bronze ou musgo.
 - **O balanceamento passou por cinco revisões, só em simulação.** Os poderes dos Regentes foram reescritos para caber em uma frase, e a faixa de pontos entre eles, com o Eclipse, caiu de 38,5%–64,7% para 44,8%–54,5%. A segunda revisão trouxe o Presságio cumprido, porque preparar quase nunca compensava contra um rival mais atento. A terceira mexeu em quinze cartas, nove delas sempre piores que outra, e refez os três baralhos do livro para se enfrentarem em igualdade. A quarta deu preço aos dois caminhos da escolha, porque preparar tinha virado quase sempre a melhor jogada: o Presságio cumprido vale mais, quem prepara fica de guarda baixa, e dez cartas passaram a pagar pelo momento em que são jogadas, com as palavras *Sozinha* e *Contra* um naipe. A quinta trocou as contas parecidas por efeitos que criam viradas: 21 cartas e 13 Regentes foram reescritos, sem regra nova na rodada, e cada Regente ganhou um baralho pronto. Os 22 baralhos ficam entre 47% e 52% dos pontos uns contra os outros. O Mago, que não mudou, virou o Regente mais fraco e é o próximo a rever. Os números estão no [relatório de testes](ALMA-Testes-v0.3.md), vêm de um agente limitado e ainda pedem partidas entre pessoas.
 - **Ainda não há música.** A partida tem efeitos sonoros, mas não tem trilha nem toques próprios de cura, vitória e derrota.
 - **O Oráculo é simples.** Não há cartas invertidas nem tiragens maiores.
